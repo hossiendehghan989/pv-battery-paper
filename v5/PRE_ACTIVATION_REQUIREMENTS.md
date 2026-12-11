@@ -1,0 +1,9 @@
+# Requirements before any v5 confirmatory activation
+
+This is not an amendment to the frozen `PREREGISTRATION.md`; it records what must be decided, versioned and independently time-stamped in a successor preregistration **before** any new cohort is inspected or fitted.
+
+The cohort must contain at least three physically independent sites, not merely three site-years. Repeated years from one site must be clustered in any later meta-analysis, and the manuscript framing must match the actual independence unit. Each site-year must pass every raw-audit gate using a real file hash, documented pairing/topology, valid-hour audit, explicit unit/sign/interval semantics, timezone/DST/label contract and an official open/reusable same-market historical day-ahead price.
+
+The successor protocol must operationalize: site latitude/longitude/timezone and solar-geometry source; daylight, dawn/dusk, exact-zero, missing and clipped PV definitions; forecast origin/issue times; the specific weather forecast product/version and availability ledger; feature lags; model grids/seeds/training windows; CQR update rule; joint residual-block length, conditioning and deterministic scenario reduction; a genuine robust uncertainty set and budget; export/no-export settlement rates; common terminal/oracle conventions; solver tolerances/time limits; and failed-solve handling.
+
+It must also state a single primary forecast loss and controller contrast, the forecast frequency/overlap used in DM–HAC, HAC kernel/bandwidth, exact paired site-aware bootstrap, multiplicity families, minimum valid days, and how null/negative/infeasible outcomes will be reported. The resulting document must be placed in a third-party timestamped archive or immutable release and linked to a public commit/tag; any later amendment must be separately dated and justified.

@@ -1,0 +1,67 @@
+{
+  "step": "3b",
+  "scope": "Actual external-data and price-gate work; no external optimization because eligible site-years=0",
+  "registry": "data/external_sites/candidate_registry.csv",
+  "registry_sha256": "7fee92c836b0340e935bcfeebf0f6de97b3f588a10268f3f5974a6374b7e8e34",
+  "candidate_count": 7,
+  "eligible_external_site_years": 0,
+  "minimum_target_external_site_years": 3,
+  "all_candidates_not_eligible": true,
+  "no_unverified_statuses": true,
+  "required_gates": [
+    "raw_access",
+    "license_reuse",
+    "paired_pv_load",
+    "coverage_8000_valid_hourly",
+    "units_semantics",
+    "timestamp_aggregation",
+    "same_market_official_day_ahead_price"
+  ],
+  "opsd_actual_data_audit": {
+    "household_raw_sha256_verified": "15956440b27465686eae2abf5895cbc3dab80f934a891bcb2f4f944428e97d60",
+    "price_raw_sha256_verified": "6a7f2bc571314cbf9c321cc03437691cd4be95c3a6f075e60ff99e8035c704c8",
+    "residential6_2017": {
+      "site": "DE_KN_residential6",
+      "year_utc": 2017,
+      "raw_hourly_rows": 8760,
+      "all_required_nonmissing": 8760,
+      "all_required_nonnegative": 8760,
+      "interpolation_flagged_required": 0,
+      "valid_unflagged_nonnegative_paired_hours": 8760,
+      "required_columns": [
+        "DE_KN_residential6_grid_import",
+        "DE_KN_residential6_grid_export",
+        "DE_KN_residential6_pv"
+      ],
+      "gross_negative_rows": 0
+    },
+    "price_2017": {
+      "year_utc": 2017,
+      "rows": 8760,
+      "finite_price": 0,
+      "blank_price": 8760,
+      "nonfinite_price": 0
+    },
+    "price_attempt_count": 69,
+    "price_attempt_log": "results/step3b/evidence/price_source_attempts.jsonl"
+  },
+  "test_evidence": {
+    "tests": 474,
+    "failures": 0,
+    "errors": 0,
+    "skipped": 0,
+    "available": true,
+    "path": "results/step3b/full_tests.xml",
+    "sha256": "a0524516f9b4c0d08541458dfca6415f2e3f7e0e45be2f04b3ba7774ae54e9c9"
+  },
+  "requested_analysis_status": {
+    "full_18_cell_ablation": "not_run: zero eligible site-years",
+    "stateful_and_price_aware_baselines": "not_run: zero eligible site-years",
+    "per_site_block_bootstrap": "not_run: zero eligible site-years",
+    "pooled_clustered_inference": "not_estimable: zero eligible sites; minimum target is three",
+    "tie_break_checks": "not_run: zero eligible site-years"
+  },
+  "step4": "blocked: gate prerequisite not met and no defined Step 4 protocol in repository",
+  "raw_data_policy": "All downloaded third-party raw measurement and price files reside under data/external_sites/raw and are excluded from ZIP and Git.",
+  "completed_utc": "2026-10-26T15:36:17.524898+00:00"
+}

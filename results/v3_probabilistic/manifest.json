@@ -1,0 +1,17 @@
+{
+  "evaluation_hours": 8592,
+  "rolling_history_hours": 168,
+  "variables": [
+    "pv",
+    "load",
+    "price"
+  ],
+  "quantiles": [
+    0.1,
+    0.5,
+    0.9
+  ],
+  "pool": "hour-of-day x season, causal fallback to same-hour then all history",
+  "conformal": "symmetric absolute residual q90 from preceding 168 evaluation origins; diagnostic rolling implementation",
+  "stochastic_mpc": "not completed in this increment; no stochastic-control claim"
+}

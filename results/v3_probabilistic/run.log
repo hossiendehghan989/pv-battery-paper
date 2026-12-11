@@ -1,0 +1,25 @@
+variable                     model      mae     rmse  pinball  coverage90  sharpness90  crps_approx  coverage80  sharpness80  calibration_abs_residual_q90
+    load             empirical_q50 0.567073 1.093185      NaN         NaN          NaN          NaN         NaN          NaN                           NaN
+    load               persistence 0.508339 1.071576      NaN         NaN          NaN          NaN         NaN          NaN                           NaN
+    load                    mean7d 0.568159 0.996537      NaN         NaN          NaN          NaN         NaN          NaN                           NaN
+    load    empirical_pinball_q0.1      NaN      NaN 0.085265         NaN          NaN          NaN         NaN          NaN                           NaN
+    load    empirical_pinball_q0.5      NaN      NaN 0.283537         NaN          NaN          NaN         NaN          NaN                           NaN
+    load    empirical_pinball_q0.9      NaN      NaN 0.163251         NaN          NaN          NaN         NaN          NaN                           NaN
+    load     empirical_90_interval      NaN      NaN      NaN    0.654679     1.418878     0.326236         NaN          NaN                           NaN
+   price             empirical_q50 0.023348 0.033135      NaN         NaN          NaN          NaN         NaN          NaN                           NaN
+   price               persistence 0.019189 0.028284      NaN         NaN          NaN          NaN         NaN          NaN                           NaN
+   price                    mean7d 0.022357 0.030394      NaN         NaN          NaN          NaN         NaN          NaN                           NaN
+   price    empirical_pinball_q0.1      NaN      NaN 0.006087         NaN          NaN          NaN         NaN          NaN                           NaN
+   price    empirical_pinball_q0.5      NaN      NaN 0.011674         NaN          NaN          NaN         NaN          NaN                           NaN
+   price    empirical_pinball_q0.9      NaN      NaN 0.004854         NaN          NaN          NaN         NaN          NaN                           NaN
+   price     empirical_90_interval      NaN      NaN      NaN    0.625931     0.053418     0.013715         NaN          NaN                           NaN
+      pv             empirical_q50 0.171927 0.448464      NaN         NaN          NaN          NaN         NaN          NaN                           NaN
+      pv               persistence 0.176997 0.474127      NaN         NaN          NaN          NaN         NaN          NaN                           NaN
+      pv                    mean7d 0.171230 0.416229      NaN         NaN          NaN          NaN         NaN          NaN                           NaN
+      pv    empirical_pinball_q0.1      NaN      NaN 0.053687         NaN          NaN          NaN         NaN          NaN                           NaN
+      pv    empirical_pinball_q0.5      NaN      NaN 0.085964         NaN          NaN          NaN         NaN          NaN                           NaN
+      pv    empirical_pinball_q0.9      NaN      NaN 0.032346         NaN          NaN          NaN         NaN          NaN                           NaN
+      pv     empirical_90_interval      NaN      NaN      NaN    0.797370     0.415958     0.103184         NaN          NaN                           NaN
+    load conformalized_80_interval      NaN      NaN      NaN         NaN          NaN          NaN    0.986499      8.25860                      4.129300
+   price conformalized_80_interval      NaN      NaN      NaN         NaN          NaN          NaN    0.977654      0.17825                      0.089125
+      pv conformalized_80_interval      NaN      NaN      NaN         NaN          NaN          NaN    0.849162      0.62840                      0.314200

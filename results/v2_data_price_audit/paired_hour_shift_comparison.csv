@@ -1,0 +1,3 @@
+area,paired_common_records,same_period_mae_eur_per_mwh,next_period_mae_eur_per_mwh,same_period_within_0.01,next_period_within_0.01,scope_note
+portugal,8326,6.024066778765318,4.723791736728327,3531,4829,Within-date period h and h+1 only; day-end and 23/25-period/DST semantics are not resolved.
+spain,8326,4.842709584434307,3.3407782848907104,3723,5203,Within-date period h and h+1 only; day-end and 23/25-period/DST semantics are not resolved.

@@ -1,0 +1,97 @@
+{
+  "calibration_window_first_60_evaluation_days": true,
+  "rolling_percentiles": {
+    "chosen": [
+      0.2,
+      0.8
+    ],
+    "candidate_grid": [
+      [
+        0.1,
+        0.75
+      ],
+      [
+        0.2,
+        0.8
+      ],
+      [
+        0.25,
+        0.75
+      ],
+      [
+        0.3,
+        0.7
+      ],
+      [
+        0.4,
+        0.8
+      ]
+    ],
+    "lookback_days": 30,
+    "pv_surplus_priority": true
+  },
+  "daily_rank": {
+    "chosen_k": 1,
+    "candidate_k": [
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      8,
+      10,
+      12
+    ],
+    "uses_realized_same_day_price_ranking": "hindsight; conditional A2/A3 comparator only"
+  },
+  "two_parameter": {
+    "chosen_quantiles": [
+      0.1,
+      0.8
+    ],
+    "candidate_grid": [
+      [
+        0.1,
+        0.7
+      ],
+      [
+        0.1,
+        0.8
+      ],
+      [
+        0.2,
+        0.7
+      ],
+      [
+        0.2,
+        0.8
+      ],
+      [
+        0.25,
+        0.75
+      ],
+      [
+        0.3,
+        0.7
+      ],
+      [
+        0.3,
+        0.8
+      ],
+      [
+        0.4,
+        0.8
+      ]
+    ],
+    "rolling_lookback_days": 30
+  },
+  "full_evaluation_days": 358,
+  "bootstrap_blocks_days": [
+    7,
+    14
+  ],
+  "bootstrap_resamples": 5000,
+  "warning": "Calibration performance on first 60 days is in-sample; all parameters frozen after day 60. Perfect daily ranking is non-deployable. Stateful SOC is carried continuously through the reported 8,592 h."
+}

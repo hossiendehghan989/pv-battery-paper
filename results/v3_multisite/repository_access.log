@@ -1,0 +1,471 @@
+=== PTProsumer OSF API ===
+{
+  "title": "Longitudinal Dataset of Net-load, PV Production and Solar Irradiation from Madeira Island, Portugal",
+  "license": null,
+  "date_modified": "2025-08-04T11:44:28.577964"
+}
+=== PTProsumer files API ===
+[
+  {
+    "id": "686e35da5791fd1c61a6c563",
+    "type": "files",
+    "attributes": {
+      "guid": null,
+      "checkout": null,
+      "name": "wiki",
+      "kind": "folder",
+      "path": "/686e35da5791fd1c61a6c563/",
+      "size": null,
+      "provider": "osfstorage",
+      "materialized_path": "/wiki/",
+      "last_touched": null,
+      "date_modified": null,
+      "date_created": null,
+      "extra": {
+        "hashes": {
+          "md5": null,
+          "sha256": null
+        }
+      },
+      "tags": [],
+      "current_user_can_comment": false,
+      "current_version": 1,
+      "show_as_unviewed": false
+    },
+    "relationships": {
+      "parent_folder": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/files/678588ce8c78c8af518983cd/",
+            "meta": {}
+          }
+        },
+        "data": {
+          "id": "678588ce8c78c8af518983cd",
+          "type": "files"
+        }
+      },
+      "files": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/9xs3a/files/osfstorage/686e35da5791fd1c61a6c563/",
+            "meta": {}
+          }
+        }
+      },
+      "node": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/9xs3a/",
+            "meta": {}
+          }
+        },
+        "data": {
+          "id": "9xs3a",
+          "type": "nodes"
+        }
+      },
+      "target": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/9xs3a/",
+            "meta": {
+              "type": "nodes"
+            }
+          }
+        },
+        "data": {
+          "type": "nodes",
+          "id": "9xs3a"
+        }
+      },
+      "cedar_metadata_records": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/files/686e35da5791fd1c61a6c563/cedar_metadata_records/",
+            "meta": {}
+          }
+        }
+      }
+    },
+    "links": {
+      "info": "https://api.osf.io/v2/files/686e35da5791fd1c61a6c563/",
+      "move": "https://files.de-1.osf.io/v1/resources/9xs3a/providers/osfstorage/686e35da5791fd1c61a6c563/",
+      "upload": "https://files.de-1.osf.io/v1/resources/9xs3a/providers/osfstorage/686e35da5791fd1c61a6c563/",
+      "delete": "https://files.de-1.osf.io/v1/resources/9xs3a/providers/osfstorage/686e35da5791fd1c61a6c563/",
+      "new_folder": "https://files.de-1.osf.io/v1/resources/9xs3a/providers/osfstorage/686e35da5791fd1c61a6c563/?kind=folder",
+      "self": "https://api.osf.io/v2/files/686e35da5791fd1c61a6c563/"
+    }
+  },
+  {
+    "id": "686e35e236a66fca19f6d5a2",
+    "type": "files",
+    "attributes": {
+      "guid": null,
+      "checkout": null,
+      "name": "data",
+      "kind": "folder",
+      "path": "/686e35e236a66fca19f6d5a2/",
+      "size": null,
+      "provider": "osfstorage",
+      "materialized_path": "/data/",
+      "last_touched": null,
+      "date_modified": null,
+      "date_created": null,
+      "extra": {
+        "hashes": {
+          "md5": null,
+          "sha256": null
+        }
+      },
+      "tags": [],
+      "current_user_can_comment": false,
+      "current_version": 1,
+      "show_as_unviewed": false
+    },
+    "relationships": {
+      "parent_folder": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/files/678588ce8c78c8af518983cd/",
+            "meta": {}
+          }
+        },
+        "data": {
+          "id": "678588ce8c78c8af518983cd",
+          "type": "files"
+        }
+      },
+      "files": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/9xs3a/files/osfstorage/686e35e236a66fca19f6d5a2/",
+            "meta": {}
+          }
+        }
+      },
+      "node": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/9xs3a/",
+            "meta": {}
+          }
+        },
+        "data": {
+          "id": "9xs3a",
+          "type": "nodes"
+        }
+      },
+      "target": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/9xs3a/",
+            "meta": {
+              "type": "nodes"
+            }
+          }
+        },
+        "data": {
+          "type": "nodes",
+          "id": "9xs3a"
+        }
+      },
+      "cedar_metadata_records": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/files/686e35e236a66fca19f6d5a2/cedar_metadata_records/",
+            "meta": {}
+          }
+        }
+      }
+    },
+    "links": {
+      "info": "https://api.osf.io/v2/files/686e35e236a66fca19f6d5a2/",
+      "move": "https://files.de-1.osf.io/v1/resources/9xs3a/providers/osfstorage/686e35e236a66fca19f6d5a2/",
+      "upload": "https://files.de-1.osf.io/v1/resources/9xs3a/providers/osfstorage/686e35e236a66fca19f6d5a2/",
+      "delete": "https://files.de-1.osf.io/v1/resources/9xs3a/providers/osfstorage/686e35e236a66fca19f6d5a2/",
+      "new_folder": "https://files.de-1.osf.io/v1/resources/9xs3a/providers/osfstorage/686e35e236a66fca19f6d5a2/?kind=folder",
+      "self": "https://api.osf.io/v2/files/686e35e236a66fca19f6d5a2/"
+    }
+  },
+  {
+    "id": "686e35eb278bf9321cf6d6f2",
+    "type": "files",
+    "attributes": {
+      "guid": null,
+      "checkout": null,
+      "name": "code",
+      "kind": "folder",
+      "path": "/686e35eb278bf9321cf6d6f2/",
+      "size": null,
+      "provider": "osfstorage",
+      "materialized_path": "/code/",
+      "last_touched": null,
+      "date_modified": null,
+      "date_created": null,
+      "extra": {
+        "hashes": {
+          "md5": null,
+          "sha256": null
+        }
+      },
+      "tags": [],
+      "current_user_can_comment": false,
+      "current_version": 1,
+      "show_as_unviewed": false
+    },
+    "relationships": {
+      "parent_folder": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/files/678588ce8c78c8af518983cd/",
+            "meta": {}
+          }
+        },
+        "data": {
+          "id": "678588ce8c78c8af518983cd",
+          "type": "files"
+        }
+      },
+      "files": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/9xs3a/files/osfstorage/686e35eb278bf9321cf6d6f2/",
+            "meta": {}
+          }
+        }
+      },
+      "node": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/9xs3a/",
+            "meta": {}
+          }
+        },
+        "data": {
+          "id": "9xs3a",
+          "type": "nodes"
+        }
+      },
+      "target": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/9xs3a/",
+            "meta": {
+              "type": "nodes"
+            }
+          }
+        },
+        "data": {
+          "type": "nodes",
+          "id": "9xs3a"
+        }
+      },
+      "cedar_metadata_records": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/files/686e35eb278bf9321cf6d6f2/cedar_metadata_records/",
+            "meta": {}
+          }
+        }
+      }
+    },
+    "links": {
+      "info": "https://api.osf.io/v2/files/686e35eb278bf9321cf6d6f2/",
+      "move": "https://files.de-1.osf.io/v1/resources/9xs3a/providers/osfstorage/686e35eb278bf9321cf6d6f2/",
+      "upload": "https://files.de-1.osf.io/v1/resources/9xs3a/providers/osfstorage/686e35eb278bf9321cf6d6f2/",
+      "delete": "https://files.de-1.osf.io/v1/resources/9xs3a/providers/osfstorage/686e35eb278bf9321cf6d6f2/",
+      "new_folder": "https://files.de-1.osf.io/v1/resources/9xs3a/providers/osfstorage/686e35eb278bf9321cf6d6f2/?kind=folder",
+      "self": "https://api.osf.io/v2/files/686e35eb278bf9321cf6d6f2/"
+    }
+  },
+  {
+    "id": "6888019abc6f0e168e9b1675",
+    "type": "files",
+    "attributes": {
+      "guid": "uqcxk",
+      "checkout": null,
+      "name": "metadata.csv",
+      "kind": "file",
+      "path": "/6888019abc6f0e168e9b1675",
+      "size": 1593,
+      "provider": "osfstorage",
+      "materialized_path": "/metadata.csv",
+      "last_touched": null,
+      "date_modified": "2025-07-28T23:02:50.345350",
+      "date_created": "2025-07-28T23:02:50.345350Z",
+      "extra": {
+        "hashes": {
+          "md5": "0c534764ada1b4480aa6bb579179221d",
+          "sha256": "3c337ac7907f4360f37241b5f668269c7d26b321d8bc47f0540ed76e047fc87c"
+        },
+        "downloads": 110
+      },
+      "tags": [],
+      "current_user_can_comment": false,
+      "current_version": 1,
+      "show_as_unviewed": false
+    },
+    "relationships": {
+      "parent_folder": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/files/678588ce8c78c8af518983cd/",
+            "meta": {}
+          }
+        },
+        "data": {
+          "id": "678588ce8c78c8af518983cd",
+          "type": "files"
+        }
+      },
+      "versions": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/files/6888019abc6f0e168e9b1675/versions/",
+            "meta": {}
+          }
+        }
+      },
+      "comments": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/9xs3a/comments/?filter%5Btarget%5D=uqcxk",
+            "meta": {}
+          }
+        }
+      },
+      "node": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/9xs3a/",
+            "meta": {}
+          }
+        },
+        "data": {
+          "id": "9xs3a",
+          "type": "nodes"
+        }
+      },
+      "target": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/nodes/9xs3a/",
+            "meta": {
+              "type": "nodes"
+            }
+          }
+        },
+        "data": {
+          "type": "nodes",
+          "id": "9xs3a"
+        }
+      },
+      "cedar_metadata_records": {
+        "links": {
+          "related": {
+            "href": "https://api.osf.io/v2/files/6888019abc6f0e168e9b1675/cedar_metadata_records/",
+            "meta": {}
+          }
+        }
+      }
+    },
+    "links": {
+      "info": "https://api.osf.io/v2/files/6888019abc6f0e168e9b1675/",
+      "move": "https://files.de-1.osf.io/v1/resources/9xs3a/providers/osfstorage/6888019abc6f0e168e9b1675",
+      "upload": "https://files.de-1.osf.io/v1/resources/9xs3a/providers/osfstorage/6888019abc6f0e168e9b1675",
+      "delete": "https://files.de-1.osf.io/v1/resources/9xs3a/providers/osfstorage/6888019abc6f0e168e9b1675",
+      "download": "https://osf.io/download/uqcxk/",
+      "render": "https://mfr.de-1.osf.io/render?url=https%3A%2F%2Fosf.io%2Fdownload%2Fuqcxk%2F%3Fdirect%26mode%3Drender",
+      "html": "https://osf.io/9xs3a/files/osfstorage/6888019abc6f0e168e9b1675",
+      "self": "https://api.osf.io/v2/files/6888019abc6f0e168e9b1675/",
+      "iri": "https://osf.io/uqcxk"
+    }
+  }
+]
+=== OPSD metadata ===
+{
+  "name": "opsd_household_data",
+  "title": "Household Data",
+  "license": [
+    {
+      "id": "CC-BY-4.0",
+      "version": "4.0",
+      "name": "Creative Commons Attribution-International",
+      "url": "https://creativecommons.org/licenses/by/4.0/"
+    }
+  ],
+  "resources": [
+    [
+      null,
+      "household_data.xlsx",
+      null
+    ],
+    [
+      null,
+      "household_data_1min_singleindex.csv",
+      null
+    ],
+    [
+      null,
+      "household_data_15min_singleindex.csv",
+      null
+    ],
+    [
+      null,
+      "household_data_60min_singleindex.csv",
+      null
+    ]
+  ]
+}
+=== OPSD README head ===
+
+DATAPACKAGE: HOUSEHOLD DATA
+===========================================================================
+
+
+
+by Open Power System Data: http://www.open-power-system-data.org/
+
+Package Version: 2020-04-15
+
+Detailed household load and solar generation in minutely to hourly
+resolution
+
+This data package contains measured time series data for several small
+businesses and residential households relevant for household- or
+low-voltage-level power system modeling. The data includes solar power
+generation as well as electricity consumption (load) in a resolution up to
+single device consumption. The starting point for the time series, as well
+as data quality, varies between households, with gaps spanning from a few
+minutes to entire days. All measurement devices provided cumulative energy
+consumption/generation over time. Hence overall energy
+consumption/generation is retained, in case of data gaps due to
+communication problems. Measurements were conducted 1-minute intervals,
+with all data made available in an interpolated, uniform and regular time
+interval. All data gaps are either interpolated linearly, or filled with
+data of prior days. Additionally, data in 15 and 60-minute resolution is
+provided for compatibility with other time series data. Data processing is
+conducted in Jupyter Notebooks/Python/pandas.
+
+The data package covers the geographical region of 11 households in southern Germany.
+
+We follow the Data Package standard by the Frictionless Data project, a
+part of the Open Knowledge Foundation: http://frictionlessdata.io/
+
+
+Documentation and script
+===========================================================================
+
+This README only contains the most basic information about the data package.
+For the full documentation, please see the notebook script that was used to
+generate the data package. You can find it at:
+
+https://nbviewer.jupyter.org/github/isc-konstanz/household_data/blob/2020-04-15/main.ipynb
+
+Or on GitHub at:
+
+https://github.com/isc-konstanz/household_data/blob/2020-04-15/main.ipynb
+
+License and attribution
+===========================================================================

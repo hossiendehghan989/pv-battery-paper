@@ -1,0 +1,55 @@
+{
+  "assumptions": {
+    "capacity_kwh": 2.4,
+    "power_kw": 2.4,
+    "history_days": 7,
+    "scenario_source": "seven complete immediately preceding observed days",
+    "nonanticipativity": "common charge/discharge schedule across scenarios; scenario-specific grid/curtailment/SOC",
+    "evaluation_days": 358,
+    "daily_reset": true,
+    "degradation_proxy_eur_per_kwh": 0.01
+  },
+  "metrics": [
+    {
+      "method": "rule_based",
+      "hours": 8592,
+      "energy_cost_eur": 1425.6250324328998,
+      "degradation_cost_eur": 9.10762898864266,
+      "total_cost_eur": 1434.7326614215426,
+      "grid_import_kwh": 15734.35991,
+      "curtailment_kwh": 705.041191135734,
+      "throughput_kwh": 910.7628988642659
+    },
+    {
+      "method": "stochastic",
+      "hours": 8592,
+      "energy_cost_eur": 1429.8948231768536,
+      "degradation_cost_eur": 16.451906747299173,
+      "total_cost_eur": 1446.3467299241527,
+      "grid_import_kwh": 16160.699856156509,
+      "curtailment_kwh": 750.5145364265927,
+      "throughput_kwh": 1645.1906747299172
+    },
+    {
+      "method": "robust",
+      "hours": 8592,
+      "energy_cost_eur": 1436.123708639785,
+      "degradation_cost_eur": 18.94252336522181,
+      "total_cost_eur": 1455.066232005007,
+      "grid_import_kwh": 16242.29867042744,
+      "curtailment_kwh": 819.3493496332675,
+      "throughput_kwh": 1894.252336522181
+    }
+  ],
+  "solve_time_seconds": {
+    "stochastic": {
+      "mean": 0.04478452291619105,
+      "p95": 0.09687862914997822
+    },
+    "robust": {
+      "mean": 0.04540660177373444,
+      "p95": 0.09746434809997026
+    }
+  },
+  "interpretation": "Research benchmark only; not final claims. Robust objective minimizes worst historical-scenario energy cost plus throughput proxy."
+}

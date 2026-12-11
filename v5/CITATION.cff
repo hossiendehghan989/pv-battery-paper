@@ -1,0 +1,7 @@
+cff-version: 1.2.0
+message: "If you use this research branch, please cite the final author-approved article when available."
+title: "PV–Battery Forecast-to-Decision Research Upgrade, v5"
+type: software
+version: "0.1.0"
+date-released: "2026-10-26"
+abstract: "A research-upgrade branch that preserves the original PV–battery audit, adds a frozen preregistration and data-gate framework, and supplies tested MILP dispatch primitives. It is not a final article or a validated multi-site study."

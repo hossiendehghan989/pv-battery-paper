@@ -1,0 +1,96 @@
+{
+  "data_hours": 8760,
+  "duplicate_timestamps": 0,
+  "hourly_gaps": 0,
+  "dataset_zero_records": 70,
+  "direct_portugal_zero_matches": 62,
+  "direct_portugal_nonzero_mismatches": 8,
+  "mismatch_with_zero_in_adjacent_portugal_period": 8,
+  "mismatch_official_period_counts": {
+    "24": 7,
+    "25": 1
+  },
+  "all_zero_records_by_period_count": {
+    "24": 59,
+    "23": 7,
+    "25": 4
+  },
+  "offset_counts_on_mismatches": {
+    "-2": 2,
+    "-1": 1,
+    "0": 0,
+    "1": 8,
+    "2": 6
+  },
+  "interpretation": "Portugal column (second official price column) is used because site is in Porto; Spain is retained separately. All eight zero-price mismatches have a zero in the next Portugal period. On 8,326 paired within-date records, a +1 official-period comparison improves Portugal alignment (MAE 4.72 vs 6.02 EUR/MWh; 4,829 vs 3,531 records within 0.01 EUR/MWh), but exact same-period matches for 62/70 dataset zeros conflict with a blanket correction. This is evidence consistent with a systematic timestamp-label shift, not sufficient proof to alter all prices; naive timestamps, day-end, DST and the 23/25-period dates remain unresolved.",
+  "full_series_alignment": [
+    {
+      "area": "portugal",
+      "official_period_shift": -1,
+      "matched_records": 8326,
+      "within_0.005_eur_per_mwh": 346,
+      "within_0.01_eur_per_mwh": 355,
+      "mean_absolute_error_eur_per_mwh": 13.114092000960847
+    },
+    {
+      "area": "portugal",
+      "official_period_shift": 0,
+      "matched_records": 8687,
+      "within_0.005_eur_per_mwh": 3669,
+      "within_0.01_eur_per_mwh": 3677,
+      "mean_absolute_error_eur_per_mwh": 5.984822148037302
+    },
+    {
+      "area": "portugal",
+      "official_period_shift": 1,
+      "matched_records": 8326,
+      "within_0.005_eur_per_mwh": 4824,
+      "within_0.01_eur_per_mwh": 4829,
+      "mean_absolute_error_eur_per_mwh": 4.723791736728327
+    },
+    {
+      "area": "spain",
+      "official_period_shift": -1,
+      "matched_records": 8326,
+      "within_0.005_eur_per_mwh": 406,
+      "within_0.01_eur_per_mwh": 415,
+      "mean_absolute_error_eur_per_mwh": 12.089712947393707
+    },
+    {
+      "area": "spain",
+      "official_period_shift": 0,
+      "matched_records": 8687,
+      "within_0.005_eur_per_mwh": 3864,
+      "within_0.01_eur_per_mwh": 3871,
+      "mean_absolute_error_eur_per_mwh": 4.852215954875106
+    },
+    {
+      "area": "spain",
+      "official_period_shift": 1,
+      "matched_records": 8326,
+      "within_0.005_eur_per_mwh": 5198,
+      "within_0.01_eur_per_mwh": 5203,
+      "mean_absolute_error_eur_per_mwh": 3.3407782848907104
+    }
+  ],
+  "paired_common_hour_shift": [
+    {
+      "area": "portugal",
+      "paired_common_records": 8326,
+      "same_period_mae_eur_per_mwh": 6.024066778765318,
+      "next_period_mae_eur_per_mwh": 4.723791736728327,
+      "same_period_within_0.01": 3531,
+      "next_period_within_0.01": 4829,
+      "scope_note": "Within-date period h and h+1 only; day-end and 23/25-period/DST semantics are not resolved."
+    },
+    {
+      "area": "spain",
+      "paired_common_records": 8326,
+      "same_period_mae_eur_per_mwh": 4.842709584434307,
+      "next_period_mae_eur_per_mwh": 3.3407782848907104,
+      "same_period_within_0.01": 3723,
+      "next_period_within_0.01": 5203,
+      "scope_note": "Within-date period h and h+1 only; day-end and 23/25-period/DST semantics are not resolved."
+    }
+  ]
+}
