@@ -48,3 +48,88 @@ make review-audit PYTHON=/home/ubuntu/article_review/venv/bin/python
 ```
 
 These commands write only to `results/revision/` and do not fetch external raw data, refit the forecast, re-optimize historical schedules, or overwrite historical outputs.
+## Deep-fix plan (reviewer-critique response, 2026-12-12)
+
+Ordered by value for Applied Energy. Each item states data needs, method, and the
+acceptance criterion that closes it. Nothing below is closed until its criterion is met
+and evidenced in the repo. Verification of the critique:
+`revision/reviewer_critique_verification.md`.
+
+### Closed or bounded in the 2026-12-12 revision round
+- Complementarity: proven for every LP optimum under λ>0, ηcηd<1, p,l≥0, free
+  curtailment, terminal lower bound, planned prices > −0.195 €/kWh (manuscript Sec. 4).
+  Gate re-scoped: binary/complementarity formulation required only for extensions
+  outside those conditions.
+- Sensitivity bounds from existing artifacts (`results/revision/sensitivity_analyses.csv`):
+  unit-scaling invariance vs fixed-battery exposure; OMIE period-shift repricing
+  (−0.85% to +1.66%, ranking stable, gaps not); λ ∈ [0, 0.05] throughput/ranking;
+  terminal-SOC inventory bound ≤ €0.21. These bound exposure; they do not close the
+  unit, OMIE-mapping, or aging gates.
+- Five-family decision-relevant comparison (`results/revision/forecast_family_comparison.csv`).
+
+### 1. OMIE 2023 ledger (highest value: unblocks price semantics)
+- Data: 362 raw daily OMIE files listed in `data/external/omitted_raw_source_manifest.csv`
+  (URLs/hashes recorded; files not redistributed). Re-download from OMIE; verify hashes.
+- Method: parse Portugal column per file; build machine-readable ledger with URL, hash,
+  retrieval time, region, field, delivery date, period index, period start/end in
+  Europe/Lisbon and CET, 23/24/25-period day handling; map every cleaned timestamp to a
+  delivery period under explicit start/end-of-interval convention; re-audit the 70
+  zero-price rows and full-series MAE under same/next/previous mappings.
+- Acceptance: ledger covers 8,760/8,760 timestamps with zero unmapped rows; mapping
+  convention stated and versioned; price-sensitive analyses rerun on the versioned
+  series; Sec. 2.3 rewritten from ledger evidence. If raw files are no longer obtainable
+  or hashes mismatch, record that and keep the gate open with the shift-sensitivity
+  bounds as the stated exposure.
+
+### 2. Forecast-driven receding-horizon experiment (forecast-to-control evidence)
+- Data: frozen quantile export (adaptive + boosted, h=1..24 panel already in
+  `results/step2b/`); cleaned series; same battery/execution contract as Sec. 4.
+- Method: scenario generation preserving temporal dependence (e.g., quantile-trajectory
+  sampling with rank correlation from residuals, or conformal scenario bands); stochastic
+  LP/MPC with first-action execution and realized feedback over the 8,592-hour panel;
+  deterministic q50 MPC and rule/no-battery baselines under identical information sets;
+  report realized modeled cost, regret vs clairvoyant bound, constraint violations,
+  throughput, runtime. Pre-register scenario count, seed, and solver settings.
+- Acceptance: realized-cost comparison with paired block-bootstrap intervals; no
+  bill-saving language (market-price proxy only); artifacts + tests in repo. This closes
+  "forecast-to-control evidence" only for the stated proxy contract, not retail bills.
+
+### 3. External site-years (generalizability)
+- Data: ≥3 site-years with paired PV + gross load, ≥8,000 valid hourly observations,
+  explicit unit/timestamp/aggregation semantics, license permitting use, and official
+  same-market day-ahead prices (the existing gate, unchanged).
+- Method: run the frozen protocol unchanged per site; report per-site coverage/score
+  tables before any pooling; site-level bootstrap only after ≥3 pass.
+- Acceptance: gate table per candidate with evidence links; zero-eligible remains the
+  reported result until then. Estonia archive (2.6 GB) counting/audit is the first
+  concrete step; OPSD price gap and Madeira net-load rejection stand.
+
+### 4. Unit confirmation from source authors
+- Data: written confirmation from dataset authors (de Lima et al.) of unit, scale,
+  average-power vs interval-energy, and interval convention. Author contact is Hossein's
+  decision; no outreach has been made.
+- Acceptance: confirmation archived in repo (or documented non-response after a stated
+  attempt); Sec. 2.2 rewritten; if semantics differ from raw/1000 working scale, all
+  scale-dependent quantities recomputed and versioned.
+
+### 5. Sourced aging model
+- Data: manufacturer cycle-life/throughput specification for the 2.4 kWh units or a
+  cited empirical aging model with temperature/DoD dependence; replacement cost basis.
+- Method: replace λ proxy with sourced €/kWh-throughput range; rerun λ sensitivity over
+  that range; report throughput and equivalent full cycles.
+- Acceptance: λ traceable to a named source with uncertainty range; proxy language
+  removed only then.
+
+### 6. Retail tariff and settlement (only if bill claims are ever wanted)
+- Data: building's actual tariff contract: energy price structure, network charges,
+  taxes, demand charges, export remuneration, settlement interval.
+- Acceptance: bill computation reproduced from contract terms; otherwise euro totals
+  remain labeled market-price proxies permanently.
+
+### 7. Submission package completion (author-only items)
+- Authors, order, affiliations, corresponding author, ORCID; funding and COI
+  declarations; data/code availability statement; Elsevier AI-use disclosure statement;
+  highlights/abstract already at journal format (commit 65527b9); standalone figures
+  with self-contained captions; final PDF proofread and author sign-off.
+- Acceptance: every `paper/author_completion_checklist.md` item checked with evidence;
+  status changed from "not submission-ready" only then, by author decision.
