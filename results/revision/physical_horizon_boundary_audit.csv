@@ -1,0 +1,6 @@
+information_branch,horizon_steps,evaluation_origins,origins_with_terminal_source_padding,padded_plan_slots,first_origin_with_padding,last_origin_with_padding,minimum_padded_horizon_step,maximum_padded_horizon_step,implementation_note
+A3_price,24,8592,23,276,2023-12-31 01:00:00,2023-12-31 23:00:00,1.0,23.0,"A3 reads price at min(idx+k, last_source_index); after source end, terminal source price is repeated in planned horizon slots."
+C3_future_pv_load,24,8592,23,276,2023-12-31 01:00:00,2023-12-31 23:00:00,1.0,23.0,"C3 reads PV/load at min(idx+k, last_source_index) for k>=1; after source end, terminal source PV/load are repeated in planned horizon slots."
+A2_known_price,24,8592,11,198,2023-12-31 13:00:00,2023-12-31 23:00:00,1.0,23.0,A2 only uses terminal-source padding for next-day prices assumed known after 13:00; its other beyond-end horizon slots use the historical price branch.
+A1_C1_history_only,24,8592,0,0,,,,,A1/C1 forecast values use the trailing observed seven-day hourly mean; no source-end min-index padding is used.
+C2_previous_day,24,8592,0,0,,,,,"C2 requests target minus one day and otherwise falls back to history; it does not use min(idx+k,last_source_index)."

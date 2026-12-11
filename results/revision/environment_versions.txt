@@ -1,0 +1,20 @@
+reproducibility_review_utc=2026-10-26T16:28:26Z
+working_directory=/home/ubuntu/article_review/solar_battery_project_final
+python_executable=/home/ubuntu/article_review/venv/bin/python
+python=3.12.3
+pip=24.0
+numpy==2.5.4
+pandas==3.1.0
+scipy==1.18.1
+matplotlib==3.11.2
+pyomo==6.10.1
+highspy==1.15.1
+pytest==9.1.1
+lightgbm==4.7.0
+scikit-learn==1.9.1
+threadpoolctl==3.7.0
+input_sha256=data/cleaned_2023_hourly.csv:7e5a418be422b4a28d65a36e24c49ebc64e6db0f956828238f982a3ca1cc5878
+full_tests=474 passed, 0 failed, 0 errors, 0 skipped, 60 warnings
+full_tests_wall_seconds=42.09
+compileall=passed
+junit_aggregate=tests=474 failures=0 errors=0 skipped=0

@@ -1,0 +1,4 @@
+variable,actual_unit,threshold_name,threshold_quantile,threshold,comparison,warmup_n,warmup_start,warmup_end,threshold_data_scope,future_outcome_used_to_set_threshold,membership_type
+pv,kW_working_scale,warmup_p90,0.9,0.8306,actual > threshold,168,2023-01-01 00:00:00,2023-01-07 23:00:00,first_168_source_hours_only,False,outcome_conditioned_descriptive_only
+load,kW_working_scale,warmup_p90,0.9,5.2226,actual > threshold,168,2023-01-01 00:00:00,2023-01-07 23:00:00,first_168_source_hours_only,False,outcome_conditioned_descriptive_only
+price,EUR/kWh,warmup_p90,0.9,0.148968,actual > threshold,168,2023-01-01 00:00:00,2023-01-07 23:00:00,first_168_source_hours_only,False,outcome_conditioned_descriptive_only

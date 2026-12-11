@@ -1,0 +1,17 @@
+metric,value,unit,definition
+battery_capacity,2.4,kWh,declared nominal energy capacity
+usable_soc_window,1.9200000000000002,kWh,SOC_max minus SOC_min under the stated 10–90% bounds
+battery_power_limit,2.4,kW,aggregate charge-plus-discharge limit
+evaluation_total_load,21555.453999999998,kWh,"8,592 delivered evaluation hours"
+evaluation_mean_hourly_load,2.5087818901303534,kWh/h,mean of delivered hourly load
+evaluation_mean_daily_load,60.21076536312849,kWh/day,total load divided by 358 calendar days
+evaluation_p95_hourly_load,5.388349999999999,kWh/h,95th percentile of delivered hourly load
+evaluation_peak_hourly_load,11.866,kWh/h,maximum delivered hourly load
+evaluation_mean_hourly_pv,0.725044459962756,kWh/h,mean of delivered hourly PV
+capacity_over_mean_hourly_load,0.9566395586008072,hours,nominal battery energy divided by mean hourly load
+usable_window_over_mean_hourly_load,0.7653116468806458,hours,usable SOC energy divided by mean hourly load
+capacity_over_mean_daily_load,3.9859981608366963,%,nominal battery energy as a share of mean daily load
+capacity_over_p95_hourly_load,0.445405365278796,hours,nominal battery energy divided by p95 hourly load
+capacity_over_peak_hourly_load,0.20225855385133995,hours,nominal battery energy divided by peak hourly load
+power_limit_over_peak_load,20.225855385133997,%,power limit divided by peak hourly load
+capacity_over_evaluation_load,0.01113407307496284,%,nominal battery energy as a share of all evaluation load
