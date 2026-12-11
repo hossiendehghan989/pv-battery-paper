@@ -1,0 +1,46 @@
+{
+  "assumptions": {
+    "capacity_kwh": 2.4,
+    "power_kw": 2.4,
+    "eta_charge": 0.95,
+    "eta_discharge": 0.95,
+    "soc_bounds_fraction": [
+      0.1,
+      0.9
+    ],
+    "history_days": 7,
+    "forecast": "mean of previous 7 observed days by hour",
+    "evaluation_days": 358,
+    "price_evaluation": "realized observed price",
+    "terminal_soc_in_optimization": "equal to each day initial SOC",
+    "note": "stateful realized SOC is carried across evaluated days; 7-day warm-up remains"
+  },
+  "metrics": [
+    {
+      "method": "stateful_rule_based",
+      "hours": 8592,
+      "energy_cost_eur": 1455.2034906729,
+      "degradation_cost_eur": 5.85178898864266,
+      "total_cost_eur": 1461.0552796615427,
+      "grid_import_kwh": 16059.94391,
+      "curtailment_kwh": 705.041191135734,
+      "throughput_kwh": 585.178898864266,
+      "min_soc_kwh": 0.23999999999999988,
+      "max_soc_kwh": 2.16
+    },
+    {
+      "method": "stateful_day_ahead_lp_with_persistence_forecast",
+      "hours": 8592,
+      "energy_cost_eur": 1432.4524889091222,
+      "degradation_cost_eur": 16.31935958735655,
+      "total_cost_eur": 1448.7718484964787,
+      "grid_import_kwh": 16195.01782770182,
+      "curtailment_kwh": 785.5117903947369,
+      "throughput_kwh": 1631.9359587356553,
+      "min_soc_kwh": 0.24,
+      "max_soc_kwh": 2.16
+    }
+  ],
+  "mean_solve_seconds": 0.008810739148037497,
+  "p95_solve_seconds": 0.010653871450199403
+}
