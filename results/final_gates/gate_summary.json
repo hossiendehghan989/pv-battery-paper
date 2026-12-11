@@ -1,0 +1,7 @@
+{
+  "omie_zero_records": 70,
+  "omie_files_matched": 70,
+  "omie_zero_matches": 60,
+  "omie_nonzero_matches": 10,
+  "note": "A zero-price claim is validated only where the official OMIE daily file was available and timestamp/period matched."
+}

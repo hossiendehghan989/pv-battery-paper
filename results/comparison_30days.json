@@ -1,0 +1,782 @@
+[
+  {
+    "date": "2023-01-01",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 0.37118101000000003,
+      "degradation_cost_eur": 0.038,
+      "total_cost_eur": 0.40918101,
+      "grid_import_kwh": 50.84,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 2.5652631578947367
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 0.20048329878116344,
+      "degradation_cost_eur": 0.0974965373961219,
+      "total_cost_eur": 0.29797983617728535,
+      "grid_import_kwh": 55.344653739612184,
+      "pv_curtailment_kwh": 0.20500000000000002,
+      "battery_throughput_kwh": 9.749653739612189,
+      "min_soc_kwh": 4.131578947368421,
+      "max_soc_kwh": 9.0
+    },
+    "lp_solve_seconds": 0.020678065000083734
+  },
+  {
+    "date": "2023-01-02",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 4.9768599700000005,
+      "degradation_cost_eur": 0.038,
+      "total_cost_eur": 5.014859970000001,
+      "grid_import_kwh": 44.427,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 2.568421052631579
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 4.684882425069252,
+      "degradation_cost_eur": 0.09726465373961218,
+      "total_cost_eur": 4.782147078808864,
+      "grid_import_kwh": 48.72546537396122,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 9.726465373961219,
+      "min_soc_kwh": 4.1431578947368415,
+      "max_soc_kwh": 9.0
+    },
+    "lp_solve_seconds": 0.005870784999956413
+  },
+  {
+    "date": "2023-01-03",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 7.66939007,
+      "degradation_cost_eur": 0.038,
+      "total_cost_eur": 7.707390070000001,
+      "grid_import_kwh": 55.355000000000004,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 2.5652631578947367
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 7.760798901578947,
+      "degradation_cost_eur": 0.2553355263157895,
+      "total_cost_eur": 8.016134427894736,
+      "grid_import_kwh": 60.46355263157894,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 25.533552631578946,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 9.0
+    },
+    "lp_solve_seconds": 0.005579258000011578
+  },
+  {
+    "date": "2023-01-04",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 9.94121029,
+      "degradation_cost_eur": 0.038,
+      "total_cost_eur": 9.979210290000001,
+      "grid_import_kwh": 86.272,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 2.331578947368421
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 9.713848598559556,
+      "degradation_cost_eur": 0.30877416897506926,
+      "total_cost_eur": 10.022622767534626,
+      "grid_import_kwh": 91.65441689750693,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 30.877416897506926,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 9.0
+    },
+    "lp_solve_seconds": 0.0056904760000406895
+  },
+  {
+    "date": "2023-01-05",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 8.15421798,
+      "degradation_cost_eur": 0.038,
+      "total_cost_eur": 8.19221798,
+      "grid_import_kwh": 72.25699999999999,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 2.9831578947368422
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 7.857071089944599,
+      "degradation_cost_eur": 0.24889548476454296,
+      "total_cost_eur": 8.105966574709141,
+      "grid_import_kwh": 77.33254847645429,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 24.889548476454294,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 9.0
+    },
+    "lp_solve_seconds": 0.00605262799990669
+  },
+  {
+    "date": "2023-01-06",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 6.24706797,
+      "degradation_cost_eur": 0.038,
+      "total_cost_eur": 6.28506797,
+      "grid_import_kwh": 61.413,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 2.9905263157894737
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 6.011828775,
+      "degradation_cost_eur": 0.3354407894736842,
+      "total_cost_eur": 6.347269564473684,
+      "grid_import_kwh": 66.93207894736841,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 33.54407894736842,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 9.0
+    },
+    "lp_solve_seconds": 0.005680490000031568
+  },
+  {
+    "date": "2023-01-07",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 0.8420110599999999,
+      "degradation_cost_eur": 0.038,
+      "total_cost_eur": 0.88001106,
+      "grid_import_kwh": 38.595,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8,
+      "min_soc_kwh": 0.9999999999999998,
+      "max_soc_kwh": 2.994736842105263
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 0.704891307368421,
+      "degradation_cost_eur": 0.16021052631578947,
+      "total_cost_eur": 0.8651018336842105,
+      "grid_import_kwh": 43.21605263157895,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 16.021052631578947,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 9.0
+    },
+    "lp_solve_seconds": 0.005435231999967982
+  },
+  {
+    "date": "2023-01-08",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 0.38647403,
+      "degradation_cost_eur": 0.038,
+      "total_cost_eur": 0.42447403,
+      "grid_import_kwh": 35.107,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 3.2199999999999998
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 0.29047803997229915,
+      "degradation_cost_eur": 0.07030290858725761,
+      "total_cost_eur": 0.3607809485595568,
+      "grid_import_kwh": 39.267290858725765,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 7.0302908587257615,
+      "min_soc_kwh": 5.0,
+      "max_soc_kwh": 8.510526315789473
+    },
+    "lp_solve_seconds": 0.0051720269999577795
+  },
+  {
+    "date": "2023-01-09",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 7.04688711,
+      "degradation_cost_eur": 0.03799999999999999,
+      "total_cost_eur": 7.08488711,
+      "grid_import_kwh": 69.063,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.7999999999999994,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 3.069473684210526
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 5.999137086842105,
+      "degradation_cost_eur": 0.32042105263157894,
+      "total_cost_eur": 6.319558139473684,
+      "grid_import_kwh": 74.5051052631579,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 32.04210526315789,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 9.0
+    },
+    "lp_solve_seconds": 0.0051994489999742655
+  },
+  {
+    "date": "2023-01-10",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 6.86558758,
+      "degradation_cost_eur": 0.038,
+      "total_cost_eur": 6.90358758,
+      "grid_import_kwh": 62.161,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 2.9494736842105262
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 6.565766860581718,
+      "degradation_cost_eur": 0.31447639889196677,
+      "total_cost_eur": 6.880243259473684,
+      "grid_import_kwh": 67.57263988919668,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 31.447639889196676,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 9.0
+    },
+    "lp_solve_seconds": 0.005277906999936022
+  },
+  {
+    "date": "2023-01-11",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 6.10739663,
+      "degradation_cost_eur": 0.038,
+      "total_cost_eur": 6.1453966300000005,
+      "grid_import_kwh": 65.231,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 2.9705263157894737
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 5.057061722132964,
+      "degradation_cost_eur": 0.3610639335180056,
+      "total_cost_eur": 5.41812565565097,
+      "grid_import_kwh": 70.88139335180055,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 36.106393351800556,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 9.0
+    },
+    "lp_solve_seconds": 0.005397154999968734
+  },
+  {
+    "date": "2023-01-12",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 11.480368630000001,
+      "degradation_cost_eur": 0.038000000000000006,
+      "total_cost_eur": 11.518368630000001,
+      "grid_import_kwh": 113.93,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8000000000000003,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 3.0347368421052634
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 10.834839673684211,
+      "degradation_cost_eur": 0.32042105263157894,
+      "total_cost_eur": 11.15526072631579,
+      "grid_import_kwh": 119.37210526315789,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 32.04210526315789,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 9.0
+    },
+    "lp_solve_seconds": 0.0052233159999559575
+  },
+  {
+    "date": "2023-01-13",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 11.04286378,
+      "degradation_cost_eur": 0.038,
+      "total_cost_eur": 11.08086378,
+      "grid_import_kwh": 136.28199999999998,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 1.0
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 10.59463956102493,
+      "degradation_cost_eur": 0.265612188365651,
+      "total_cost_eur": 10.860251749390581,
+      "grid_import_kwh": 141.4432188365651,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 26.561218836565097,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 9.0
+    },
+    "lp_solve_seconds": 0.005051857000012205
+  },
+  {
+    "date": "2023-01-14",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 2.23109002,
+      "degradation_cost_eur": 0.038,
+      "total_cost_eur": 2.2690900199999997,
+      "grid_import_kwh": 43.18300000000001,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 2.7905263157894735
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 2.261251284875346,
+      "degradation_cost_eur": 0.16714595567867033,
+      "total_cost_eur": 2.4283972405540166,
+      "grid_import_kwh": 47.839595567867036,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 16.714595567867033,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 5.3463157894736835
+    },
+    "lp_solve_seconds": 0.005132538999987446
+  },
+  {
+    "date": "2023-01-15",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 0.9090858900000001,
+      "degradation_cost_eur": 0.038,
+      "total_cost_eur": 0.9470858900000001,
+      "grid_import_kwh": 41.260999999999996,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 2.6726315789473682
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 0.81095267,
+      "degradation_cost_eur": 0.09512500000000002,
+      "total_cost_eur": 0.9060776700000001,
+      "grid_import_kwh": 45.548500000000004,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 9.512500000000001,
+      "min_soc_kwh": 4.25,
+      "max_soc_kwh": 9.0
+    },
+    "lp_solve_seconds": 0.005153661000008469
+  },
+  {
+    "date": "2023-01-16",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 1.71250649,
+      "degradation_cost_eur": 0.038,
+      "total_cost_eur": 1.75050649,
+      "grid_import_kwh": 112.256,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 2.8873684210526314
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 1.5028319784210526,
+      "degradation_cost_eur": 0.16021052631578947,
+      "total_cost_eur": 1.663042504736842,
+      "grid_import_kwh": 116.87705263157895,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 16.021052631578947,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 9.0
+    },
+    "lp_solve_seconds": 0.005233670000052371
+  },
+  {
+    "date": "2023-01-17",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 0.8158435700000001,
+      "degradation_cost_eur": 0.038,
+      "total_cost_eur": 0.8538435700000001,
+      "grid_import_kwh": 157.758,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 1.0
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 0.83165157,
+      "degradation_cost_eur": 0.0,
+      "total_cost_eur": 0.83165157,
+      "grid_import_kwh": 161.558,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 0.0,
+      "min_soc_kwh": 5.0,
+      "max_soc_kwh": 5.0
+    },
+    "lp_solve_seconds": 0.0061156340000252385
+  },
+  {
+    "date": "2023-01-18",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 3.5583569300000004,
+      "degradation_cost_eur": 0.038,
+      "total_cost_eur": 3.5963569300000002,
+      "grid_import_kwh": 159.011,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 1.0
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 2.7431953510526315,
+      "degradation_cost_eur": 0.16021052631578947,
+      "total_cost_eur": 2.903405877368421,
+      "grid_import_kwh": 163.63205263157897,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 16.021052631578947,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 9.0
+    },
+    "lp_solve_seconds": 0.005306309000047804
+  },
+  {
+    "date": "2023-01-19",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 4.57837325,
+      "degradation_cost_eur": 0.038,
+      "total_cost_eur": 4.6163732500000005,
+      "grid_import_kwh": 139.739,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 1.0
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 4.04768567631579,
+      "degradation_cost_eur": 0.32042105263157894,
+      "total_cost_eur": 4.368106728947368,
+      "grid_import_kwh": 145.1811052631579,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 32.04210526315789,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 9.0
+    },
+    "lp_solve_seconds": 0.00553758499995638
+  },
+  {
+    "date": "2023-01-20",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 5.50124347,
+      "degradation_cost_eur": 0.038,
+      "total_cost_eur": 5.539243470000001,
+      "grid_import_kwh": 54.456,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 2.7852631578947364
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 4.688717940526316,
+      "degradation_cost_eur": 0.16021052631578947,
+      "total_cost_eur": 4.848928466842105,
+      "grid_import_kwh": 59.07705263157895,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 16.021052631578947,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 9.0
+    },
+    "lp_solve_seconds": 0.005589534000023377
+  },
+  {
+    "date": "2023-01-21",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 2.02659126,
+      "degradation_cost_eur": 0.038,
+      "total_cost_eur": 2.06459126,
+      "grid_import_kwh": 33.42,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 3.0494736842105263
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 1.9476346509695293,
+      "degradation_cost_eur": 0.1550247645429363,
+      "total_cost_eur": 2.1026594155124654,
+      "grid_import_kwh": 38.01447645429363,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 15.502476454293628,
+      "min_soc_kwh": 3.0494736842105263,
+      "max_soc_kwh": 9.0
+    },
+    "lp_solve_seconds": 0.005578408000019408
+  },
+  {
+    "date": "2023-01-22",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 1.3704404799999998,
+      "degradation_cost_eur": 0.038,
+      "total_cost_eur": 1.4084404799999999,
+      "grid_import_kwh": 31.375,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 3.1115789473684208
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 0.9949893268975069,
+      "degradation_cost_eur": 0.1132224653739612,
+      "total_cost_eur": 1.108211792271468,
+      "grid_import_kwh": 35.75524653739612,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 11.32224653739612,
+      "min_soc_kwh": 3.3463157894736844,
+      "max_soc_kwh": 9.0
+    },
+    "lp_solve_seconds": 0.006740540999999212
+  },
+  {
+    "date": "2023-01-23",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 6.18507378,
+      "degradation_cost_eur": 0.038,
+      "total_cost_eur": 6.22307378,
+      "grid_import_kwh": 84.806,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 3.136842105263158
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 5.424935075457064,
+      "degradation_cost_eur": 0.2638836011080332,
+      "total_cost_eur": 5.688818676565098,
+      "grid_import_kwh": 89.95836011080333,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 26.388360110803323,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 9.0
+    },
+    "lp_solve_seconds": 0.005489834999934828
+  },
+  {
+    "date": "2023-01-24",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 7.6564446,
+      "degradation_cost_eur": 0.038000000000000006,
+      "total_cost_eur": 7.694444600000001,
+      "grid_import_kwh": 87.545,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8000000000000003,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 3.234736842105263
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 6.801300822880886,
+      "degradation_cost_eur": 0.19452930747922437,
+      "total_cost_eur": 6.995830130360111,
+      "grid_import_kwh": 92.34193074792243,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 19.452930747922437,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 9.0
+    },
+    "lp_solve_seconds": 0.005529523999939556
+  },
+  {
+    "date": "2023-01-25",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 7.53643359,
+      "degradation_cost_eur": 0.038,
+      "total_cost_eur": 7.57443359,
+      "grid_import_kwh": 87.86200000000001,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 3.254736842105263
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 6.8126341625761775,
+      "degradation_cost_eur": 0.30846850415512467,
+      "total_cost_eur": 7.121102666731302,
+      "grid_import_kwh": 93.24285041551246,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 30.846850415512463,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 9.0
+    },
+    "lp_solve_seconds": 0.0054434449999689605
+  },
+  {
+    "date": "2023-01-26",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 6.080278,
+      "degradation_cost_eur": 0.038,
+      "total_cost_eur": 6.118278,
+      "grid_import_kwh": 92.03200000000001,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 3.2357894736842105
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 5.899904204127424,
+      "degradation_cost_eur": 0.23464518005540164,
+      "total_cost_eur": 6.134549384182825,
+      "grid_import_kwh": 97.03451800554016,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 23.464518005540164,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 9.0
+    },
+    "lp_solve_seconds": 0.005483866000076887
+  },
+  {
+    "date": "2023-01-27",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 4.69319412,
+      "degradation_cost_eur": 0.038,
+      "total_cost_eur": 4.7311941200000005,
+      "grid_import_kwh": 104.57,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 3.3021052631578947
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 4.315134001939058,
+      "degradation_cost_eur": 0.2632722714681441,
+      "total_cost_eur": 4.578406273407202,
+      "grid_import_kwh": 109.7192271468144,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 26.32722714681441,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 9.0
+    },
+    "lp_solve_seconds": 0.0063947220000954985
+  },
+  {
+    "date": "2023-01-28",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 4.17908114,
+      "degradation_cost_eur": 0.038,
+      "total_cost_eur": 4.21708114,
+      "grid_import_kwh": 96.941,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 1.0
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 4.020666087368421,
+      "degradation_cost_eur": 0.16021052631578947,
+      "total_cost_eur": 4.180876613684211,
+      "grid_import_kwh": 101.56205263157895,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 16.021052631578947,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 9.0
+    },
+    "lp_solve_seconds": 0.005283574999907614
+  },
+  {
+    "date": "2023-01-29",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 6.86267903,
+      "degradation_cost_eur": 0.038,
+      "total_cost_eur": 6.90067903,
+      "grid_import_kwh": 96.249,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 1.0
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 6.326415680526316,
+      "degradation_cost_eur": 0.16021052631578947,
+      "total_cost_eur": 6.4866262068421054,
+      "grid_import_kwh": 100.87005263157894,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 16.021052631578947,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 9.0
+    },
+    "lp_solve_seconds": 0.0052275010000357724
+  },
+  {
+    "date": "2023-01-30",
+    "heuristic": {
+      "method": "rule_based",
+      "energy_cost_eur": 14.09684248,
+      "degradation_cost_eur": 0.038,
+      "total_cost_eur": 14.13484248,
+      "grid_import_kwh": 106.28,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 3.8,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 1.0
+    },
+    "optimized": {
+      "method": "lp_optimized",
+      "energy_cost_eur": 13.642211726842106,
+      "degradation_cost_eur": 0.32042105263157894,
+      "total_cost_eur": 13.962632779473685,
+      "grid_import_kwh": 111.72210526315789,
+      "pv_curtailment_kwh": 0.0,
+      "battery_throughput_kwh": 32.04210526315789,
+      "min_soc_kwh": 1.0,
+      "max_soc_kwh": 9.0
+    },
+    "lp_solve_seconds": 0.005388681999988876
+  }
+]

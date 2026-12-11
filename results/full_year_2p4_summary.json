@@ -1,0 +1,11 @@
+{
+  "days": 365,
+  "hours": 8760,
+  "total_cost_eur": 1474.9988560432607,
+  "energy_cost_eur": 1456.7207272139672,
+  "grid_import_kwh": 16628.466441170363,
+  "throughput_kwh": 1827.8128829293632,
+  "curtailment_kwh": 773.1630332409973,
+  "min_soc_kwh": 0.24,
+  "max_soc_kwh": 2.16
+}

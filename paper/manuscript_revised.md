@@ -1,0 +1,274 @@
+# A Protocol-Aware Probabilistic Forecast Benchmark for PV–Battery Studies: Data Audit, Adaptive Conformal Intervals, and a Failed Multi-Site Eligibility Gate
+
+**Authors and affiliations:** [To be completed and approved by the authors]
+
+## Abstract
+
+Comparisons of photovoltaic (PV) and battery studies are often confounded by undocumented information sets, ambiguous units, incomplete price contracts, and evaluation protocols that mix forecast quality with decision quality. We present a protocol-aware benchmark and audit of a single Portuguese research-building dataset rather than a new optimizer or a universal controller ranking. The source is an hourly 2023 series with 8,760 records; the evaluation uses 8,592 common targets after a seven-day warm-up. The cleaned series has maximum working PV and load values of 5.429 and 11.866, respectively, under a working W-to-kW interpretation that is physically plausible but not confirmed by the source metadata. The day-ahead price series is converted from EUR/MWh to EUR/kWh, but its timestamp, market-period, daylight-saving, and retail-tariff semantics remain unresolved. We audit five forecast families—persistence, seven-day same-hour mean, empirical hour-by-season, boosted quantile regression, and a time-ordered adaptive conformal quantile implementation—at horizons 1, 6, 12, and 24 h. On the frozen selected-horizon export, all 36 pooled 50/80/90% coverage checks satisfy the project’s empirical ±3 percentage-point rule; the largest absolute pooled deviation is 2.386 percentage points. This is not conditional calibration: at the 90% level, PV coverage is 0.852–0.856 on 4,645 positive-PV targets and 0.965–0.970 on 3,947 exact-zero targets per horizon. A physical read-only audit of the delivered 18-cell information-value trajectories finds maximum energy-balance and SOC-transition residuals of 1.776×10−15 and 2.220×10−16 kWh, with all 18 LP cells optimal at every audited hour. These trajectories are reported as protocol-conditioned diagnostics, not verified bill savings. A preregistered external-site screen yields zero eligible site-years: the screened OPSD series has 8,760 valid PV/import/export records but 8,760 missing same-market day-ahead prices. No external controller, pooled multi-site inference, sourced aging validation, or dependent-scenario stochastic MPC was completed. The result is a reproducible benchmark and a negative quality-gate finding; claims about deployment, generalization, conditional calibration, or global optimality remain outside scope.
+
+**Keywords:** photovoltaic forecasting; battery scheduling; conformal prediction; adaptive calibration; reproducibility; data provenance; external validation; energy management
+
+## 1. Introduction
+
+Behind-the-meter PV–battery systems must coordinate uncertain generation, demand, and prices with a stateful device whose actions affect future feasibility. Forecast-aware scheduling studies commonly combine predictive models with linear, stochastic, robust, or model-predictive optimization [3–10,17–20]. Yet numerical comparisons are difficult when two studies use different definitions of an hour, different access to future prices, different terminal SOC rules, or different interpretations of a price column. A lower forecast loss does not automatically imply lower realized operating cost, and a lower modeled energy-cost proxy is not automatically a lower electricity bill.
+
+A second challenge is that energy data often have provenance defects that are invisible in an optimizer. Unit labels may conflict with physical scale; a timezone-naive sequence may not identify an OMIE delivery period; and a wholesale day-ahead price may be mistaken for a retail tariff. Open-modeling and intercomparison work has repeatedly emphasized the importance of explicit data, assumptions, code, splits, and evaluation contracts [12–16]. We apply that principle to a compact PV–battery benchmark.
+
+The contribution is deliberately methodological. We define a traceable protocol that separates four questions: whether the raw-to-model chain is auditable; whether probabilistic forecasts can be compared on common causal targets; whether interval diagnostics remain informative after separating positive and exact-zero PV outcomes; and whether external site-years satisfy pre-specified eligibility gates. Conformalized quantile regression (CQR) [27] and adaptive conformal inference (ACI) [28] are used as methodological sources, not claimed as theoretical contributions. The implementation is time-ordered and modified by weekly resets, finite feedback buffers, clipping, nonnegativity post-processing, and PV zero handling. Accordingly, we report empirical results and do not transfer the general finite-sample or long-run guarantees of the source methods to this dependent adaptive sequence.
+
+The study addresses three research questions (RQs):
+
+1. **Provenance RQ:** Which input, unit, timestamp, price, and information-set contracts are reproducible, and which remain unresolved?
+2. **Forecast RQ:** How do the five forecast families compare under common chronological targets using coverage, width, pinball loss, the project’s announced inverse-CDF CRPS, and PIT diagnostics?
+3. **Transfer RQ:** Do external candidates pass the access, license, paired-signal, unit/time, aggregation, and same-market-price gates required before external controller or pooled inference?
+
+The paper does not answer whether a stochastic or robust controller is universally superior. It does not present a completed dependent-scenario stochastic MPC, a sourced battery-aging model, or a verified retail-bill study. Historical 18-cell scheduling artifacts are included only as a clearly bounded physical and execution audit that demonstrates what the delivered trajectories satisfy; they are not used to claim general information value or controller superiority.
+
+## 2. Data, provenance, and audit contract
+
+### 2.1 Source and working series
+
+The source is version 1.1 of *Dataset for Daily Energy Management: Renewable Generation, Consumption and Storage*, archived in Zenodo under DOI 10.5281/zenodo.15394961 and CC BY 4.0 [1,2]. The associated data paper attributes PV and demand observations to building N of the GECAD research centre at ISEP in Porto, Portugal, and describes three battery units with 2.4 kWh capacity [1]. The delivered cleaned input contains four columns—date, PV, load, and price—and 8,760 ordered hourly rows from 2023-01-01 00:00 to 2023-12-31 23:00. It has 8,759 one-hour differences, no duplicate timestamps, and no invalid timestamps.
+
+The review archive does not redistribute the two source workbooks or the 362 raw daily OMIE files. Their URLs, hashes, and sizes are listed in the project manifest. Consequently, the cleaned CSV is executable input for the reported diagnostics, while a complete raw-to-cleaned reconstruction requires re-downloading the manifest-listed sources. This distinction matters: reproducible execution from a frozen derived input is not identical to proving every upstream transformation.
+
+### 2.2 Unit contract and unresolved semantics
+
+The official source metadata are internally inconsistent. The high-level Zenodo description calls the annual hourly PV and consumption data kWh, whereas the sheet description and the associated paper label the corresponding columns kW [1,2]. The raw maxima are 5,429 for PV and 11,866 for load. An independent source describes a 7.5 kW PV peak [26], making raw/1,000 physically plausible and literal raw-kW interpretation implausible. We therefore use the working interpretation
+
+\[
+\bar p_t=\mathrm{rawPV}_t/1000,\qquad
+\bar l_t=\mathrm{rawLoad}_t/1000,
+\]
+
+where \(\bar p_t\) and \(\bar l_t\) are treated as hourly-average power in kW. With \(\Delta t=1\) h, interval energies are \(\bar p_t\Delta t\) and \(\bar l_t\Delta t\) in kWh. If the source authors confirm that the raw observations are interval energy rather than average power, the model must instead use kWh-per-interval observations and revise any power-constrained interpretation. Numerical equality at a one-hour interval does not resolve this dimensional ambiguity.
+
+The cleaned working series has PV minimum/maximum/mean 0/5.429/0.714990 and load minimum/maximum/mean 0/11.866/2.514263 in the project’s working scale. These are descriptive values, not independent confirmation of source units.
+
+### 2.3 Price contract and timestamp audit
+
+The source provides EUR/MWh and EUR/kWh price fields. We use the dimensionally correct conversion
+
+\[
+\pi_t[€/\mathrm{kWh}]=\pi_t[€/\mathrm{MWh}]/1000,
+\]
+
+and multiply price by interval energy when computing the model’s energy-price proxy. The price is a Portuguese OMIE day-ahead market proxy, not a building retail tariff. No network charges, taxes, fixed charges, demand charges, export remuneration, or settlement rule is represented.
+
+The cleaned series has 70 zero-price rows. In the Porto-specific audit, 62 match a zero in the same official Portuguese period and eight match a nonzero value in that period; all eight match a zero in the next period. For 8,326 within-date paired records, next-period comparison has MAE 4.72 EUR/MWh versus 6.02 EUR/MWh for same-period comparison, but the 62 same-period zero matches preclude a blanket shift. The project therefore retains P0 and treats alternative period mappings as sensitivity analyses, not corrections.
+
+The timestamp column is timezone-naive. It does not establish UTC, Europe/Lisbon, a start- or end-of-interval convention, or the operational OMIE delivery date. Official OMIE documentation describes the first quarter-hour from 00:00 CET and a day-ahead market session at 12:00 CET [25], but the retrieved documentation does not establish the 2023 file publication time or a machine-readable mapping from every dataset timestamp to a Portuguese delivery period, including 23/25-period days. The 13:00 Europe/Lisbon availability rule used by the A2 information branch is therefore an engineering assumption, not verified historical publication metadata.
+
+### 2.4 External-site eligibility
+
+The external gate requires access and license, paired PV and gross load, at least 8,000 valid hourly observations, explicit unit and timestamp/aggregation semantics, and an official same-market day-ahead price. The gate result is zero eligible site-years. The screened OPSD `DE_KN_residential6/2017` candidate has 8,760 valid PV/import/export records, but `DE_LU_price_day_ahead` has 8,760 missing values, so the same-market price gate fails. The Estonia candidate remains not attempted because its 2.6 GB archive was not fully counted and its aggregation contract was not audited. Madeira is rejected because the available signal is net load/grid draw rather than gross load and lacks an eligible same-market price route; one evidence table labels a paired-load sub-gate inconsistently, but the final matrix and decision reject it. No external model run or pooled inference is reported.
+
+## 3. Forecast benchmark
+
+### 3.1 Targets, horizons, and information discipline
+
+The first 168 hours form a warm-up period. The common evaluation panel has 8,592 target hours for each variable and selected horizons \(h\in\{1,6,12,24\}\), with causal alignment \(\mathrm{origin}=\mathrm{target}-h\). The complete STEP 2b protocol also evaluates horizons 1–24 h. The selected-horizon export contains 19 quantiles, \(q\in\{0.05,0.10,\ldots,0.95\}\), for PV, load, and price.
+
+The five families are: (i) persistence using the previous-day same-hour observation; (ii) a seven-day same-hour mean; (iii) empirical hour-by-season distributions; (iv) gradient-boosted quantile models with 29 lagged and calendar features; and (v) a time-ordered split/adaptive CQR implementation. Retraining is chronological and weekly. The complete run records 156 retraining times, including 150 successful fits and six cold starts; cold-start targets remain in the panel under the documented fallback.
+
+The adaptive interval layer uses a quantile model plus conformal residual adjustment, with a feedback update inspired by ACI [28]. The project implementation includes temporal dependence, weekly resets, finite buffers, clipping of alpha/rank parameters, post-processing, and nonnegative PV/load outputs. For persistence and seven-day mean baselines, the announced distribution is a Dirac distribution at the point forecast; its CRPS is therefore equivalent to absolute error under the implementation. We do not call any method theoretically calibrated, and we do not claim a complete predictive law beyond the declared quantile grid and fixed tails.
+
+### 3.2 Metrics and verdict rule
+
+For nominal central level \(\gamma\), the inclusive coverage is
+
+\[
+\widehat C_\gamma=\frac{1}{n}\sum_{i=1}^n
+\mathbf 1\{y_i\ge L_{i,\gamma}\;\land\; y_i\le U_{i,\gamma}\}.
+\]
+
+Interval width is \(U-L\), pinball loss is averaged over the 19 quantiles, and MAE is computed from q50. CRPS is computed using the project’s inverse-CDF construction: linear interpolation between q=.05–.95 and constant tails below .05 and above .95 [21]. It is not a three-quantile approximation. Randomized generalized PIT is retained as a diagnostic for atoms, especially exact-zero PV.
+
+The project’s empirical verdict rule is that pooled coverage at 50/80/90% must fall within ±3 percentage points of its nominal level. This is a criterion-based marginal diagnostic over the common panel. It is not a confidence interval, hypothesis test, conditional-calibration guarantee, or future-period guarantee. Since the adaptive sequence and the target series are temporally dependent, IID p-values and ordinary independent bootstrap interpretations would be inappropriate. The repository also contains paired 7- and 14-day block comparisons; these quantify within-panel score variation and do not resolve data or model uncertainty.
+
+## 4. Battery execution contract and physical audit
+
+The delivered scheduling trajectories use a 24-step linear program at each hourly origin. Let \(c_{t,k}\), \(d_{t,k}\), \(g_{t,k}\), \(q_{t,k}\), and \(s_{t,k}\) denote planned charge power, discharge power, grid import, PV curtailment, and SOC at horizon step \(k\), and let \(\hat p_{t,k}\), \(\hat l_{t,k}\), and \(\hat\pi_{t,k}\) be the information-set-dependent forecasts or revealed values. With \(\Delta t=1\) h, the working objective is
+
+\[
+\min \sum_{k=0}^{H-1}\left(\hat\pi_{t,k}g_{t,k}\Delta t
++\lambda(c_{t,k}+d_{t,k})\Delta t\right),
+\qquad \lambda=0.01\;€/\mathrm{kWh},
+\]
+
+subject to
+
+\[
+g_{t,k}+\hat p_{t,k}-q_{t,k}+d_{t,k}
+=\hat l_{t,k}+c_{t,k}\quad\forall k,
+\]
+\[
+s_{t,k+1}=s_{t,k}+\eta_c c_{t,k}\Delta t
+-\frac{d_{t,k}\Delta t}{\eta_d},
+\]
+\[
+0\le q_{t,k}\le\hat p_{t,k},\quad
+c_{t,k}\ge0,\ d_{t,k}\ge0,\ g_{t,k}\ge0,
+\]
+\[
+c_{t,k}+d_{t,k}\le P_{\max},\qquad
+S_{\min}\le s_{t,k}\le S_{\max},
+\qquad s_{t,H}\ge S_{\min}.
+\]
+
+The working parameters are nominal capacity 2.4 kWh, \(P_{\max}=2.4\) kW, \(\eta_c=\eta_d=0.95\), \(S_{\min}=0.24\) kWh, and \(S_{\max}=2.16\) kWh. The aggregate cap does not mathematically impose complementarity: a binary variable or explicit complementarity condition would be needed to rule out simultaneous positive charge and discharge as a model property. In the delivered trajectories, no hour has both actions positive above 10−8 kW.
+
+Only the first planned action is executed. The realized state is then carried to the next origin. For realized PV and load, discharge is clipped to \(\max(0,l_t+c_t-p_t)\), preventing export under the execution contract. The realized balance is therefore
+
+\[
+g_t+p_t-q_t+d_t=l_t+c_t,
+\]
+
+and the realized SOC transition is
+
+\[
+s_{t+1}=s_t+0.95c_t-d_t/0.95.
+\]
+
+The lower-bound-only terminal rule is not an initial-SOC equality. The no-battery path stores 1.2 kWh as a ledger placeholder and has zero battery actions; it is not a physical storage endpoint. A3 and C3 are finite-horizon clairvoyant comparators with terminal source padding near the dataset boundary, not global lower bounds or deployable policies.
+
+The read-only audit covers 20 matched paths—18 LP cells, a stateful rule, and no-battery—over 8,592 hours. Every path matches the common PV/load/P0 inputs, and every LP cell reports optimal at every audited hour. Maximum absolute energy-balance residual is 1.776×10−15 kWh; maximum SOC-transition residual is 2.220×10−16 kWh; maximum SOC violation is below 4.441×10−16 kWh; maximum curtailment excess and discharge-above-realized-deficit are zero. These are numerical execution checks, not proof of economic validity.
+
+## 5. Results
+
+### 5.1 Pooled forecast diagnostics
+
+Table 1 reports the independently recalculated adaptive-CQR metrics for the selected horizons. Each row contains 8,592 targets. Prices are in EUR/kWh; PV and load use the working kW scale.
+
+**Table 1. Pooled metrics from the frozen selected-horizon export.**
+
+| Variable | h | CRPS | MAE(q50) | Pinball | Cov50 | Cov80 | Cov90 |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| PV | 1 | 0.156744 | 0.208816 | 0.081727 | 0.519669 | 0.805982 | 0.906308 |
+| PV | 6 | 0.158766 | 0.210466 | 0.082772 | 0.515712 | 0.805633 | 0.906192 |
+| PV | 12 | 0.158655 | 0.210554 | 0.082737 | 0.517342 | 0.805750 | 0.906308 |
+| PV | 24 | 0.159547 | 0.212880 | 0.083214 | 0.523859 | 0.805982 | 0.906308 |
+| Load | 1 | 0.374077 | 0.491398 | 0.195489 | 0.501397 | 0.801210 | 0.899791 |
+| Load | 6 | 0.384274 | 0.499685 | 0.200696 | 0.501513 | 0.801327 | 0.897114 |
+| Load | 12 | 0.387421 | 0.500126 | 0.202350 | 0.501513 | 0.801210 | 0.893273 |
+| Load | 24 | 0.396527 | 0.511226 | 0.207123 | 0.502793 | 0.798650 | 0.886755 |
+| Price | 1 | 0.013916 | 0.018848 | 0.007295 | 0.499185 | 0.798999 | 0.899209 |
+| Price | 6 | 0.015047 | 0.020445 | 0.007887 | 0.498836 | 0.797719 | 0.896532 |
+| Price | 12 | 0.015391 | 0.020767 | 0.008063 | 0.497905 | 0.795275 | 0.893389 |
+| Price | 24 | 0.015900 | 0.021403 | 0.008331 | 0.497905 | 0.790037 | 0.887686 |
+
+All 36 selected-horizon pooled checks pass the ±3 percentage-point project rule. The maximum absolute pooled deviation is 2.385940 percentage points, for PV at h=24 and nominal 50% coverage. Recalculation agrees with the stored STEP 2b export to at most 1.142147×10−11 in CRPS, 7.969247×10−11 in q50 MAE, and 7.260498×10−12 in mean pinball loss. These differences are rounding-level differences, not a refit or data change.
+
+Pooled coverage should not be read as conditional calibration. At 90%, positive-PV coverage is 0.852314–0.856189 over 4,645 positive targets per horizon, whereas exact-zero coverage is 0.965290–0.969851 over 3,947 zero targets. The exact-zero atom therefore makes pooled coverage look closer to nominal than the positive-PV subset alone. At 90%, the positive subset is 4.38–4.77 percentage points below nominal while the exact-zero subset is 6.53–6.99 points above it.
+
+**Table 2. PV exact-zero and positive-outcome coverage.**
+
+| Nominal level | Positive PV coverage (h=1,6,12,24) | Exact-zero PV coverage (h=1,6,12,24) |
+|---|---|---|
+| 50% | 0.357374, 0.347901, 0.339505, 0.341012 | 0.710666, 0.713200, 0.726628, 0.739042 |
+| 80% | 0.731755, 0.732400, 0.724650, 0.723358 | 0.893337, 0.891817, 0.901191, 0.903218 |
+| 90% | 0.854467, 0.855759, 0.856189, 0.852314 | 0.967317, 0.965543, 0.965290, 0.969851 |
+
+The high-outcome strata reinforce the same caution. Thresholds are defined once from the first 168 warm-up hours, without future leakage: PV 0.830600 kW (n=2,276), load 5.222600 kW (n=483), and price 0.148968 EUR/kWh (n=371) per horizon. At the four horizons, 90% coverage ranges from 0.818541–0.823374 for high PV, 0.517598–0.559006 for high load, and 0.681941–0.698113 for high price. These outcome-conditioned labels are descriptive post-outcome strata, not available signals and not formal conditional-calibration tests.
+
+The stored randomized-PIT KS distances for h=1,6,12,24 are 0.189160, 0.195091, 0.190185, 0.191751 for PV; 0.091662, 0.095398, 0.097363, 0.097506 for load; and 0.058543, 0.057495, 0.057379, 0.059707 for price. PIT is diagnostic here because atoms, adaptive feedback, and serial dependence invalidate a simple IID p-value interpretation.
+
+### 5.2 Delivered 18-cell physical and information-value audit
+
+The delivered 18-cell trajectories vary information axes A (price), B (current PV/load), and C (future PV/load). A1 uses history-only price; A2 uses the stated 13:00 availability assumption; A3 uses realized future price. B0 withholds current PV/load and B1 reveals the current realized values. C1 uses a trailing 168-hour hourly mean, C2 uses previous-day values with the coded fallback, and C3 reveals future PV/load. A3/C3 are clairvoyant comparators inside the finite protocol.
+
+**Table 3. Selected delivered trajectory totals from the read-only audit.**
+
+| Method | End SOC (kWh) | Charge (kWh) | Discharge (kWh) | Grid import (kWh) | Curtailment (kWh) | Modeled total (€) |
+|---|---:|---:|---:|---:|---:|---:|
+| no_battery | 1.200 | 0.000 | 0.000 | 16,338.018 | 1,012.146 | 1,478.441 |
+| stateful_rule | 0.240 | 307.105 | 278.074 | 16,059.944 | 705.041 | 1,461.055 |
+| A1B1C1 | 0.240 | 921.909 | 832.934 | 16,152.943 | 738.097 | 1,439.806 |
+| A2B1C1 | 0.240 | 971.717 | 877.887 | 16,173.295 | 753.593 | 1,432.411 |
+| A3B1C3 | 0.240 | 972.790 | 878.855 | 16,126.215 | 706.408 | 1,429.315 |
+
+These totals are outputs of the stated simplified objective \(\sum_t \pi_tg_t+0.01\sum_t(c_t+d_t)\), not retail-bill savings. The nominal 2.4 kWh capacity equals 0.956640 mean-load hours, 0.765312 usable-window mean-load hours, and 3.985998% of the mean daily delivered load. The 2.4 kW power limit is 20.225855% of peak hourly load. These are scale ratios, not a sizing result.
+
+The physical audit found no simultaneous positive charge/discharge above 10−8 kW in any delivered path, but this is observed behavior rather than a complementarity proof. Grid import can coexist with charge or discharge in a single nodal balance; the audit reports this as accounting overlap, not a claim about the physical origin of electrons. A3 and C3 use terminal source padding in 23 final origins (276 planned slots each), while A2 uses padding in 11 final origins (198 planned slots). This further limits any use of “oracle” as a global bound.
+
+For the descriptive joint high-price/high-load/low-PV slice (11 hours), no-battery imports 57.870 kWh at modeled cost €8.933; A1B1C1 imports 50.574 kWh at €7.828; A2B1C1 imports 52.398 kWh at €8.061; and A3B1C3 imports 52.398 kWh at €8.061. These are selected realized outcomes, not a significance test or a bill-saving claim.
+
+## 6. External gate and reproducibility
+
+The external gate is a deliberate negative result. Since zero site-years pass all gates, the study does not fit a cross-site model, compute a site-level bootstrap, or pool sites. The absence of an eligible site-year is evidence that the current protocol prevents an unsupported transfer claim; it is not evidence that the Portuguese benchmark generalizes.
+
+The complete current test suite runs under Python 3.12.3 with the pinned project environment. The final command reports 474 passed, zero failed, zero errors, and zero skipped tests, with 60 pandas deprecation warnings. `compileall` succeeds. The canonical cleaned-input SHA-256 is `7e5a418be422b4a28d65a36e24c49ebc64e6db0f956828238f982a3ca1cc5878`. The review-only diagnostics are deterministic and write under `results/revision/`; no historical numerical artifact was overwritten.
+
+The main reproducibility commands are:
+
+```bash
+cd /home/ubuntu/article_review/solar_battery_project_final
+make review-audit PYTHON=/home/ubuntu/article_review/venv/bin/python
+/home/ubuntu/article_review/venv/bin/python src/revision_forecast_diagnostics.py
+/home/ubuntu/article_review/venv/bin/python src/revision_physical_audit.py
+```
+
+The first command runs tests, compilation, and JUnit validation without invoking forecast fitting, optimization, external fetch, or packaging. The latter two are no-fit, read-only recalculations of the frozen forecast export and delivered trajectories.
+
+## 7. Discussion
+
+The principal finding is procedural: forecast coverage, physical feasibility, and decision value are different objects. The pooled adaptive-CQR checks pass the project’s empirical rule, but the PV-positive/exact-zero split demonstrates that marginal coverage can conceal a material mixture problem. Under-coverage in high-load and high-price outcomes shows why a pooled verdict cannot stand for stress-condition reliability. Because the high-outcome labels use realized targets, they are useful diagnostics but not deployable conditioning variables.
+
+The source and price audits are equally important. Raw/1,000 is a defensible working scale supported by physical plausibility, yet the source does not resolve kW versus kWh semantics. Similarly, OMIE is a market-price proxy, not a retail tariff. Eight of 70 zero-price rows show a same-period mismatch, but 62 same-period matches remain. The right response is not silent correction: preserve P0, publish a machine-readable ledger, resolve period and DST semantics, and only then version a corrected series and rerun price-sensitive analyses.
+
+The delivered 18-cell audit shows how information axes can be made explicit: all paths share input rows, physical parameters, a lower-bound terminal rule, and a no-export execution safeguard. It does not show that one information cell is operationally superior. A history-only policy, a current-price assumption, and a future-information comparator do not share the same information set. The modeled euro totals also omit tariff components and use an unsourced throughput proxy. A lower total under this contract cannot be translated into a verified bill reduction.
+
+CQR and ACI provide useful conceptual foundations [27,28], while CRPS is a proper scoring rule for a declared predictive distribution [21]. The present results should be read as empirical scores for the declared 19-quantile inverse-CDF construction with fixed tails. They do not establish a full distribution, conditional calibration, or long-run coverage. In particular, a stochastic MPC that consumes temporally dependent forecast scenarios would require a separately completed scenario-generation and control experiment; that experiment is not present here.
+
+The external gate also changes the appropriate narrative. A zero result is not a failed scientific project when the gate was designed to prevent unsupported generalization. It is a reproducible boundary: the current evidence supports one site-year and a benchmark protocol, not multi-site validation. The next scientific step is to obtain at least three site-years with compatible gross load, PV, unit, timestamp, aggregation, and same-market price contracts before fitting external controllers or pooling inference.
+
+## 8. Limitations and required author actions
+
+First, source confirmation is needed for PV/load units, scale, and whether each value is average power or interval energy. Second, a full 2023 OMIE ledger must document URL, hash, retrieval time, region, field, period, start/end convention, timezone, and the 23/24/25-period boundary mapping. Third, the site retail tariff and settlement rules are required before any bill-saving statement. Fourth, external validation requires at least three eligible site-years; none currently qualifies. Fifth, the throughput coefficient is a proxy, not a sourced aging model. Sixth, the adaptive forecast results are marginal empirical diagnostics on one site-year and do not support conditional calibration or future guarantees. Seventh, no dependent-scenario stochastic MPC has been completed. Eighth, extreme/OOD validation, a second temporal holdout, and author-approved metadata/declarations remain open.
+
+The paper also preserves a technical limitation in the linear program: the aggregate charge-plus-discharge cap does not prove complementarity. If simultaneous flow must be impossible as a model property, the formulation should add a binary mode or an explicitly justified complementarity constraint and rerun the affected experiment. Finally, the manuscript should not be labelled submission-ready until authors complete metadata, declarations, journal formatting, and approval of the final PDF.
+
+## 9. Conclusion
+
+This work provides a protocol-aware, reproducible benchmark for probabilistic PV–battery studies. It audits a 2023 Portuguese single-site series, evaluates five forecast families on common causal targets, independently recalculates selected-horizon coverage and scores, separates the PV zero atom from positive generation, and verifies deterministic feasibility of delivered 18-cell trajectories. The frozen adaptive-CQR export passes all 36 selected pooled coverage checks within ±3 percentage points, with a maximum deviation of 2.386 points; however, positive-PV 90% coverage is only 0.852–0.856 while exact-zero coverage is 0.965–0.970. The physical audit passes tight residual checks, but its modeled euro totals are conditional energy-market proxies. The external gate finds zero eligible site-years, so no external validation, pooled inference, sourced aging validation, or stochastic MPC claim is made. The defensible contribution is therefore a transparent benchmark and quality-gate protocol, not a globally optimal controller, a verified bill-saving system, or a completed multi-site study.
+
+## References
+
+1. de Lima, T. D., Ribeiro, B., Faria, P., Gomes, L., & Vale, Z. (2025). Daily data for energy management: Renewable generation, consumption and storage. *Data in Brief*, 61, 111717. https://doi.org/10.1016/j.dib.2025.111717
+2. *Dataset for Daily Energy Management: Renewable Generation, Consumption, and Storage*, version 1.1. Zenodo. https://doi.org/10.5281/zenodo.15394961
+3. van der Meer, D., et al. (2021). An alternative optimal strategy for stochastic model predictive control of a residential battery energy management system with solar photovoltaic. *Applied Energy*. https://doi.org/10.1016/j.apenergy.2020.116289
+4. Rezaeimozafar, M., et al. (2024). Residential PV-battery scheduling with stochastic optimization and neural network-driven scenario generation. *Energy Reports*. https://doi.org/10.1016/j.egyr.2024.06.017
+5. Hafiz, F., et al. (2020). Real-Time Stochastic Optimization of Energy Storage Management Using Deep Learning-Based Forecasts for Residential PV Applications. *IEEE Transactions on Industry Applications*. https://doi.org/10.1109/TIA.2020.2968534
+6. Parisio, A., Rikos, E., & Glielmo, L. (2014). A model predictive control approach to microgrid operation optimization. *IEEE Transactions on Control Systems Technology*, 22(5), 1813–1827. https://doi.org/10.1109/TCST.2013.2295737
+7. Zhang, Y., Gatsis, N., & Giannakis, G. B. (2013). Robust energy management for microgrids with high-penetration renewables. *IEEE Transactions on Sustainable Energy*, 4(4), 944–953. https://doi.org/10.1109/TSTE.2013.2255135
+8. Rauf, S., et al. (2022). Data-Driven Optimal Battery Storage Sizing for Grid-Connected Hybrid Distributed Generations Considering Solar and Wind Uncertainty. *Sustainability*, 14(17), 11002. https://doi.org/10.3390/su141711002
+9. Nammouchi, I., et al. (2023). Robust opportunistic optimal energy management of a mixed microgrid under asymmetrical uncertainties. *Sustainable Energy Grids and Networks*. https://doi.org/10.1016/j.segan.2023.101184
+10. Deng, X., Deng, Z., Song, Z., Lin, X., & Hu, X. (2022). Economic Control for a Residential Photovoltaic-Battery System by Combining Stochastic Model Predictive Control and Improved Correction Strategy. *Journal of Energy Resources Technology*, 144(5), 054501. https://doi.org/10.1115/1.4051735
+11. Visser, L., et al. (2024). Probabilistic solar power forecasting: An economic and technical evaluation of an optimal market bidding strategy. *Applied Energy*. https://doi.org/10.1016/j.apenergy.2024.123573
+12. Henry, C. L., et al. (2021). Promoting reproducibility and increased collaboration in electric sector capacity expansion models with community benchmarking and intercomparison efforts. *Applied Energy*, 304, 117745. https://doi.org/10.1016/j.apenergy.2021.117745
+13. Süsser, D., Pickering, B., Hülk, L., & Pfenninger, S. (2022). Open energy system modelling to support the European Green Deal. *F1000Research*, 11, 531. https://doi.org/10.12688/f1000research.121619.1
+14. Hülk, L., et al. (2018). Transparency, reproducibility, and quality of energy system analyses—A process to improve scientific work. *Energy Strategy Reviews*, 22, 264–269. https://doi.org/10.1016/j.esr.2018.08.014
+15. Bazilian, M., et al. (2012). Open source software and crowdsourcing for energy analysis. *Energy Policy*, 49, 149–153. https://doi.org/10.1016/j.enpol.2012.06.032
+16. Cao, K.-K., et al. (2016). Raising awareness in model-based energy scenario studies—a transparency checklist. *Energy, Sustainability and Society*, 6, 28. https://doi.org/10.1186/s13705-016-0090-z
+17. Wang, S., et al. (2019). Stochastic optimization for energy management in power systems with multiple microgrids. *IEEE Transactions on Smart Grid*, 10(1), 1068–1079. https://doi.org/10.1109/TSG.2017.2759159
+18. Shen, F., et al. (2022). Data-driven stochastic robust optimization for industrial energy system considering renewable energy penetration. *ACS Sustainable Chemistry & Engineering*, 10(11), 3690–3703. https://doi.org/10.1021/acssuschemeng.2c00211
+19. Abdelghany, M. B., et al. (2023). Integrating scenario-based stochastic-model predictive control and load forecasting for energy management of grid-connected hybrid energy storage systems. *International Journal of Hydrogen Energy*, 48(91), 35624–35638. https://doi.org/10.1016/j.ijhydene.2023.05.249
+20. Razmi, D., et al. (2022). Review of model predictive control of distributed energy resources in microgrids. *Symmetry*, 14(8), 1735. https://doi.org/10.3390/sym14081735
+21. Gneiting, T., & Raftery, A. E. (2007). Strictly proper scoring rules, prediction, and estimation. *Journal of the American Statistical Association*, 102(477), 359–378. https://doi.org/10.1198/016214506000001437
+22. Pinson, P. (2013). Wind energy: Forecasting challenges for its operational management. *Statistical Science*, 28(4), 564–585. https://doi.org/10.1214/13-STS445
+23. Bacher, P., Madsen, H., & Nielsen, H. A. (2009). Online short-term solar power forecasting. *Solar Energy*, 83(10), 1772–1783. https://doi.org/10.1016/j.solener.2009.05.016
+24. Morais, H., Kádár, P., Faria, P., Vale, Z. A., & Khodr, H. M. (2010). Optimal scheduling of a renewable micro-grid in an isolated load area using mixed-integer linear programming. *Renewable Energy*, 35(1), 151–156. https://doi.org/10.1016/j.renene.2009.02.031
+25. OMIE. Day-ahead market price results. https://www.omie.es/en/market-results/daily/daily-market/day-ahead-price
+26. GECAD. Call for Competition on Building Energy Consumption Forecasting. https://www.gecad.isep.ipp.pt/ERM-competitions/2021-building-consumption/
+27. Romano, Y., Patterson, E., & Candès, E. (2019). Conformalized Quantile Regression. *Advances in Neural Information Processing Systems 32*, 3538–3548. https://proceedings.neurips.cc/paper/2019/hash/5103c3584b063c431bd1268e9b5e76fb-Abstract.html
+28. Gibbs, I., & Candès, E. (2021). Adaptive Conformal Inference Under Distribution Shift. *Advances in Neural Information Processing Systems 34*. https://openreview.net/forum?id=6vaActvpcp3
+
+## Appendix A. Supporting artifacts and figure
+
+The complete audit tables are in `results/revision/`: `forecast_aggregate_recalculation.csv`, `forecast_subgroup_coverage.csv`, `forecast_subgroup_scores.csv`, `forecast_pv_zero_atom_coverage.csv`, `physical_constraint_audit.csv`, `physical_endpoint_soc.csv`, `physical_capacity_load_ratios.csv`, `physical_operating_outcomes.csv`, and `physical_horizon_boundary_audit.csv`. The information-value cost plot is `figures/revision/information_value_costs.png`.
+
+The source and current status reports are `revision/audit_provenance.md`, `revision/audit_forecast.md`, `revision/audit_physical.md`, and `results/revision/audit_reproducibility.md`. The external gate report remains under `results/step3b/`; it must be read as a negative eligibility result, not as external validation.
+
+## Appendix B. Historical V3 boundary
+
+Historical daily-reset, price-sensitive, tie-break, and other V3 economic artifacts remain in their original directories for traceability. They are not current STEP 2b/2c/3b evidence, are not pooled with the forecast results, and do not establish verified bill savings, global optimality, sourced aging, or deployable controller superiority. Any future use of those artifacts must identify the exact run, terminal convention, price mapping, and information set.

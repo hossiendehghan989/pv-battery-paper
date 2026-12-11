@@ -1,0 +1,54 @@
+{
+  "source": "/home/ubuntu/solar_battery_project/data/Dataset.xlsx",
+  "cleaned_rows": 8760,
+  "start": "2023-01-01 00:00:00",
+  "end": "2023-12-31 23:00:00",
+  "duplicate_dates_removed": 0,
+  "missing_numeric_after_cleaning": {
+    "PV generation (kW)": 0,
+    "Consumption (kW)": 0,
+    "Consumption (pu)": 0,
+    "Energy price (EUR/MWh)": 0,
+    "Energy price (EUR/kWh)": 0
+  },
+  "time_step_hours_min": 1.0,
+  "time_step_hours_max": 1.0,
+  "raw_value_ranges": {
+    "PV generation (kW)": {
+      "min": 0.0,
+      "max": 5429.0
+    },
+    "Consumption (kW)": {
+      "min": 0.0,
+      "max": 11866.0
+    },
+    "Consumption (pu)": {
+      "min": 0.0,
+      "max": 1.0
+    },
+    "Energy price (EUR/MWh)": {
+      "min": 0.0,
+      "max": 220.0
+    },
+    "Energy price (EUR/kWh)": {
+      "min": 0.0,
+      "max": 0.22
+    }
+  },
+  "zero_counts_after_cleaning": {
+    "pv_kw": 4046,
+    "load_kw": 4,
+    "price_eur_per_kwh": 70
+  },
+  "unit_assumption": "Raw PV and consumption columns are divided by 1000 because values are labelled kW but magnitudes are consistent with W-scale observations. This must be confirmed from the dataset documentation or authors before publication.",
+  "model_assumptions": {
+    "battery_capacity_kwh": 10.0,
+    "battery_power_kw": 5.0,
+    "charge_efficiency": 0.95,
+    "discharge_efficiency": 0.95,
+    "initial_and_terminal_soc_fraction": 0.5,
+    "grid_export": false,
+    "degradation_cost_eur_per_kwh_throughput": 0.01,
+    "daily_reset": true
+  }
+}

@@ -1,0 +1,11 @@
+# Tested STEP2b analysis/test environment (Python 3.12).
+# No OpenAI/LLM dependency or remote inference is used.
+numpy==2.5.4
+pandas==3.1.0
+scipy==1.18.1
+lightgbm==4.7.0
+scikit-learn==1.9.1
+threadpoolctl==3.7.0
+pytest==9.1.1
+matplotlib==3.11.2
+openpyxl==3.1.5

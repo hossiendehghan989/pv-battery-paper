@@ -1,0 +1,17 @@
+{
+  "hours": 8592,
+  "days": 358,
+  "metrics": {
+    "energy_cost_eur": 1429.3070921725284,
+    "degradation_cost_eur": 17.544843910971508,
+    "total_cost_eur": 1446.8519360834998,
+    "grid_import_kwh": 16222.405500839928,
+    "curtailment_kwh": 807.5777961713495,
+    "throughput_kwh": 1754.4843910971508,
+    "min_soc_kwh": 0.24,
+    "max_soc_kwh": 2.16
+  },
+  "mean_solve_seconds": 0.0017120111602631869,
+  "p95_solve_seconds": 0.0020976474000917733,
+  "terminal_rule": "SOC lower bound only; first action executed at each hour"
+}

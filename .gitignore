@@ -1,0 +1,27 @@
+# Python runtime/cache artifacts — never include these in deliverable ZIPs
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Environments, editor/OS noise, and partial downloads
+.venv/
+.venv-*/
+venv/
+ENV/
+.DS_Store
+Thumbs.db
+*.part
+
+# STEP2b restart models/prediction arrays are not review deliverables
+.step2b_runtime/
+step2b_runtime/
+*.pkl
+*.tmp
+
+# STEP3 candidate raw measurements remain local and are never packaged
+data/external_sites/raw/
