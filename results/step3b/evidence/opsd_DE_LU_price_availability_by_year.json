@@ -1,0 +1,51 @@
+[
+  {
+    "year_utc": 2014,
+    "rows": 1,
+    "finite_price": 0,
+    "blank_price": 1,
+    "nonfinite_price": 0
+  },
+  {
+    "year_utc": 2015,
+    "rows": 8760,
+    "finite_price": 0,
+    "blank_price": 8760,
+    "nonfinite_price": 0
+  },
+  {
+    "year_utc": 2016,
+    "rows": 8784,
+    "finite_price": 0,
+    "blank_price": 8784,
+    "nonfinite_price": 0
+  },
+  {
+    "year_utc": 2017,
+    "rows": 8760,
+    "finite_price": 0,
+    "blank_price": 8760,
+    "nonfinite_price": 0
+  },
+  {
+    "year_utc": 2018,
+    "rows": 8760,
+    "finite_price": 2209,
+    "blank_price": 6551,
+    "nonfinite_price": 0
+  },
+  {
+    "year_utc": 2019,
+    "rows": 8760,
+    "finite_price": 8758,
+    "blank_price": 2,
+    "nonfinite_price": 0
+  },
+  {
+    "year_utc": 2020,
+    "rows": 6576,
+    "finite_price": 6573,
+    "blank_price": 3,
+    "nonfinite_price": 0
+  }
+]

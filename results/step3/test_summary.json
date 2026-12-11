@@ -1,0 +1,10 @@
+{
+  "test_items": 474,
+  "passed": 474,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 .venv-step3/bin/python -m pytest -q tests --junitxml=results/step3/full_tests.xml",
+  "environment": "requirements.step2b.lock.txt",
+  "scope": "full repository tests including STEP2c post-processing artifacts and STEP3 gate/zip policy"
+}

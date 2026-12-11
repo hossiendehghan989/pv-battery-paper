@@ -1,0 +1,4 @@
+variable,horizons,calibrated,max_abs_error_pp
+pv,24,24,2.525605214152704
+load,24,24,1.3244878957169526
+price,24,24,1.2313780260707619

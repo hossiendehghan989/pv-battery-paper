@@ -1,0 +1,9 @@
+{
+  "variable": "price",
+  "next_origin": 8759,
+  "utc": "2026-10-25T23:09:37.859418+00:00",
+  "signature": "e49916047c5b6661662c263a38a75f76d97c24fdba220766635562b02e640b56",
+  "checkpoint_sha256": "a4c390ad078412885db90b37b79ab6744913e0ff779f8d3ec5bd0641a5a6a793",
+  "checkpoint_bytes": 34444034,
+  "model_version": 49
+}

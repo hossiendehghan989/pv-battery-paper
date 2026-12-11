@@ -1,0 +1,13 @@
+variable,baseline,block_days,horizons,negative_point_differences,ci95_entirely_below_zero,ci95_entirely_above_zero
+load,persistence,7,24,24,24,0
+load,persistence,14,24,24,24,0
+load,seven_day_mean,7,24,24,24,0
+load,seven_day_mean,14,24,24,24,0
+price,persistence,7,24,24,24,0
+price,persistence,14,24,24,24,0
+price,seven_day_mean,7,24,24,24,0
+price,seven_day_mean,14,24,24,24,0
+pv,persistence,7,24,24,17,0
+pv,persistence,14,24,24,1,0
+pv,seven_day_mean,7,24,24,0,0
+pv,seven_day_mean,14,24,24,0,0

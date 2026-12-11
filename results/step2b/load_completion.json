@@ -1,0 +1,12 @@
+{
+  "variable": "load",
+  "signature": "e49916047c5b6661662c263a38a75f76d97c24fdba220766635562b02e640b56",
+  "completed_utc": "2026-10-25T23:09:41.493109+00:00",
+  "elapsed_seconds_this_invocation": 185.401926136,
+  "evaluation_hours_per_horizon": 8592,
+  "horizons": 24,
+  "fitted_versions": 50,
+  "retrain_events": 52,
+  "forecast_artifact_sha256": "cb527359cb90ffdf7e61ce759d30b976c5d5f8d45cf83fd7effa96299dcf3bda",
+  "daily_scores_sha256": "aea3202ce647643b87fd893e8fca9ebd43815ad0f46f29c40feaaf1e843548df"
+}

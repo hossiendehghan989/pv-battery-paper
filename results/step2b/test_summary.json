@@ -1,0 +1,22 @@
+{
+  "actual_test_items": 460,
+  "passed": 460,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "by_module": {
+    "tests.test_final_ablation": 7,
+    "tests.test_information_value_ablation": 3,
+    "tests.test_reference_verification": 1,
+    "tests.test_step2b_artifacts": 236,
+    "tests.test_step2b_core": 195,
+    "tests.test_v2_components": 5,
+    "tests.test_v2_time_unit_audit": 3,
+    "tests.test_v3_components": 4,
+    "tests.test_v4_fetch_external": 5,
+    "tests.test_v4_packaging": 1
+  },
+  "source": "tests.xml from executed pytest; parameterized cases counted by pytest, not inferred assertion totals",
+  "warning_note": "60 pandas deprecation warnings in pinned pandas3.1; no test failure",
+  "command": "OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -m pytest -q tests --junitxml=results/step2b/tests.xml"
+}

@@ -1,0 +1,129 @@
+{
+  "scope": "STEP 2b only; fetch-external accepted as STEP 1b; STEP 3 NOT STARTED",
+  "input_model_columns_only_sha256": "adc3a632cc5eb19fe7a11cd7c75f548647970878114f208ba8a4a7fa2ca17969",
+  "input_hours": 8760,
+  "evaluation_target_hours": 8592,
+  "target_indices": [
+    168,
+    8759
+  ],
+  "target_start": "2023-01-08 00:00:00",
+  "target_end": "2023-12-31 23:00:00",
+  "alignment": "same target timestamps for EACH h; last observed origin=t-h; h=1..24",
+  "evaluation_rows_per_model": 618624,
+  "models": [
+    "persistence",
+    "seven_day_mean",
+    "hour_season_empirical",
+    "boosted_quantile",
+    "adaptive_cqr"
+  ],
+  "point_baselines": [
+    "persistence",
+    "seven_day_mean"
+  ],
+  "quantiles": [
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85,
+    0.9,
+    0.95
+  ],
+  "nominal_coverage": [
+    0.5,
+    0.8,
+    0.9
+  ],
+  "inclusive_coverage_tolerance_pp": 3,
+  "primary_model": "adaptive_cqr",
+  "config": {
+    "retrain_hours": 168,
+    "split_cal_hours": 168,
+    "fit_window_hours": 2160,
+    "origin_stride": 6,
+    "min_fit_rows": 96,
+    "empirical_window_days": 90,
+    "conformal_window": 672,
+    "gamma": 0.01,
+    "n_estimators": 48,
+    "num_leaves": 15,
+    "min_child_samples": 24,
+    "max_bin": 31,
+    "seed": 20261026,
+    "bootstrap_reps": 1000,
+    "bootstrap_blocks_days": [
+      7,
+      14
+    ]
+  },
+  "completions": [
+    {
+      "variable": "pv",
+      "signature": "e49916047c5b6661662c263a38a75f76d97c24fdba220766635562b02e640b56",
+      "completed_utc": "2026-10-25T23:09:26.675217+00:00",
+      "elapsed_seconds_this_invocation": 170.58304947599999,
+      "evaluation_hours_per_horizon": 8592,
+      "horizons": 24,
+      "fitted_versions": 50,
+      "retrain_events": 52,
+      "forecast_artifact_sha256": "55b6cdb3016a0482d081051646c60a7f7a47bbff732d352f4c3669ce6b381364",
+      "daily_scores_sha256": "7a9090eb9a1502ee8f9df3ff05ba145533f4314b6e31a808abb6a9d841f600b0"
+    },
+    {
+      "variable": "load",
+      "signature": "e49916047c5b6661662c263a38a75f76d97c24fdba220766635562b02e640b56",
+      "completed_utc": "2026-10-25T23:09:41.493109+00:00",
+      "elapsed_seconds_this_invocation": 185.401926136,
+      "evaluation_hours_per_horizon": 8592,
+      "horizons": 24,
+      "fitted_versions": 50,
+      "retrain_events": 52,
+      "forecast_artifact_sha256": "cb527359cb90ffdf7e61ce759d30b976c5d5f8d45cf83fd7effa96299dcf3bda",
+      "daily_scores_sha256": "aea3202ce647643b87fd893e8fca9ebd43815ad0f46f29c40feaaf1e843548df"
+    },
+    {
+      "variable": "price",
+      "signature": "e49916047c5b6661662c263a38a75f76d97c24fdba220766635562b02e640b56",
+      "completed_utc": "2026-10-25T23:09:44.017963+00:00",
+      "elapsed_seconds_this_invocation": 187.92614752100002,
+      "evaluation_hours_per_horizon": 8592,
+      "horizons": 24,
+      "fitted_versions": 50,
+      "retrain_events": 52,
+      "forecast_artifact_sha256": "d3d3a50ec967cab6661e4e68f8ce28185db0e5f9d462b1345b458c4441458707",
+      "daily_scores_sha256": "fa072d2706c7c899b87d73c6210b9e3b702dd49a85d7adca60bebabbbb6065f7"
+    }
+  ],
+  "crps_distribution": "bounded linear inverse-CDF interpolation .05..95, constant end tails; exact integral",
+  "conformal": "weekly chronological split CQR + delayed online ACI, current-model-version score buffer",
+  "guarantee": "empirical calibration only; dependence, alpha/rank clipping and nesting preclude universal coverage guarantee",
+  "pit": "seeded randomized generalized PIT at atoms; inclusive coverage unchanged; KS descriptive without iid p-value",
+  "bootstrap": "paired non-circular moving 7/14-day blocks of daily score means; 1000 replicates; 95% percentile CI; no multiplicity correction",
+  "runtime_omissions": "per-target forecasts, fitted models and restart pickle files retained outside ZIP; SHA256 references included",
+  "units": {
+    "pv": "kW working scale",
+    "load": "kW working scale",
+    "price": "EUR/kWh inherited P0"
+  },
+  "limitations": [
+    "single year/site",
+    "no future weather/exogenous input",
+    "PV atoms may prevent strict inclusive calibration",
+    "price period/timezone and raw power units remain inherited unresolved issues",
+    "no test-set hyperparameter selection, no optimizer/controller rerun"
+  ]
+}

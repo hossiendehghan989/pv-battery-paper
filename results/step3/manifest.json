@@ -1,0 +1,20 @@
+{
+  "scope": "STEP 3 external-site-year gate preflight only; no forecasting, controller, optimization, economic result, or pooled inference",
+  "registry": "data/external_sites/candidate_registry.csv",
+  "registry_sha256": "7fee92c836b0340e935bcfeebf0f6de97b3f588a10268f3f5974a6374b7e8e34",
+  "candidate_count": 7,
+  "eligible_external_site_years": 0,
+  "minimum_target_external_site_years": 3,
+  "all_candidates_not_eligible": true,
+  "required_gates": [
+    "raw_access",
+    "license_reuse",
+    "paired_pv_load",
+    "coverage_8000_valid_hourly",
+    "units_semantics",
+    "timestamp_aggregation",
+    "same_market_official_day_ahead_price"
+  ],
+  "raw_data_policy": "data/external_sites/raw is excluded from ZIP and Git; no raw candidate data were acquired in this preflight",
+  "completed_utc": "2026-10-26T15:34:05.805024+00:00"
+}

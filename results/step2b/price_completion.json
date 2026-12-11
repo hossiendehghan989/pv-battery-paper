@@ -1,0 +1,12 @@
+{
+  "variable": "price",
+  "signature": "e49916047c5b6661662c263a38a75f76d97c24fdba220766635562b02e640b56",
+  "completed_utc": "2026-10-25T23:09:44.017963+00:00",
+  "elapsed_seconds_this_invocation": 187.92614752100002,
+  "evaluation_hours_per_horizon": 8592,
+  "horizons": 24,
+  "fitted_versions": 50,
+  "retrain_events": 52,
+  "forecast_artifact_sha256": "d3d3a50ec967cab6661e4e68f8ce28185db0e5f9d462b1345b458c4441458707",
+  "daily_scores_sha256": "fa072d2706c7c899b87d73c6210b9e3b702dd49a85d7adca60bebabbbb6065f7"
+}

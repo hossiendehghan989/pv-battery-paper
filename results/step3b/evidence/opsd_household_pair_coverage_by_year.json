@@ -1,0 +1,416 @@
+{
+  "file": "data/external_sites/raw/opsd_household_de/household_data_60min_singleindex.csv",
+  "streaming_parser": "Python csv.DictReader",
+  "total_rows": 38454,
+  "utc_duplicate_rows": 0,
+  "utc_hourly_gap_count": 0,
+  "utc_vs_cet_cest_instant_mismatches": 0,
+  "cet_cest_offset_transition_events": [
+    {
+      "utc_timestamp": "2014-12-11T17:00:00Z",
+      "cet_cest_timestamp": "2014-12-11T18:00:00+0100",
+      "offset": "+0100"
+    },
+    {
+      "utc_timestamp": "2015-03-29T01:00:00Z",
+      "cet_cest_timestamp": "2015-03-29T03:00:00+0200",
+      "offset": "+0200"
+    },
+    {
+      "utc_timestamp": "2015-10-25T01:00:00Z",
+      "cet_cest_timestamp": "2015-10-25T02:00:00+0100",
+      "offset": "+0100"
+    },
+    {
+      "utc_timestamp": "2016-03-27T01:00:00Z",
+      "cet_cest_timestamp": "2016-03-27T03:00:00+0200",
+      "offset": "+0200"
+    },
+    {
+      "utc_timestamp": "2016-10-30T01:00:00Z",
+      "cet_cest_timestamp": "2016-10-30T02:00:00+0100",
+      "offset": "+0100"
+    },
+    {
+      "utc_timestamp": "2017-03-26T01:00:00Z",
+      "cet_cest_timestamp": "2017-03-26T03:00:00+0200",
+      "offset": "+0200"
+    },
+    {
+      "utc_timestamp": "2017-10-29T01:00:00Z",
+      "cet_cest_timestamp": "2017-10-29T02:00:00+0100",
+      "offset": "+0100"
+    },
+    {
+      "utc_timestamp": "2018-03-25T01:00:00Z",
+      "cet_cest_timestamp": "2018-03-25T03:00:00+0200",
+      "offset": "+0200"
+    },
+    {
+      "utc_timestamp": "2018-10-28T01:00:00Z",
+      "cet_cest_timestamp": "2018-10-28T02:00:00+0100",
+      "offset": "+0100"
+    },
+    {
+      "utc_timestamp": "2019-03-31T01:00:00Z",
+      "cet_cest_timestamp": "2019-03-31T03:00:00+0200",
+      "offset": "+0200"
+    }
+  ],
+  "site_years": [
+    {
+      "site": "DE_KN_residential1",
+      "year_utc": 2014,
+      "raw_hourly_rows": 487,
+      "all_required_nonmissing": 0,
+      "all_required_nonnegative": 0,
+      "interpolation_flagged_required": 0,
+      "valid_unflagged_nonnegative_paired_hours": 0,
+      "required_columns": [
+        "DE_KN_residential1_grid_import",
+        "DE_KN_residential1_pv"
+      ],
+      "gross_negative_rows": 0
+    },
+    {
+      "site": "DE_KN_residential3",
+      "year_utc": 2014,
+      "raw_hourly_rows": 487,
+      "all_required_nonmissing": 0,
+      "all_required_nonnegative": 0,
+      "interpolation_flagged_required": 0,
+      "valid_unflagged_nonnegative_paired_hours": 0,
+      "required_columns": [
+        "DE_KN_residential3_grid_import",
+        "DE_KN_residential3_grid_export",
+        "DE_KN_residential3_pv"
+      ],
+      "gross_negative_rows": 0
+    },
+    {
+      "site": "DE_KN_residential4",
+      "year_utc": 2014,
+      "raw_hourly_rows": 487,
+      "all_required_nonmissing": 0,
+      "all_required_nonnegative": 0,
+      "interpolation_flagged_required": 0,
+      "valid_unflagged_nonnegative_paired_hours": 0,
+      "required_columns": [
+        "DE_KN_residential4_grid_import",
+        "DE_KN_residential4_grid_export",
+        "DE_KN_residential4_pv"
+      ],
+      "gross_negative_rows": 0
+    },
+    {
+      "site": "DE_KN_residential6",
+      "year_utc": 2014,
+      "raw_hourly_rows": 487,
+      "all_required_nonmissing": 0,
+      "all_required_nonnegative": 0,
+      "interpolation_flagged_required": 0,
+      "valid_unflagged_nonnegative_paired_hours": 0,
+      "required_columns": [
+        "DE_KN_residential6_grid_import",
+        "DE_KN_residential6_grid_export",
+        "DE_KN_residential6_pv"
+      ],
+      "gross_negative_rows": 0
+    },
+    {
+      "site": "DE_KN_residential1",
+      "year_utc": 2015,
+      "raw_hourly_rows": 8760,
+      "all_required_nonmissing": 5385,
+      "all_required_nonnegative": 5385,
+      "interpolation_flagged_required": 279,
+      "valid_unflagged_nonnegative_paired_hours": 5106,
+      "required_columns": [
+        "DE_KN_residential1_grid_import",
+        "DE_KN_residential1_pv"
+      ],
+      "gross_negative_rows": 0
+    },
+    {
+      "site": "DE_KN_residential3",
+      "year_utc": 2015,
+      "raw_hourly_rows": 8760,
+      "all_required_nonmissing": 0,
+      "all_required_nonnegative": 0,
+      "interpolation_flagged_required": 0,
+      "valid_unflagged_nonnegative_paired_hours": 0,
+      "required_columns": [
+        "DE_KN_residential3_grid_import",
+        "DE_KN_residential3_grid_export",
+        "DE_KN_residential3_pv"
+      ],
+      "gross_negative_rows": 0
+    },
+    {
+      "site": "DE_KN_residential4",
+      "year_utc": 2015,
+      "raw_hourly_rows": 8760,
+      "all_required_nonmissing": 1976,
+      "all_required_nonnegative": 1976,
+      "interpolation_flagged_required": 483,
+      "valid_unflagged_nonnegative_paired_hours": 1493,
+      "required_columns": [
+        "DE_KN_residential4_grid_import",
+        "DE_KN_residential4_grid_export",
+        "DE_KN_residential4_pv"
+      ],
+      "gross_negative_rows": 0
+    },
+    {
+      "site": "DE_KN_residential6",
+      "year_utc": 2015,
+      "raw_hourly_rows": 8760,
+      "all_required_nonmissing": 0,
+      "all_required_nonnegative": 0,
+      "interpolation_flagged_required": 404,
+      "valid_unflagged_nonnegative_paired_hours": 0,
+      "required_columns": [
+        "DE_KN_residential6_grid_import",
+        "DE_KN_residential6_grid_export",
+        "DE_KN_residential6_pv"
+      ],
+      "gross_negative_rows": 0
+    },
+    {
+      "site": "DE_KN_residential1",
+      "year_utc": 2016,
+      "raw_hourly_rows": 8784,
+      "all_required_nonmissing": 8784,
+      "all_required_nonnegative": 8784,
+      "interpolation_flagged_required": 151,
+      "valid_unflagged_nonnegative_paired_hours": 8633,
+      "required_columns": [
+        "DE_KN_residential1_grid_import",
+        "DE_KN_residential1_pv"
+      ],
+      "gross_negative_rows": 0
+    },
+    {
+      "site": "DE_KN_residential3",
+      "year_utc": 2016,
+      "raw_hourly_rows": 8784,
+      "all_required_nonmissing": 7375,
+      "all_required_nonnegative": 7375,
+      "interpolation_flagged_required": 218,
+      "valid_unflagged_nonnegative_paired_hours": 7157,
+      "required_columns": [
+        "DE_KN_residential3_grid_import",
+        "DE_KN_residential3_grid_export",
+        "DE_KN_residential3_pv"
+      ],
+      "gross_negative_rows": 0
+    },
+    {
+      "site": "DE_KN_residential4",
+      "year_utc": 2016,
+      "raw_hourly_rows": 8784,
+      "all_required_nonmissing": 8784,
+      "all_required_nonnegative": 8784,
+      "interpolation_flagged_required": 1749,
+      "valid_unflagged_nonnegative_paired_hours": 7035,
+      "required_columns": [
+        "DE_KN_residential4_grid_import",
+        "DE_KN_residential4_grid_export",
+        "DE_KN_residential4_pv"
+      ],
+      "gross_negative_rows": 0
+    },
+    {
+      "site": "DE_KN_residential6",
+      "year_utc": 2016,
+      "raw_hourly_rows": 8784,
+      "all_required_nonmissing": 5579,
+      "all_required_nonnegative": 5579,
+      "interpolation_flagged_required": 697,
+      "valid_unflagged_nonnegative_paired_hours": 5577,
+      "required_columns": [
+        "DE_KN_residential6_grid_import",
+        "DE_KN_residential6_grid_export",
+        "DE_KN_residential6_pv"
+      ],
+      "gross_negative_rows": 0
+    },
+    {
+      "site": "DE_KN_residential1",
+      "year_utc": 2017,
+      "raw_hourly_rows": 8760,
+      "all_required_nonmissing": 1704,
+      "all_required_nonnegative": 1704,
+      "interpolation_flagged_required": 1,
+      "valid_unflagged_nonnegative_paired_hours": 1703,
+      "required_columns": [
+        "DE_KN_residential1_grid_import",
+        "DE_KN_residential1_pv"
+      ],
+      "gross_negative_rows": 0
+    },
+    {
+      "site": "DE_KN_residential3",
+      "year_utc": 2017,
+      "raw_hourly_rows": 8760,
+      "all_required_nonmissing": 4529,
+      "all_required_nonnegative": 4529,
+      "interpolation_flagged_required": 497,
+      "valid_unflagged_nonnegative_paired_hours": 4032,
+      "required_columns": [
+        "DE_KN_residential3_grid_import",
+        "DE_KN_residential3_grid_export",
+        "DE_KN_residential3_pv"
+      ],
+      "gross_negative_rows": 0
+    },
+    {
+      "site": "DE_KN_residential4",
+      "year_utc": 2017,
+      "raw_hourly_rows": 8760,
+      "all_required_nonmissing": 8760,
+      "all_required_nonnegative": 8760,
+      "interpolation_flagged_required": 38,
+      "valid_unflagged_nonnegative_paired_hours": 8722,
+      "required_columns": [
+        "DE_KN_residential4_grid_import",
+        "DE_KN_residential4_grid_export",
+        "DE_KN_residential4_pv"
+      ],
+      "gross_negative_rows": 0
+    },
+    {
+      "site": "DE_KN_residential6",
+      "year_utc": 2017,
+      "raw_hourly_rows": 8760,
+      "all_required_nonmissing": 8760,
+      "all_required_nonnegative": 8760,
+      "interpolation_flagged_required": 0,
+      "valid_unflagged_nonnegative_paired_hours": 8760,
+      "required_columns": [
+        "DE_KN_residential6_grid_import",
+        "DE_KN_residential6_grid_export",
+        "DE_KN_residential6_pv"
+      ],
+      "gross_negative_rows": 0
+    },
+    {
+      "site": "DE_KN_residential1",
+      "year_utc": 2018,
+      "raw_hourly_rows": 8760,
+      "all_required_nonmissing": 0,
+      "all_required_nonnegative": 0,
+      "interpolation_flagged_required": 0,
+      "valid_unflagged_nonnegative_paired_hours": 0,
+      "required_columns": [
+        "DE_KN_residential1_grid_import",
+        "DE_KN_residential1_pv"
+      ],
+      "gross_negative_rows": 0
+    },
+    {
+      "site": "DE_KN_residential3",
+      "year_utc": 2018,
+      "raw_hourly_rows": 8760,
+      "all_required_nonmissing": 0,
+      "all_required_nonnegative": 0,
+      "interpolation_flagged_required": 0,
+      "valid_unflagged_nonnegative_paired_hours": 0,
+      "required_columns": [
+        "DE_KN_residential3_grid_import",
+        "DE_KN_residential3_grid_export",
+        "DE_KN_residential3_pv"
+      ],
+      "gross_negative_rows": 0
+    },
+    {
+      "site": "DE_KN_residential4",
+      "year_utc": 2018,
+      "raw_hourly_rows": 8760,
+      "all_required_nonmissing": 840,
+      "all_required_nonnegative": 840,
+      "interpolation_flagged_required": 4,
+      "valid_unflagged_nonnegative_paired_hours": 836,
+      "required_columns": [
+        "DE_KN_residential4_grid_import",
+        "DE_KN_residential4_grid_export",
+        "DE_KN_residential4_pv"
+      ],
+      "gross_negative_rows": 0
+    },
+    {
+      "site": "DE_KN_residential6",
+      "year_utc": 2018,
+      "raw_hourly_rows": 8760,
+      "all_required_nonmissing": 2351,
+      "all_required_nonnegative": 2351,
+      "interpolation_flagged_required": 0,
+      "valid_unflagged_nonnegative_paired_hours": 2351,
+      "required_columns": [
+        "DE_KN_residential6_grid_import",
+        "DE_KN_residential6_grid_export",
+        "DE_KN_residential6_pv"
+      ],
+      "gross_negative_rows": 0
+    },
+    {
+      "site": "DE_KN_residential1",
+      "year_utc": 2019,
+      "raw_hourly_rows": 2903,
+      "all_required_nonmissing": 0,
+      "all_required_nonnegative": 0,
+      "interpolation_flagged_required": 0,
+      "valid_unflagged_nonnegative_paired_hours": 0,
+      "required_columns": [
+        "DE_KN_residential1_grid_import",
+        "DE_KN_residential1_pv"
+      ],
+      "gross_negative_rows": 0
+    },
+    {
+      "site": "DE_KN_residential3",
+      "year_utc": 2019,
+      "raw_hourly_rows": 2903,
+      "all_required_nonmissing": 0,
+      "all_required_nonnegative": 0,
+      "interpolation_flagged_required": 0,
+      "valid_unflagged_nonnegative_paired_hours": 0,
+      "required_columns": [
+        "DE_KN_residential3_grid_import",
+        "DE_KN_residential3_grid_export",
+        "DE_KN_residential3_pv"
+      ],
+      "gross_negative_rows": 0
+    },
+    {
+      "site": "DE_KN_residential4",
+      "year_utc": 2019,
+      "raw_hourly_rows": 2903,
+      "all_required_nonmissing": 0,
+      "all_required_nonnegative": 0,
+      "interpolation_flagged_required": 0,
+      "valid_unflagged_nonnegative_paired_hours": 0,
+      "required_columns": [
+        "DE_KN_residential4_grid_import",
+        "DE_KN_residential4_grid_export",
+        "DE_KN_residential4_pv"
+      ],
+      "gross_negative_rows": 0
+    },
+    {
+      "site": "DE_KN_residential6",
+      "year_utc": 2019,
+      "raw_hourly_rows": 2903,
+      "all_required_nonmissing": 0,
+      "all_required_nonnegative": 0,
+      "interpolation_flagged_required": 0,
+      "valid_unflagged_nonnegative_paired_hours": 0,
+      "required_columns": [
+        "DE_KN_residential6_grid_import",
+        "DE_KN_residential6_grid_export",
+        "DE_KN_residential6_pv"
+      ],
+      "gross_negative_rows": 0
+    }
+  ]
+}

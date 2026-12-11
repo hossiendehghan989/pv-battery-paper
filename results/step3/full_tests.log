@@ -1,0 +1,25 @@
+........................................................................ [ 15%]
+........................................................................ [ 30%]
+........................................................................ [ 45%]
+........................................................................ [ 60%]
+........................................................................ [ 75%]
+........................................................................ [ 91%]
+..........................................                               [100%]
+=============================== warnings summary ===============================
+tests/test_step2b_artifacts.py: 20 warnings
+tests/test_step2b_core.py: 10 warnings
+  /home/ubuntu/work_step3/solar_battery_project_v2/src/step2b_core.py:106: Pandas4Warning: DatetimeIndex.dayofweek is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_week instead.
+    np.sin(2*np.pi*dt.dayofweek/7), np.cos(2*np.pi*dt.dayofweek/7),
+
+tests/test_step2b_artifacts.py: 10 warnings
+tests/test_step2b_core.py: 5 warnings
+  /home/ubuntu/work_step3/solar_battery_project_v2/src/step2b_core.py:107: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+    np.sin(2*np.pi*(dt.dayofyear-1)/365.25),
+
+tests/test_step2b_artifacts.py: 10 warnings
+tests/test_step2b_core.py: 5 warnings
+  /home/ubuntu/work_step3/solar_battery_project_v2/src/step2b_core.py:108: Pandas4Warning: DatetimeIndex.dayofyear is deprecated and will be removed in a future version. Use DatetimeIndex.day_of_year instead.
+    np.cos(2*np.pi*(dt.dayofyear-1)/365.25), season(dt.month), (t-o)/24]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+474 passed, 60 warnings in 42.97s
