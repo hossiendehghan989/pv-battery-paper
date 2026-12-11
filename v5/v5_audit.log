@@ -1,0 +1,13 @@
+make: Entering directory '/home/ubuntu/work/solar_battery_project_final/v5'
+{
+  "forecast_checks": 36,
+  "all_forecast_checks_pass": true,
+  "max_forecast_deviation_pp": 2.385940409683429,
+  "cells": 18,
+  "all_cells_optimal": true,
+  "max_balance_residual": 1.7763568394002505e-15,
+  "max_soc_residual": 2.220446049250313e-16
+}
+.....                                                                    [100%]
+5 passed in 0.52s
+make: Leaving directory '/home/ubuntu/work/solar_battery_project_final/v5'

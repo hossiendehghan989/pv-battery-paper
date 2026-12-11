@@ -1,0 +1,123 @@
+\n===== src/step2b_core.py: definitions =====
+15:NOMINAL = (.50, .80, .90)
+16:VARIABLES = ('pv', 'load', 'price')
+17:MODELS = ('persistence', 'seven_day_mean', 'hour_season_empirical',
+19:EVAL_START = 168
+20:ORIGIN_LAGS = (1, 24, 48, 72, 120)
+21:DAY_LAGS = (24, 48, 72, 96, 120, 144, 168)
+22:ROLLS = {24: ('mean', 'std', 'min', 'max'), 72: ('mean', 'std'),
+24:CALENDAR = ('hour_sin', 'hour_cos', 'weekday_sin', 'weekday_cos',
+26:FEATURES = tuple([f'origin_lag_{l}' for l in ORIGIN_LAGS] +
+31:class Config:
+49:def season(month):
+55:def load_input(path):
+65:def input_hash(d):
+69:def feature_sources(o, t):
+82:def make_features(y, dates, origins, targets):
+114:def base_forecasts(y, dates, config=Config()):
+138:def training_masks(o, target_grid, origin_grid, config=Config()):
+155:def fit_models(X, y, origins, targets, o, config=Config()):
+172:def predict_models(models, X, variable):
+181:def conformity(raw, actual):
+187:def finite_sample_radius(scores, alpha):
+203:def coherent_cqr(raw, radius, median_error, variable):
+226:def alpha_update(alpha, errors, gamma=.01):
+231:def central_interval(pred, nominal):
+238:def pinball(y, pred):
+243:def crps(y, pred):
+270:def pit(y, pred, uniforms):
+285:def coverage_verdict(coverages):
+290:def moving_block_counts(n_days, block_days, reps, seed):
+\n===== src/step2b_run.py: definitions =====
+21:ROOT = Path(__file__).resolve().parents[1]
+24:def utc():
+28:def atomic_json(path, value):
+36:def file_hash(path):
+40:def signature(d, config):
+46:def checkpoint(state, runtime, out, var, sig):
+60:def evaluate_variable(var, d, pers, mean, empirical, raw, conf, out, runtime, config):
+159:def run_variable(var, root, output, runtime_path, config):
+306:def combine(out, d, config, completions):
+346:def main():
+365:if __name__ == '__main__':
+\n===== src/information_value_ablation.py: definitions =====
+20:ROOT = Path(__file__).resolve().parents[1]
+21:DATA = ROOT / "data" / "cleaned_2023_hourly.csv"
+22:OUT = ROOT / "results" / "information_value_ablation"
+26:ETA_C = ETA_D = 0.95
+28:HISTORY_DAYS = 7
+29:EVAL_START = HISTORY_DAYS * 24
+30:DEFAULT_DEG = 0.01
+31:SEED = 20231025
+32:PRICE_PUBLICATION_HOUR = 13
+34:AXES = {
+46:def load_data() -> pd.DataFrame:
+60:def historical_hourly(d: pd.DataFrame, ts: pd.Timestamp) -> pd.DataFrame:
+69:def previous_day_value(d: pd.DataFrame, ts: pd.Timestamp, col: str, fallback: pd.DataFrame) -> float:
+75:def forecast_at(d: pd.DataFrame, idx: int, price_axis: str, nowcast: bool, future_mode: str) -> pd.DataFrame:
+109:def solve_lp(forecast: pd.DataFrame, soc: float, deg: float) -> tuple[tuple[float, float], str, float]:
+141:def execute(r: pd.Series, action: tuple[float, float], soc: float) -> dict:
+156:def run_cell(d: pd.DataFrame, a: str, b: str, c: str, deg: float = DEFAULT_DEG) -> tuple[pd.DataFrame, dict]:
+176:def run_cell_job(args):
+180:def run_baselines(d: pd.DataFrame, deg: float = DEFAULT_DEG) -> tuple[dict[str, pd.DataFrame], list[dict]]:
+203:def summarize(x: pd.DataFrame, method: str, deg: float = DEFAULT_DEG) -> dict:
+214:def daily_costs(x: pd.DataFrame) -> pd.Series:
+218:def moving_block_ci(diff: np.ndarray, block: int, n_boot: int = 5000, seed: int = SEED) -> tuple[float, float]:
+230:def write_compressed(x: pd.DataFrame, name: str) -> None:
+235:def price_corrected(d: pd.DataFrame) -> pd.DataFrame:
+251:def main() -> None:
+258:if __name__ == "__main__":
+\n===== src/run_final_ablation.py: definitions =====
+17:ROOT=Path(__file__).resolve().parents[1]
+21:OUT=ROOT/'results'/'information_value_ablation_final'
+22:SEED=20231025
+23:TIE_EPS_THROUGHPUT=1e-10
+24:TIE_EPS_TIME=1e-12
+25:TIE_EPS_DIRECTION=1e-13
+29:N_EVAL=len(iva.load_data())-iva.EVAL_START
+32:def solve_lp_tiebreak(forecast:pd.DataFrame,soc:float,deg:float):
+69:def execute_feasible(r,action,soc):
+81:def summarize_corrected(x:pd.DataFrame,method:str,deg:float=iva.DEFAULT_DEG)->dict:
+104:def daily_series(x):
+110:def moving_block_ci(diff:np.ndarray,block:int,n_boot:int=5000,seed:int=SEED):
+124:def bootstrap_rows(daily,cells,n_boot=5000):
+149:def compute_marginals(summary):
+170:def compute_shapley(costs,no_battery):
+186:def tune_price_rule(d):
+236:def apply_omie_correction(d):
+250:def run_key_cells(d,keys,deg=iva.DEFAULT_DEG):
+259:def main():
+369:if __name__=='__main__':main()
+\n===== src/stochastic_robust_benchmark.py: definitions =====
+7:ROOT=Path(__file__).resolve().parents[1]; DATA=ROOT/'data/cleaned_2023_hourly.csv'; OUT=ROOT/'results'; OUT.mkdir(exist_ok=True)
+9:CAP=2.4; P_MAX=2.4; ETA_C=ETA_D=.95; Smin=.1*CAP; Smax=.9*CAP; S0=.5*CAP; DEG=.01; H=7
+12:def scenario_days(target_day):
+16:def common_schedule(target, mode):
+42:def execute(actual,plan):
+50:def rule(actual):
+56:def metrics(x,name):
+\n===== src/final_gate_experiments.py: definitions =====
+7:ROOT=Path(__file__).resolve().parents[1]
+8:DATA=ROOT/'data'/'cleaned_2023_hourly.csv'
+9:OMIE=ROOT/'data'/'omie_official'
+10:OUT=ROOT/'results'/'final_gates'; OUT.mkdir(parents=True,exist_ok=True)
+11:CAP=2.4; P_MAX=2.4; ETA_C=.95; ETA_D=.95; SOC_MIN=.1*CAP; SOC_MAX=.9*CAP; SOC0=.5*CAP; H=7
+13:def load_data(scale=1000):
+24:def forecast(d, target, scale=1000):
+29:def solve_lp(f, soc, deg=.01, terminal='initial'):
+51:def simulate(actual, plan=None, soc=SOC0, deg=.01, rule=False):
+63:def metrics(x,deg=.01):
+67:def run_daily_lp(scale=1000,deg=.01):
+78:def run_rh(scale=1000,deg=.01):
+99:def price_audit():
+114:def stats_seasonal():
+136:def main():
+151:if __name__=='__main__': main()
+\n===== src/v3_probabilistic.py: definitions =====
+6:ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'src'));import information_value_ablation as iva
+7:OUT=ROOT/'results'/'v3_probabilistic';OUT.mkdir(parents=True,exist_ok=True)
+10:def season(m): return 0 if m in [12,1,2] else 1 if m in [3,4,5] else 2 if m in [6,7,8] else 3
+12:def pinball(y,q,p): return max(p*(y-q),(p-1)*(y-q))
+13:def crps_approx(y,qs,probs): return float(2*np.trapezoid([pinball(y,q,p) for q,p in zip(qs,probs)],probs))
+15:def main():
+41:if __name__=='__main__':main()

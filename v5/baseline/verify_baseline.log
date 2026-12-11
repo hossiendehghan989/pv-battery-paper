@@ -1,0 +1,9 @@
+{
+  "forecast_checks": 36,
+  "all_forecast_checks_pass": true,
+  "max_forecast_deviation_pp": 2.385940409683429,
+  "cells": 18,
+  "all_cells_optimal": true,
+  "max_balance_residual": 1.7763568394002505e-15,
+  "max_soc_residual": 2.220446049250313e-16
+}

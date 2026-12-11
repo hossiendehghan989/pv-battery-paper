@@ -1,0 +1,2066 @@
+
+### src/audit_reference_gap.py
+#!/usr/bin/env python3
+"""Hour-level differential audit of the legacy and constrained A1B1C1 LPs.
+
+Writes only to results/information_value_ablation_final/audit/.
+"""
+from __future__ import annotations
+import json
+import sys
+from pathlib import Path
+import warnings
+import numpy as np
+import pandas as pd
+from scipy.optimize import linprog, OptimizeWarning
+
+ROOT = Path(__file__).resolve().parents[1]
+SRC = ROOT / "src"
+sys.path.insert(0, str(SRC))
+import information_value_ablation as iva
+
+OUT = ROOT / "results" / "information_value_ablation_final" / "audit"
+CAP, P_MAX = iva.CAP, iva.P_MAX
+ETA_C, ETA_D = iva.ETA_C, iva.ETA_D
+SOC_MIN, SOC_MAX = iva.SOC_MIN, iva.SOC_MAX
+DEG = iva.DEFAULT_DEG
+TOL = 2e-7
+
+
+def build_problem(forecast: pd.DataFrame, soc: float, constrained: bool, fixed_action=None):
+    n = len(forecast)
+    oc, od, og, oq, os = 0, n, 2*n, 3*n, 4*n
+    N = os+n+1
+    obj = np.zeros(N)
+    obj[og:og+n] = forecast.price.to_numpy(float)
+    obj[oc:oc+n] = DEG; obj[od:od+n] = DEG
+    Aeq=[]; beq=[]; Aub=[]; bub=[]
+    for t in range(n):
+        row=np.zeros(N); row[og+t]=1; row[oq+t]=-1; row[oc+t]=-1; row[od+t]=1
+        Aeq.append(row); beq.append(float(forecast.load.iloc[t]-forecast.pv.iloc[t]))
+        row=np.zeros(N); row[os+t+1]=1; row[os+t]=-1; row[oc+t]=-ETA_C; row[od+t]=1/ETA_D
+        Aeq.append(row); beq.append(0.)
+        if constrained:
+            row=np.zeros(N); row[oc+t]=1; row[od+t]=1
+            Aub.append(row); bub.append(P_MAX)
+            row=np.zeros(N); row[oq+t]=1
+            Aub.append(row); bub.append(float(forecast.pv.iloc[t]))
+    row=np.zeros(N); row[os]=1; Aeq.append(row); beq.append(float(soc))
+    row=np.zeros(N); row[os+n]=-1; Aub.append(row); bub.append(-SOC_MIN)
+    bounds=[(0,P_MAX)]*n+[(0,P_MAX)]*n+[(0,None)]*n+[(0,None)]*n+[(SOC_MIN,SOC_MAX)]*(n+1)
+    bounds[os]=(float(soc),float(soc))
+    if fixed_action is not None:
+        bounds[oc]=(float(fixed_action[0]),float(fixed_action[0]))
+        bounds[od]=(float(fixed_action[1]),float(fixed_action[1]))
+    return obj, Aeq, beq, Aub, bub, bounds
+
+
+def solve(forecast, soc, constrained, fixed_action=None):
+    obj,Aeq,beq,Aub,bub,bounds=build_problem(forecast,soc,constrained,fixed_action)
+    with warnings.catch_warnings():
+        warnings.simplefilter('ignore', OptimizeWarning)
+        res=linprog(obj,A_ub=np.asarray(Aub),b_ub=np.asarray(bub),A_eq=np.asarray(Aeq),b_eq=np.asarray(beq),bounds=bounds,method='highs',options={'threads':1,'random_seed':20231025})
+    return res,obj
+
+
+def first_action(res,n):
+    return [float(res.x[0]),float(res.x[n])]
+
+
+def active_added_constraints(res,forecast):
+    n=len(forecast);c=res.x[:n];d=res.x[n:2*n];q=res.x[3*n:4*n]
+    pv=forecast.pv.to_numpy(float)
+    return {
+        'first_hour':{
+            'charge_plus_discharge_le_pmax_active':bool(abs(c[0]+d[0]-P_MAX)<=TOL),
+            'curtail_le_pv_active':bool(abs(q[0]-pv[0])<=TOL),
+            'charge_plus_discharge_slack':float(P_MAX-c[0]-d[0]),
+
+### src/final_gate_experiments.py
+from pathlib import Path
+import json, time, re
+import numpy as np
+import pandas as pd
+from scipy.optimize import linprog
+
+ROOT=Path(__file__).resolve().parents[1]
+DATA=ROOT/'data'/'cleaned_2023_hourly.csv'
+OMIE=ROOT/'data'/'omie_official'
+OUT=ROOT/'results'/'final_gates'; OUT.mkdir(parents=True,exist_ok=True)
+CAP=2.4; P_MAX=2.4; ETA_C=.95; ETA_D=.95; SOC_MIN=.1*CAP; SOC_MAX=.9*CAP; SOC0=.5*CAP; H=7
+
+def load_data(scale=1000):
+    d=pd.read_csv(DATA,parse_dates=['date']).sort_values('date').reset_index(drop=True)
+    # cleaned pv_kw/load_kw already contain the documented raw/1000 working scale.
+    # scale=1000 reproduces the base model; scale=1 deliberately restores raw magnitude.
+    factor=1000.0/scale
+    d['pv']=d['pv_kw']*factor
+    d['load']=d['load_kw']*factor
+    d['price']=d['price_eur_per_kwh']
+    d['day']=d.date.dt.date
+    return d
+
+def forecast(d, target, scale=1000):
+    h=d[d.date<pd.Timestamp(target)].tail(24*H)
+    p=h.groupby(h.date.dt.hour)[['pv','load','price']].mean().reindex(range(24)).reset_index(drop=True)
+    return p
+
+def solve_lp(f, soc, deg=.01, terminal='initial'):
+    n=len(f); nc=n; nd=n; ng=n; nq=n; ns=n+1
+    off_c=0; off_d=off_c+nc; off_g=off_d+nd; off_q=off_g+ng; off_s=off_q+nq; N=off_s+ns
+    c=np.zeros(N); c[off_g:off_g+ng]=f.price.to_numpy(); c[off_c:off_c+nc]=deg; c[off_d:off_d+nd]=deg
+    Aeq=[]; beq=[]
+    for t in range(n):
+        row=np.zeros(N); row[off_g+t]=1; row[off_q+t]=-1; row[off_c+t]=-1; row[off_d+t]=1
+        Aeq.append(row); beq.append(float(f.load.iloc[t]-f.pv.iloc[t]))
+        row=np.zeros(N); row[off_s+t+1]=1; row[off_s+t]=-1; row[off_c+t]=-ETA_C; row[off_d+t]=1/ETA_D
+        Aeq.append(row); beq.append(0)
+    row=np.zeros(N); row[off_s]=1; Aeq.append(row); beq.append(soc)
+    A_ub=[]; b_ub=[]
+    if terminal=='initial':
+        row=np.zeros(N); row[off_s+n]=1; Aeq.append(row); beq.append(soc)
+    elif terminal=='min':
+        row=np.zeros(N); row[off_s+n]=-1; A_ub.append(row); b_ub.append(-SOC_MIN)
+    bounds=[(0,P_MAX)]*nc+[(0,P_MAX)]*nd+[(0,None)]*ng+[(0,None)]*nq+[(SOC_MIN,SOC_MAX)]*ns
+    bounds[off_s]=(soc,soc)
+    res=linprog(c,A_ub=np.array(A_ub) if A_ub else None,b_ub=np.array(b_ub) if A_ub else None,A_eq=np.array(Aeq),b_eq=np.array(beq),bounds=bounds,method='highs')
+    if not res.success: raise RuntimeError(res.message)
+    return [(res.x[off_c+t],res.x[off_d+t]) for t in range(n)]
+
+def simulate(actual, plan=None, soc=SOC0, deg=.01, rule=False):
+    rows=[]
+    for i,(_,r) in enumerate(actual.iterrows()):
+        pv=float(r.pv); load=float(r.load)
+        if rule:
+            net=pv-load; c=min(max(net,0),P_MAX,max(0,(SOC_MAX-soc)/ETA_C)); d=min(max(-net,0),P_MAX,max(0,(soc-SOC_MIN)*ETA_D))
+        else:
+            cp,dp=plan[i]; c=min(cp,P_MAX,max(0,(SOC_MAX-soc)/ETA_C)); d=min(dp,P_MAX,max(0,(soc-SOC_MIN)*ETA_D))
+        grid=max(0,load+c-pv-d); cur=max(0,pv-load-c+d); soc=soc+ETA_C*c-d/ETA_D
+        rows.append([r.date,float(r.price),c,d,grid,cur,soc])
+    return pd.DataFrame(rows,columns=['date','price','charge','discharge','grid','curtail','soc'])
+
+def metrics(x,deg=.01):
+    energy=float((x.price*x.grid).sum()); thr=float((x.charge+x.discharge).sum())
+    return dict(energy_cost_eur=energy,degradation_cost_eur=deg*thr,total_cost_eur=energy+deg*thr,grid_import_kwh=float(x.grid.sum()),curtailment_kwh=float(x.curtail.sum()),throughput_kwh=thr,min_soc_kwh=float(x.soc.min()),max_soc_kwh=float(x.soc.max()))
+
+def run_daily_lp(scale=1000,deg=.01):
+    d=load_data(scale); outs=[]; solves=[]; ruleouts=[]; nobat=[]
+    days=sorted(d.day.unique())
+    for di,day in enumerate(days):
+        if di<H: continue
+        actual=d[d.day==day].reset_index(drop=True); f=forecast(d,day,scale)
+        t=time.perf_counter(); plan=solve_lp(f,SOC0,deg,'initial'); solves.append(time.perf_counter()-t)
+        outs.append(simulate(actual,plan,SOC0,deg)); ruleouts.append(simulate(actual,None,SOC0,deg,True));
+        nb=actual.copy(); nb['price']=actual.price; nb['charge']=0.; nb['discharge']=0.; nb['grid']=np.maximum(0,nb.load-nb.pv); nb['curtail']=np.maximum(0,nb.pv-nb.load); nb['soc']=SOC0; nobat.append(nb[['date','price','charge','discharge','grid','curtail','soc']])
+
+### src/information_value_ablation.py
+from __future__ import annotations
+
+"""Three-axis information-value ablation for the PV-battery prototype.
+
+All cells use the same hourly receding-horizon simulator. Existing result files
+are never touched; outputs are written below results/information_value_ablation/.
+"""
+from pathlib import Path
+from itertools import product
+import gzip
+import json
+import time
+from typing import Iterable
+from concurrent.futures import ProcessPoolExecutor
+
+import numpy as np
+import pandas as pd
+from scipy.optimize import linprog
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data" / "cleaned_2023_hourly.csv"
+OUT = ROOT / "results" / "information_value_ablation"
+OUT.mkdir(parents=True, exist_ok=True)
+
+CAP, P_MAX = 2.4, 2.4
+ETA_C = ETA_D = 0.95
+SOC_MIN, SOC_MAX, SOC0 = 0.1 * CAP, 0.9 * CAP, 0.5 * CAP
+HISTORY_DAYS = 7
+EVAL_START = HISTORY_DAYS * 24
+DEFAULT_DEG = 0.01
+SEED = 20231025
+PRICE_PUBLICATION_HOUR = 13
+
+AXES = {
+    "A1": "history_only",
+    "A2": "known_day_ahead",
+    "A3": "oracle_price",
+    "B0": "no_current_nowcast",
+    "B1": "current_nowcast",
+    "C1": "seven_day_mean",
+    "C2": "persistence",
+    "C3": "oracle_future_pv_load",
+}
+
+
+def load_data() -> pd.DataFrame:
+    d = pd.read_csv(DATA, parse_dates=["date"]).sort_values("date").reset_index(drop=True)
+    d["day"] = d.date.dt.date
+    d["hour"] = d.date.dt.hour
+    d["pv"] = d.pv_kw.astype(float)
+    d["load"] = d.load_kw.astype(float)
+    d["price"] = d.price_eur_per_kwh.astype(float)
+    if len(d) != 8760 or d.date.duplicated().any():
+        raise ValueError("Expected 8,760 unique hourly observations")
+    if not np.allclose(d.date.diff().dropna().dt.total_seconds() / 3600, 1):
+        raise ValueError("Input time series is not strictly hourly")
+    return d
+
+
+def historical_hourly(d: pd.DataFrame, ts: pd.Timestamp) -> pd.DataFrame:
+    """Seven complete observed days strictly before ts, grouped by local hour."""
+    hist = d[d.date < ts].tail(24 * HISTORY_DAYS)
+    if len(hist) != 24 * HISTORY_DAYS:
+        raise ValueError(f"Insufficient history at {ts}")
+    g = hist.groupby(hist.date.dt.hour)[["pv", "load", "price"]].mean()
+    return g.reindex(range(24)).reset_index(drop=True)
+
+
+def previous_day_value(d: pd.DataFrame, ts: pd.Timestamp, col: str, fallback: pd.DataFrame) -> float:
+    target = ts - pd.Timedelta(days=1)
+    x = d.loc[d.date == target, col]
+    return float(x.iloc[0]) if len(x) else float(fallback.loc[ts.hour, col])
+
+
+def forecast_at(d: pd.DataFrame, idx: int, price_axis: str, nowcast: bool, future_mode: str) -> pd.DataFrame:
+
+### src/information_value_experiments.py
+from pathlib import Path
+import json
+import time
+import numpy as np
+import pandas as pd
+from scipy.optimize import linprog
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data" / "cleaned_2023_hourly.csv"
+OUT = ROOT / "results" / "information_value"
+OUT.mkdir(parents=True, exist_ok=True)
+
+CAP = 2.4
+P_MAX = 2.4
+ETA_C = 0.95
+ETA_D = 0.95
+SOC_MIN = 0.1 * CAP
+SOC_MAX = 0.9 * CAP
+SOC0 = 0.5 * CAP
+DEG = 0.01
+HISTORY_DAYS = 7
+
+
+def load_data():
+    d = pd.read_csv(DATA, parse_dates=["date"]).sort_values("date").reset_index(drop=True)
+    d["day"] = d.date.dt.date
+    d["hour"] = d.date.dt.hour
+    d["pv"] = d.pv_kw.astype(float)
+    d["load"] = d.load_kw.astype(float)
+    d["price"] = d.price_eur_per_kwh.astype(float)
+    d["key"] = d.date
+    return d
+
+
+def solve_lp(forecast, soc, terminal="min"):
+    n = len(forecast)
+    oc, od, og, oq, os = 0, n, 2*n, 3*n, 4*n
+    N = os + n + 1
+    obj = np.zeros(N)
+    obj[og:og+n] = forecast.price.to_numpy()
+    obj[oc:oc+n] = DEG
+    obj[od:od+n] = DEG
+    Aeq, beq = [], []
+    for t in range(n):
+        row = np.zeros(N)
+        row[og+t] = 1; row[oq+t] = -1; row[oc+t] = -1; row[od+t] = 1
+        Aeq.append(row); beq.append(float(forecast.load.iloc[t] - forecast.pv.iloc[t]))
+        row = np.zeros(N)
+        row[os+t+1] = 1; row[os+t] = -1; row[oc+t] = -ETA_C; row[od+t] = 1/ETA_D
+        Aeq.append(row); beq.append(0.0)
+    row = np.zeros(N); row[os] = 1
+    Aeq.append(row); beq.append(float(soc))
+    Aub, bub = [], []
+    if terminal == "min":
+        row = np.zeros(N); row[os+n] = -1
+        Aub.append(row); bub.append(-SOC_MIN)
+    elif terminal == "initial":
+        row = np.zeros(N); row[os+n] = 1
+        Aeq.append(row); beq.append(float(soc))
+    bounds = [(0, P_MAX)] * n + [(0, P_MAX)] * n + [(0, None)] * n + [(0, None)] * n + [(SOC_MIN, SOC_MAX)] * (n+1)
+    bounds[os] = (float(soc), float(soc))
+    res = linprog(obj, A_ub=np.array(Aub) if Aub else None, b_ub=np.array(bub) if Aub else None,
+                  A_eq=np.array(Aeq), b_eq=np.array(beq), bounds=bounds, method="highs")
+    if not res.success:
+        raise RuntimeError(res.message)
+    return float(res.x[oc]), float(res.x[od])
+
+
+def seven_day_mean(d, ts):
+    hist = d[d.date < ts].tail(24 * HISTORY_DAYS)
+    g = hist.groupby(hist.date.dt.hour)[["pv", "load", "price"]].mean().reindex(range(24))
+    return g.reset_index(drop=True)
+
+
+def horizon_forecast(d, idx, mode):
+
+### src/revision_forecast_diagnostics.py
+#!/usr/bin/env python3
+"""No-fit forecast subgroup diagnostics for the frozen STEP 2c quantile export.
+
+This revision script deliberately consumes only the supplied selected-horizon
+adaptive-CQR quantile export (h=1, 6, 12, 24) plus the 168-hour warm-up portion
+of the cleaned input for fixed high-outcome thresholds.  It does not import the
+training runner, fit a model, alter STEP 2b/2c outputs, or generate forecasts.
+
+Outputs are written only beneath results/revision.  Existing STEP 2b/2c tables
+are read-only cross-check sources.
+
+High-outcome strata are defined as actual target values strictly above the
+variable-specific empirical 90th percentile in the first 168 source hours.
+Those thresholds have no future-data leakage, but membership is still known
+only after the target outcome is observed.  Therefore high-outcome results are
+descriptive post-hoc outcome strata, not conditional-calibration tests.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import sys
+from pathlib import Path
+from typing import Iterable
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_EXPORT = ROOT / "results" / "step2c" / "primary_quantile_forecasts_h01_h06_h12_h24.csv.gz"
+DEFAULT_INPUT = ROOT / "data" / "cleaned_2023_hourly.csv"
+DEFAULT_STEP2B = ROOT / "results" / "step2b"
+DEFAULT_OUT = ROOT / "results" / "revision"
+
+HORIZONS = (1, 6, 12, 24)
+VARIABLES = ("pv", "load", "price")
+LEVELS = (0.50, 0.80, 0.90)
+QUANTILES = np.round(np.arange(0.05, 1.0, 0.05), 2)
+Q_COLUMNS = tuple(f"q{int(round(q * 100)):02d}" for q in QUANTILES)
+HIGH_QUANTILE = 0.90
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--export", type=Path, default=DEFAULT_EXPORT,
+                        help="Step 2c selected-horizon quantile CSV.GZ")
+    parser.add_argument("--input", type=Path, default=DEFAULT_INPUT,
+                        help="Cleaned hourly input; only rows 0:168 define thresholds")
+    parser.add_argument("--step2b", type=Path, default=DEFAULT_STEP2B,
+                        help="Read-only original Step 2b aggregate tables")
+    parser.add_argument("--out", type=Path, default=DEFAULT_OUT,
+                        help="Revision output directory")
+    return parser.parse_args()
+
+
+def sha256(path: Path) -> str:
+    """Return a content hash without altering the immutable source artifact."""
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def load_core():
+    """Import only immutable score helpers from STEP 2b core."""
+    sys.path.insert(0, str(ROOT / "src"))
+    import step2b_core as core  # noqa: PLC0415
+    if not np.array_equal(core.Q, QUANTILES):
+        raise RuntimeError("STEP 2b quantile grid differs from the frozen export grid.")
+    return core
+
+
+def interval_indices(level: float) -> tuple[int, int]:
+    lower_q = (1.0 - level) / 2.0
+
+### src/revision_physical_audit.py
+#!/usr/bin/env python3
+"""Read-only physical and protocol audit of delivered PV–battery trajectories.
+
+This script deliberately does *not* call any solver or change delivered result
+artifacts.  It reads the 18 final-cell hourly trajectories plus the stateful
+and no-battery baselines, recomputes deterministic physical residuals and
+operating slices, and writes only review artifacts:
+
+* results/revision/physical_constraint_audit.csv
+* results/revision/physical_endpoint_soc.csv
+* results/revision/physical_capacity_load_ratios.csv
+* results/revision/physical_operating_outcomes.csv
+* results/revision/physical_horizon_boundary_audit.csv
+* results/revision/physical_input_manifest.csv
+* figures/revision/information_value_costs.png
+* revision/audit_physical.md
+
+Model-contract values are transcribed from src/information_value_ablation.py
+and src/run_final_ablation.py.  The final trajectory values, rather than
+summary-table values, are the numerical source of every calculated result.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+from pathlib import Path
+from typing import Iterable
+
+import matplotlib.pyplot as plt
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA_PATH = ROOT / "data" / "cleaned_2023_hourly.csv"
+FINAL_DIR = ROOT / "results" / "information_value_ablation_final"
+SUMMARY_PATH = FINAL_DIR / "summary_18_cells_and_baselines.csv"
+SOURCE_CODE_PATH = ROOT / "src" / "information_value_ablation.py"
+FINAL_RUNNER_PATH = ROOT / "src" / "run_final_ablation.py"
+OUT_DIR = ROOT / "results" / "revision"
+FIG_DIR = ROOT / "figures" / "revision"
+REPORT_PATH = ROOT / "revision" / "audit_physical.md"
+
+# Contract from src/information_value_ablation.py lines 25–32 and
+# src/run_final_ablation.py lines 69–78.  These are not fitted or inferred.
+CAP_KWH = 2.4
+P_MAX_KW = 2.4
+ETA_C = 0.95
+ETA_D = 0.95
+SOC_MIN_KWH = 0.24
+SOC_MAX_KWH = 2.16
+SOC0_KWH = 1.2
+EVAL_START = 7 * 24
+DEG_EUR_PER_KWH = 0.01
+TOL = 1e-8
+
+CELL_NAMES = [f"A{a}B{b}C{c}" for a in (1, 2, 3) for b in (0, 1) for c in (1, 2, 3)]
+BASELINE_NAMES = ["stateful_rule", "no_battery"]
+REQUIRED_COLUMNS = [
+    "date", "pv", "load", "price", "charge", "discharge", "grid", "curtail", "soc",
+]
+
+
+def sha256(path: Path) -> str:
+    """Return a file SHA-256 without modifying the file."""
+    h = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def fmt(v: float, digits: int = 6) -> str:
+    """Format numbers consistently for the Markdown report."""
+    if pd.isna(v):
+        return "NA"
+
+### src/rolling_horizon_benchmark.py
+from pathlib import Path
+import json
+import time
+import pandas as pd
+import numpy as np
+from pyomo.environ import ConcreteModel, RangeSet, Var, NonNegativeReals, Constraint, Objective, minimize, SolverFactory, value
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / 'data' / 'cleaned_2023_hourly.csv'
+OUT = ROOT / 'results'
+OUT.mkdir(exist_ok=True)
+
+df = pd.read_csv(DATA, parse_dates=['date']).sort_values('date').reset_index(drop=True)
+df['day'] = df['date'].dt.date
+# Explicit working assumptions, aligned with the measured BESS capacity reported by the source article.
+CAP, P_MAX, ETA_C, ETA_D = 2.4, 2.4, 0.95, 0.95
+SOC_MIN, SOC_MAX, SOC_INITIAL = .10*CAP, .90*CAP, .50*CAP
+DEG_COST = .01
+N_HISTORY_DAYS = 7
+solver = SolverFactory('highs')
+
+# Forecast the next day only from the previous seven observed days at matching hours.
+def forecast_day(history, target_day):
+    h = history.copy()
+    if len(h) < 24*N_HISTORY_DAYS:
+        return None
+    recent = h.tail(24*N_HISTORY_DAYS).copy()
+    # With contiguous hourly data, tail is exactly seven days. No target-day values enter.
+    pred = recent.groupby(recent['date'].dt.hour)[['pv_kw','load_kw','price_eur_per_kwh']].mean().reindex(range(24))
+    pred = pred.reset_index(drop=True)
+    pred['date'] = pd.date_range(pd.Timestamp(target_day), periods=24, freq='h')
+    return pred
+
+def solve_forecast(forecast, soc0):
+    n = len(forecast)
+    m = ConcreteModel(); m.T = RangeSet(0,n-1)
+    m.c=Var(m.T,domain=NonNegativeReals,bounds=(0,P_MAX)); m.d=Var(m.T,domain=NonNegativeReals,bounds=(0,P_MAX)); m.g=Var(m.T,domain=NonNegativeReals); m.cur=Var(m.T,domain=NonNegativeReals)
+    m.s=Var(RangeSet(0,n),domain=NonNegativeReals,bounds=(SOC_MIN,SOC_MAX)); m.s[0].fix(soc0); m.s[n].fix(soc0)
+    m.b=Constraint(m.T,rule=lambda mm,t:mm.g[t]+float(forecast.iloc[t].pv_kw)-mm.cur[t]+mm.d[t]==float(forecast.iloc[t].load_kw)+mm.c[t])
+    m.pv=Constraint(m.T,rule=lambda mm,t:mm.cur[t]<=float(forecast.iloc[t].pv_kw))
+    m.soc=Constraint(m.T,rule=lambda mm,t:mm.s[t+1]==mm.s[t]+ETA_C*mm.c[t]-mm.d[t]/ETA_D)
+    m.o=Objective(expr=sum(float(forecast.iloc[t].price_eur_per_kwh)*m.g[t]+DEG_COST*(m.c[t]+m.d[t]) for t in range(n)),sense=minimize)
+    result=solver.solve(m,tee=False)
+    if str(result.solver.termination_condition)!='optimal': raise RuntimeError(result.solver.termination_condition)
+    return [(float(value(m.c[t])),float(value(m.d[t]))) for t in range(n)]
+
+def simulate_planned_day(actual, plan, soc0):
+    soc=soc0; rows=[]
+    for t,(_,r) in enumerate(actual.iterrows()):
+        c_plan,d_plan=plan[t]
+        # Actual execution clips discharge to physically available energy. Grid covers
+        # any shortfall in PV for a planned charge; this is a conservative recourse rule.
+        charge=min(c_plan, P_MAX, max(0,(SOC_MAX-soc)/ETA_C))
+        discharge=min(d_plan, P_MAX, max(0,(soc-SOC_MIN)*ETA_D))
+        grid=max(0,float(r.load_kw)+charge-float(r.pv_kw)-discharge)
+        cur=max(0,float(r.pv_kw)-float(r.load_kw)-charge+discharge)
+        soc=soc+ETA_C*charge-discharge/ETA_D
+        rows.append([r.date,float(r.pv_kw),float(r.load_kw),float(r.price_eur_per_kwh),charge,discharge,grid,cur,soc])
+    return pd.DataFrame(rows,columns=['date','pv_kw','load_kw','price','charge_kw','discharge_kw','grid_kw','curtail_kw','soc_kwh'])
+
+def simulate_rule(actual, soc0):
+    soc=soc0; rows=[]
+    for _,r in actual.iterrows():
+        net=float(r.pv_kw)-float(r.load_kw)
+        c=min(max(net,0),P_MAX,max(0,(SOC_MAX-soc)/ETA_C))
+        d=min(max(-net,0),P_MAX,max(0,(soc-SOC_MIN)*ETA_D))
+        grid=max(0,float(r.load_kw)+c-float(r.pv_kw)-d)
+        cur=max(0,float(r.pv_kw)-float(r.load_kw)-c+d)
+        soc=soc+ETA_C*c-d/ETA_D
+        rows.append([r.date,float(r.pv_kw),float(r.load_kw),float(r.price_eur_per_kwh),c,d,grid,cur,soc])
+    return pd.DataFrame(rows,columns=['date','pv_kw','load_kw','price','charge_kw','discharge_kw','grid_kw','curtail_kw','soc_kwh'])
+
+def metrics(x, name):
+    return {'method':name,'hours':int(len(x)),'energy_cost_eur':float((x.price*x.grid_kw).sum()),'degradation_cost_eur':float(DEG_COST*(x.charge_kw+x.discharge_kw).sum()),'total_cost_eur':float((x.price*x.grid_kw).sum()+DEG_COST*(x.charge_kw+x.discharge_kw).sum()),'grid_import_kwh':float(x.grid_kw.sum()),'curtailment_kwh':float(x.curtail_kw.sum()),'throughput_kwh':float((x.charge_kw+x.discharge_kw).sum()),'min_soc_kwh':float(x.soc_kwh.min()),'max_soc_kwh':float(x.soc_kwh.max())}
+
+
+### src/run_baseline.py
+from pathlib import Path
+import json
+import time
+import pandas as pd
+import numpy as np
+import matplotlib.pyplot as plt
+from pyomo.environ import ConcreteModel, RangeSet, Var, NonNegativeReals, Constraint, Objective, minimize, SolverFactory, value
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / "data" / "Dataset.xlsx"
+OUT = ROOT / "results"
+FIG = ROOT / "figures"
+CLEAN = ROOT / "data" / "cleaned_2023_hourly.csv"
+OUT.mkdir(exist_ok=True)
+FIG.mkdir(exist_ok=True)
+
+# -----------------------------
+# 1) Read only the real time-series rows
+# -----------------------------
+df = pd.read_excel(DATA, sheet_name="2023 data", usecols="A:F")
+df["Date"] = pd.to_datetime(df["Date"], errors="coerce")
+df = df.dropna(subset=["Date"]).copy()
+df = df.sort_values("Date").drop_duplicates("Date", keep="first")
+num_cols = [c for c in df.columns if c != "Date"]
+for c in num_cols:
+    df[c] = pd.to_numeric(df[c], errors="coerce")
+df = df.dropna(subset=num_cols).reset_index(drop=True)
+
+# The workbook labels PV/load as kW, but observed values (e.g. load ~2,300)
+# are implausible as kW for a single residential system. Preserve raw values and
+# explicitly create a kW interpretation by dividing by 1000.
+df["pv_kw"] = df["PV generation (kW)"] / 1000.0
+df["load_kw"] = df["Consumption (kW)"] / 1000.0
+df["price_eur_per_kwh"] = df["Energy price (EUR/kWh)"]
+df["date"] = df["Date"].dt.strftime("%Y-%m-%d %H:%M:%S")
+out_cols = ["date", "pv_kw", "load_kw", "price_eur_per_kwh", "PV generation (kW)", "Consumption (kW)", "Consumption (pu)", "Energy price (EUR/MWh)"]
+df[out_cols].to_csv(CLEAN, index=False)
+
+# Diagnostics
+interval_hours = df["Date"].diff().dropna().dt.total_seconds() / 3600
+zeros = {c: int((df[c] == 0).sum()) for c in ["pv_kw", "load_kw", "price_eur_per_kwh"]}
+diagnostics = {
+    "source": str(DATA),
+    "cleaned_rows": int(len(df)),
+    "start": str(df["Date"].min()),
+    "end": str(df["Date"].max()),
+    "duplicate_dates_removed": int(len(pd.to_datetime(pd.read_excel(DATA, sheet_name="2023 data", usecols="A")["Date"], errors="coerce").dropna()) - len(df)),
+    "missing_numeric_after_cleaning": {c: int(df[c].isna().sum()) for c in num_cols},
+    "time_step_hours_min": float(interval_hours.min()),
+    "time_step_hours_max": float(interval_hours.max()),
+    "raw_value_ranges": {c: {"min": float(df[c].min()), "max": float(df[c].max())} for c in num_cols},
+    "zero_counts_after_cleaning": zeros,
+    "unit_assumption": "Raw PV and consumption columns are divided by 1000 because values are labelled kW but magnitudes are consistent with W-scale observations. This must be confirmed from the dataset documentation or authors before publication.",
+    "model_assumptions": {
+        "battery_capacity_kwh": 10.0,
+        "battery_power_kw": 5.0,
+        "charge_efficiency": 0.95,
+        "discharge_efficiency": 0.95,
+        "initial_and_terminal_soc_fraction": 0.50,
+        "grid_export": False,
+        "degradation_cost_eur_per_kwh_throughput": 0.01,
+        "daily_reset": True,
+    },
+}
+(OUT / "diagnostics.json").write_text(json.dumps(diagnostics, indent=2), encoding="utf-8")
+
+# -----------------------------
+# 2) Heuristic and LP optimizer
+# -----------------------------
+CAP = 10.0
+P_MAX = 5.0
+ETA_C = 0.95
+ETA_D = 0.95
+SOC0 = 0.5 * CAP
+DEG_COST = 0.01
+
+### src/run_final_ablation.py
+#!/usr/bin/env python3
+"""Run the corrected three-axis PV-battery information-value ablation.
+
+The run is intentionally write-once: it refuses to replace an existing final
+output folder. Use a fresh project copy for a full reproduction.
+"""
+from __future__ import annotations
+import argparse
+from concurrent.futures import ProcessPoolExecutor
+from itertools import product, permutations
+import json, os, sys, warnings, time
+from pathlib import Path
+import numpy as np
+import pandas as pd
+from scipy.optimize import linprog, OptimizeWarning
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'src'))
+import information_value_ablation as iva
+
+OUT=ROOT/'results'/'information_value_ablation_final'
+SEED=20231025
+TIE_EPS_THROUGHPUT=1e-10
+TIE_EPS_TIME=1e-12
+TIE_EPS_DIRECTION=1e-13
+CAP,P_MAX=iva.CAP,iva.P_MAX
+ETA_C,ETA_D=iva.ETA_C,iva.ETA_D
+SOC_MIN,SOC_MAX,SOC0=iva.SOC_MIN,iva.SOC_MAX,iva.SOC0
+N_EVAL=len(iva.load_data())-iva.EVAL_START
+
+
+def solve_lp_tiebreak(forecast:pd.DataFrame,soc:float,deg:float):
+    """Economic LP plus a bounded deterministic secondary throughput ordering.
+
+    Perturbation is at most ~1e-8 EUR per 24-hour horizon, far below reported
+    precision. HiGHS uses one thread and a fixed random seed; the secondary
+    objective favors less throughput, then earlier charge and discharge order.
+    Reported cost always excludes the perturbation.
+    """
+    n=len(forecast); oc,od,og,oq,os=0,n,2*n,3*n,4*n; N=os+n+1
+    obj=np.zeros(N); obj[og:og+n]=forecast.price.to_numpy(float)
+    obj[oc:oc+n]=deg+TIE_EPS_THROUGHPUT
+    obj[od:od+n]=deg+TIE_EPS_THROUGHPUT
+    # Lower-order deterministic ordering among minimum-throughput solutions.
+    order=(np.arange(n,dtype=float)+1.0)/n
+    obj[oc:oc+n]+=TIE_EPS_TIME*order
+    obj[od:od+n]+=TIE_EPS_DIRECTION*order
+    Aeq=[];beq=[];Aub=[];bub=[]
+    for t in range(n):
+        row=np.zeros(N);row[og+t]=1;row[oq+t]=-1;row[oc+t]=-1;row[od+t]=1
+        Aeq.append(row);beq.append(float(forecast.load.iloc[t]-forecast.pv.iloc[t]))
+        row=np.zeros(N);row[os+t+1]=1;row[os+t]=-1;row[oc+t]=-ETA_C;row[od+t]=1/ETA_D
+        Aeq.append(row);beq.append(0.)
+        row=np.zeros(N);row[oc+t]=1;row[od+t]=1;Aub.append(row);bub.append(P_MAX)
+        row=np.zeros(N);row[oq+t]=1;Aub.append(row);bub.append(float(forecast.pv.iloc[t]))
+    row=np.zeros(N);row[os]=1;Aeq.append(row);beq.append(float(soc))
+    row=np.zeros(N);row[os+n]=-1;Aub.append(row);bub.append(-SOC_MIN)
+    bounds=[(0,P_MAX)]*n+[(0,P_MAX)]*n+[(0,None)]*n+[(0,None)]*n+[(SOC_MIN,SOC_MAX)]*(n+1)
+    bounds[os]=(float(soc),float(soc))
+    t0=time.perf_counter()
+    with warnings.catch_warnings():
+        warnings.simplefilter('ignore',OptimizeWarning)
+        res=linprog(obj,A_ub=np.asarray(Aub),b_ub=np.asarray(bub),A_eq=np.asarray(Aeq),b_eq=np.asarray(beq),bounds=bounds,method='highs',options={'threads':1,'random_seed':SEED})
+    elapsed=time.perf_counter()-t0
+    if not res.success: raise RuntimeError(f'Non-optimal corrected LP at {forecast.date.iloc[0]}: {res.message}')
+    return (float(res.x[oc]),float(res.x[od])),'optimal',elapsed
+
+
+def execute_feasible(r,action,soc):
+    cp,dp=map(float,action)
+    c=min(cp,P_MAX,max(0.,(SOC_MAX-soc)/ETA_C))
+    # No export: actual discharge may not exceed the realized net load deficit.
+    realized_deficit=max(0.,float(r.load)+c-float(r.pv))
+    dis=min(dp,P_MAX,max(0.,(soc-SOC_MIN)*ETA_D),realized_deficit)
+    grid=max(0.,float(r.load)+c-float(r.pv)-dis)
+
+### src/sensitivity_analysis.py
+from pathlib import Path
+import pandas as pd
+import numpy as np
+from pyomo.environ import ConcreteModel, RangeSet, Var, NonNegativeReals, Constraint, Objective, minimize, SolverFactory, value
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / 'data' / 'cleaned_2023_hourly.csv'
+OUT = ROOT / 'results' / 'sensitivity_30days.csv'
+
+df = pd.read_csv(DATA, parse_dates=['date'])
+df['day'] = df['date'].dt.date
+# Work on the same 30-day prototype window; later this should be rolling-origin/full-year.
+df = df[df['date'] < '2023-01-31'].copy()
+
+ETA_C, ETA_D, P_MAX, SOC_FRAC, DEG_COST = 0.95, 0.95, 5.0, 0.5, 0.01
+solver = SolverFactory('highs')
+
+def solve_day(day, cap, prices):
+    n = len(day)
+    m = ConcreteModel(); m.T = RangeSet(0, n-1)
+    m.c = Var(m.T, domain=NonNegativeReals, bounds=(0, P_MAX))
+    m.d = Var(m.T, domain=NonNegativeReals, bounds=(0, P_MAX))
+    m.g = Var(m.T, domain=NonNegativeReals)
+    m.cur = Var(m.T, domain=NonNegativeReals)
+    m.s = Var(RangeSet(0,n), domain=NonNegativeReals, bounds=(0.1*cap,0.9*cap))
+    m.s[0].fix(SOC_FRAC*cap); m.s[n].fix(SOC_FRAC*cap)
+    m.bal = Constraint(m.T, rule=lambda mm,t: mm.g[t] + float(day.iloc[t].pv_kw) - mm.cur[t] + mm.d[t] == float(day.iloc[t].load_kw) + mm.c[t])
+    m.pv = Constraint(m.T, rule=lambda mm,t: mm.cur[t] <= float(day.iloc[t].pv_kw))
+    m.soc = Constraint(m.T, rule=lambda mm,t: mm.s[t+1] == mm.s[t] + ETA_C*mm.c[t] - mm.d[t]/ETA_D)
+    m.obj = Objective(expr=sum(float(prices.iloc[t])*m.g[t] + DEG_COST*(m.c[t]+m.d[t]) for t in range(n)), sense=minimize)
+    res=solver.solve(m, tee=False)
+    if str(res.solver.termination_condition) != 'optimal': raise RuntimeError(res.solver.termination_condition)
+    return float(value(m.obj)), float(sum(value(m.g[t]) for t in range(n))), float(sum(value(m.c[t])+value(m.d[t]) for t in range(n)))
+
+rows=[]
+for mode in ['observed_zero_prices','zeros_hour_median']:
+    prices = df['price_eur_per_kwh'].copy()
+    if mode == 'zeros_hour_median':
+        temp=df.assign(price=prices)
+        med=temp[temp.price>0].groupby(temp.loc[temp.price>0,'date'].dt.hour)['price'].median()
+        prices=[med.get(ts.hour, np.nan) if p==0 else p for p,ts in zip(prices,df['date'])]
+        prices=pd.Series(prices,index=df.index).fillna(temp.price[temp.price>0].median())
+    for cap in [2.4, 5.0, 10.0]:
+        total=grid=throughput=0.0
+        for _,day in df.groupby('day',sort=True):
+            obj,g,th=solve_day(day,cap,prices.loc[day.index])
+            total += obj; grid += g; throughput += th
+        rows.append({'price_mode':mode,'battery_capacity_kwh':cap,'total_cost_eur':total,'grid_import_kwh':grid,'battery_throughput_kwh':throughput,'degradation_cost_eur':DEG_COST*throughput,'days':int(df.day.nunique())})
+
+out=pd.DataFrame(rows); out.to_csv(OUT,index=False)
+print(out.to_string(index=False))
+
+### src/smoke_ablation.py
+#!/usr/bin/env python3
+"""Fast small smoke ablation: one rolling origin, all 18 information cells."""
+from pathlib import Path
+import sys
+import numpy as np
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'src'))
+import information_value_ablation as iva
+
+
+def main():
+    d=iva.load_data(); idx=iva.EVAL_START
+    rows=[]
+    for a in ['A1','A2','A3']:
+      for b in ['B0','B1']:
+       for c in ['C1','C2','C3']:
+        f=iva.forecast_at(d,idx,a,b=='B1',c)
+        act,status,_=iva.solve_lp(f,iva.SOC0,iva.DEFAULT_DEG)
+        r=iva.execute(d.loc[idx],act,iva.SOC0)
+        assert status=='optimal'
+        assert 0<=r['grid'] and 0<=r['curtail']<=r['pv']+1e-8
+        assert iva.SOC_MIN-1e-8<=r['soc']<=iva.SOC_MAX+1e-8
+        assert r['discharge']<=max(0,r['load']+r['charge']-r['pv'])+1e-8
+        rows.append({'cell':a+b+c,'status':status,'charge':r['charge'],'discharge':r['discharge'],'soc':r['soc']})
+    assert len(rows)==18 and np.isfinite([x['soc'] for x in rows]).all()
+    print(f'SMOKE_OK cells={len(rows)} origin={d.loc[idx,"date"]}')
+if __name__=='__main__':main()
+
+### src/stateful_day_ahead_benchmark.py
+from pathlib import Path
+import json
+import time
+import pandas as pd
+import numpy as np
+from pyomo.environ import ConcreteModel, RangeSet, Var, NonNegativeReals, Constraint, Objective, minimize, SolverFactory, value
+
+ROOT = Path(__file__).resolve().parents[1]
+DATA = ROOT / 'data' / 'cleaned_2023_hourly.csv'
+OUT = ROOT / 'results'
+OUT.mkdir(exist_ok=True)
+
+df = pd.read_csv(DATA, parse_dates=['date']).sort_values('date').reset_index(drop=True)
+df['day'] = df['date'].dt.date
+# Explicit working assumptions, aligned with the measured BESS capacity reported by the source article.
+CAP, P_MAX, ETA_C, ETA_D = 2.4, 2.4, 0.95, 0.95
+SOC_MIN, SOC_MAX, SOC_INITIAL = .10*CAP, .90*CAP, .50*CAP
+DEG_COST = .01
+N_HISTORY_DAYS = 7
+solver = SolverFactory('highs')
+
+# Forecast the next day only from the previous seven observed days at matching hours.
+def forecast_day(history, target_day):
+    h = history.copy()
+    if len(h) < 24*N_HISTORY_DAYS:
+        return None
+    recent = h.tail(24*N_HISTORY_DAYS).copy()
+    # With contiguous hourly data, tail is exactly seven days. No target-day values enter.
+    pred = recent.groupby(recent['date'].dt.hour)[['pv_kw','load_kw','price_eur_per_kwh']].mean().reindex(range(24))
+    pred = pred.reset_index(drop=True)
+    pred['date'] = pd.date_range(pd.Timestamp(target_day), periods=24, freq='h')
+    return pred
+
+def solve_forecast(forecast, soc0):
+    n = len(forecast)
+    m = ConcreteModel(); m.T = RangeSet(0,n-1)
+    m.c=Var(m.T,domain=NonNegativeReals,bounds=(0,P_MAX)); m.d=Var(m.T,domain=NonNegativeReals,bounds=(0,P_MAX)); m.g=Var(m.T,domain=NonNegativeReals); m.cur=Var(m.T,domain=NonNegativeReals)
+    m.s=Var(RangeSet(0,n),domain=NonNegativeReals,bounds=(SOC_MIN,SOC_MAX)); m.s[0].fix(soc0); m.s[n].fix(soc0)
+    m.b=Constraint(m.T,rule=lambda mm,t:mm.g[t]+float(forecast.iloc[t].pv_kw)-mm.cur[t]+mm.d[t]==float(forecast.iloc[t].load_kw)+mm.c[t])
+    m.pv=Constraint(m.T,rule=lambda mm,t:mm.cur[t]<=float(forecast.iloc[t].pv_kw))
+    m.soc=Constraint(m.T,rule=lambda mm,t:mm.s[t+1]==mm.s[t]+ETA_C*mm.c[t]-mm.d[t]/ETA_D)
+    m.o=Objective(expr=sum(float(forecast.iloc[t].price_eur_per_kwh)*m.g[t]+DEG_COST*(m.c[t]+m.d[t]) for t in range(n)),sense=minimize)
+    result=solver.solve(m,tee=False)
+    if str(result.solver.termination_condition)!='optimal': raise RuntimeError(result.solver.termination_condition)
+    return [(float(value(m.c[t])),float(value(m.d[t]))) for t in range(n)]
+
+def simulate_planned_day(actual, plan, soc0):
+    soc=soc0; rows=[]
+    for t,(_,r) in enumerate(actual.iterrows()):
+        c_plan,d_plan=plan[t]
+        # Actual execution clips discharge to physically available energy. Grid covers
+        # any shortfall in PV for a planned charge; this is a conservative recourse rule.
+        charge=min(c_plan, P_MAX, max(0,(SOC_MAX-soc)/ETA_C))
+        discharge=min(d_plan, P_MAX, max(0,(soc-SOC_MIN)*ETA_D))
+        grid=max(0,float(r.load_kw)+charge-float(r.pv_kw)-discharge)
+        cur=max(0,float(r.pv_kw)-float(r.load_kw)-charge+discharge)
+        soc=soc+ETA_C*charge-discharge/ETA_D
+        rows.append([r.date,float(r.pv_kw),float(r.load_kw),float(r.price_eur_per_kwh),charge,discharge,grid,cur,soc])
+    return pd.DataFrame(rows,columns=['date','pv_kw','load_kw','price','charge_kw','discharge_kw','grid_kw','curtail_kw','soc_kwh'])
+
+def simulate_rule(actual, soc0):
+    soc=soc0; rows=[]
+    for _,r in actual.iterrows():
+        net=float(r.pv_kw)-float(r.load_kw)
+        c=min(max(net,0),P_MAX,max(0,(SOC_MAX-soc)/ETA_C))
+        d=min(max(-net,0),P_MAX,max(0,(soc-SOC_MIN)*ETA_D))
+        grid=max(0,float(r.load_kw)+c-float(r.pv_kw)-d)
+        cur=max(0,float(r.pv_kw)-float(r.load_kw)-c+d)
+        soc=soc+ETA_C*c-d/ETA_D
+        rows.append([r.date,float(r.pv_kw),float(r.load_kw),float(r.price_eur_per_kwh),c,d,grid,cur,soc])
+    return pd.DataFrame(rows,columns=['date','pv_kw','load_kw','price','charge_kw','discharge_kw','grid_kw','curtail_kw','soc_kwh'])
+
+def metrics(x, name):
+    return {'method':name,'hours':int(len(x)),'energy_cost_eur':float((x.price*x.grid_kw).sum()),'degradation_cost_eur':float(DEG_COST*(x.charge_kw+x.discharge_kw).sum()),'total_cost_eur':float((x.price*x.grid_kw).sum()+DEG_COST*(x.charge_kw+x.discharge_kw).sum()),'grid_import_kwh':float(x.grid_kw.sum()),'curtailment_kwh':float(x.curtail_kw.sum()),'throughput_kwh':float((x.charge_kw+x.discharge_kw).sum()),'min_soc_kwh':float(x.soc_kwh.min()),'max_soc_kwh':float(x.soc_kwh.max())}
+
+
+### src/step2b_core.py
+"""STEP 2b: causal target-aligned probabilistic forecasting primitives.
+
+Observation index o is the LAST observed hour. Forecast target t=o+h.
+No realized target, published-future price, weather, or oracle input is used.
+"""
+from __future__ import annotations
+from dataclasses import dataclass, asdict
+from collections import deque
+import hashlib
+import json
+import numpy as np
+import pandas as pd
+
+Q = np.round(np.arange(.05, 1, .05), 2)
+NOMINAL = (.50, .80, .90)
+VARIABLES = ('pv', 'load', 'price')
+MODELS = ('persistence', 'seven_day_mean', 'hour_season_empirical',
+          'boosted_quantile', 'adaptive_cqr')
+EVAL_START = 168
+ORIGIN_LAGS = (1, 24, 48, 72, 120)
+DAY_LAGS = (24, 48, 72, 96, 120, 144, 168)
+ROLLS = {24: ('mean', 'std', 'min', 'max'), 72: ('mean', 'std'),
+         120: ('mean', 'std')}
+CALENDAR = ('hour_sin', 'hour_cos', 'weekday_sin', 'weekday_cos',
+            'year_sin', 'year_cos', 'season', 'horizon')
+FEATURES = tuple([f'origin_lag_{l}' for l in ORIGIN_LAGS] +
+                 [f'roll_{w}_{s}' for w, stats in ROLLS.items() for s in stats] +
+                 [f'target_lag_{l}' for l in DAY_LAGS] + ['same_hour_mean7'] + list(CALENDAR))
+
+@dataclass(frozen=True)
+class Config:
+    retrain_hours: int = 168
+    split_cal_hours: int = 168
+    fit_window_hours: int = 2160
+    origin_stride: int = 6
+    min_fit_rows: int = 96
+    empirical_window_days: int = 90
+    conformal_window: int = 672
+    gamma: float = .01
+    n_estimators: int = 48
+    num_leaves: int = 15
+    min_child_samples: int = 24
+    max_bin: int = 31
+    seed: int = 20261026
+    bootstrap_reps: int = 1000
+    bootstrap_blocks_days: tuple = (7, 14)
+
+
+def season(month):
+    m = np.asarray(month)
+    return np.select([np.isin(m, [12, 1, 2]), np.isin(m, [3, 4, 5]),
+                      np.isin(m, [6, 7, 8])], [0, 1, 2], default=3).astype(int)
+
+
+def load_input(path):
+    d = pd.read_csv(path, usecols=['date', 'pv_kw', 'load_kw', 'price_eur_per_kwh'])
+    d['date'] = pd.to_datetime(d['date'])
+    assert d.date.is_monotonic_increasing and d.date.is_unique
+    assert (d.date.diff().dropna() == pd.Timedelta(hours=1)).all()
+    d = d.rename(columns={'pv_kw': 'pv', 'load_kw': 'load', 'price_eur_per_kwh': 'price'})
+    assert np.isfinite(d[list(VARIABLES)].to_numpy()).all()
+    return d
+
+
+def input_hash(d):
+    return hashlib.sha256(d.to_csv(index=False).encode()).hexdigest()
+
+
+def feature_sources(o, t):
+    """Every observed feature has a concrete source range; calendars use no labels."""
+    assert 1 <= t-o <= 24 and o >= 119 and t >= EVAL_START
+    trace = {f'origin_lag_{l}': (o-l+1, o-l+1) for l in ORIGIN_LAGS}
+    trace.update({f'roll_{w}_{s}': (o-w+1, o) for w, stats in ROLLS.items() for s in stats})
+    trace.update({f'target_lag_{l}': (t-l, t-l) for l in DAY_LAGS})
+    trace['same_hour_mean7'] = (t-168, t-24)
+
+### src/step2b_report.py
+#!/usr/bin/env python3
+"""Create review artifacts from completed REAL STEP2b tables and JUnit XML."""
+from pathlib import Path
+from collections import Counter
+import hashlib
+import json
+from xml.etree import ElementTree as ET
+import numpy as np
+import pandas as pd
+import matplotlib
+matplotlib.use('Agg')
+import matplotlib.pyplot as plt
+
+ROOT = Path(__file__).resolve().parents[1]
+OUT = ROOT/'results/step2b'
+FIG = ROOT/'figures/step2b'
+FIG.mkdir(parents=True, exist_ok=True)
+VARS = ['pv', 'load', 'price']
+
+
+def mdtable(frame, floatfmt='.4f'):
+    headers = list(frame.columns)
+    def val(x):
+        if isinstance(x, (float, np.floating)):
+            return format(x, floatfmt)
+        return str(x)
+    lines = ['| '+' | '.join(headers)+' |', '| '+' | '.join(['---']*len(headers))+' |']
+    lines += ['| '+' | '.join(val(v) for v in row)+' |' for row in frame.to_numpy()]
+    return '\n'.join(lines)
+
+
+def main():
+    manifest = json.loads((OUT/'manifest.json').read_text())
+    xml = ET.parse(OUT/'tests.xml').getroot()
+    cases = xml.findall('.//testcase')
+    failures, errors, skipped = [len(xml.findall('.//'+name)) for name in ('failure','error','skipped')]
+    test_summary = {'actual_test_items': len(cases), 'passed': len(cases)-failures-errors-skipped,
+        'failures': failures, 'errors': errors, 'skipped': skipped,
+        'by_module': dict(Counter(c.attrib['classname'] for c in cases)),
+        'source': 'tests.xml from executed pytest; parameterized cases counted by pytest, not inferred assertion totals',
+        'warning_note': '60 pandas deprecation warnings in pinned pandas3.1; no test failure',
+        'command': 'OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 python3 -m pytest -q tests --junitxml=results/step2b/tests.xml'}
+    assert failures == errors == skipped == 0
+    (OUT/'test_summary.json').write_text(json.dumps(test_summary, indent=2)+'\n')
+    v = pd.read_csv(OUT/'primary_calibration_verdicts.csv')
+    s = pd.read_csv(OUT/'scores.csv')
+    q = pd.read_csv(OUT/'quantile_reliability.csv')
+    pit = pd.read_csv(OUT/'pit_histogram.csv')
+    boot = pd.read_csv(OUT/'bootstrap_comparisons.csv')
+    audits = pd.read_csv(OUT/'issuance_audit.csv')
+    summary = v.groupby('variable', sort=False).agg(horizons=('horizon_h', 'size'),
+        calibrated=('verdict', lambda x: (x == 'calibrated').sum()),
+        max_abs_error_pp=('max_abs_error_pp', 'max'))
+    summary.reset_index().to_csv(OUT/'calibration_summary.csv', index=False)
+    means = s.groupby(['variable', 'model'], sort=False)[['crps','mae_q50','pinball_mean','width50','width80','width90']].mean().reset_index()
+    means.to_csv(OUT/'mean_horizon_scores.csv', index=False)
+    checks = boot[(boot.model == 'adaptive_cqr') & (boot.metric == 'crps')].copy()
+    counts = checks.groupby(['variable','baseline','block_days']).agg(
+        horizons=('horizon_h','size'), negative_point_differences=('mean_difference_model_minus_baseline',lambda x: (x<0).sum()),
+        ci95_entirely_below_zero=('ci95_upper',lambda x: (x<0).sum()),
+        ci95_entirely_above_zero=('ci95_lower',lambda x: (x>0).sum())).reset_index()
+    counts.to_csv(OUT/'crps_comparison_summary.csv', index=False)
+    rows=[]
+    labels=[]
+    for var in VARS:
+        x=v[v.variable == var].sort_values('horizon_h')
+        for col, nominal in [('coverage50',.5),('coverage80',.8),('coverage90',.9)]:
+            rows.append(100*(x[col].to_numpy()-nominal));labels.append(f'{var.upper()}  {int(nominal*100)}%')
+    matrix=np.array(rows)
+    fig, ax=plt.subplots(figsize=(16,6.2), constrained_layout=True)
+    image=ax.imshow(matrix, cmap='RdBu_r', vmin=-3, vmax=3, aspect='auto')
+    for i in range(len(rows)):
+        for j in range(24):
+            ax.text(j,i,f'{matrix[i,j]:+.2f}',ha='center',va='center',fontsize=8,
+                    color='white' if abs(matrix[i,j])>2.1 else '#172432')
+
+### src/step2b_run.py
+#!/usr/bin/env python3
+"""Run STEP 2b only. Weekly atomic checkpoints; no controller or STEP 3 work."""
+from __future__ import annotations
+import argparse
+from collections import deque
+from concurrent.futures import ProcessPoolExecutor
+from dataclasses import asdict
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import pickle
+import sys
+import time
+import numpy as np
+import pandas as pd
+from threadpoolctl import threadpool_limits
+from step2b_core import *
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def utc():
+    return datetime.now(timezone.utc).isoformat()
+
+
+def atomic_json(path, value):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    tmp = path.with_suffix(path.suffix+'.tmp')
+    tmp.write_text(json.dumps(value, indent=2, default=str)+'\n')
+    os.replace(tmp, path)
+
+
+def file_hash(path):
+    return hashlib.sha256(Path(path).read_bytes()).hexdigest()
+
+
+def signature(d, config):
+    return hashlib.sha256(json.dumps({'input': input_hash(d), 'config': asdict(config),
+        'core_source': file_hash(ROOT/'src/step2b_core.py'),
+        'runner_source': file_hash(__file__)}, sort_keys=True).encode()).hexdigest()
+
+
+def checkpoint(state, runtime, out, var, sig):
+    path = runtime/f'{var}_latest.pkl'
+    tmp = runtime/f'{var}_latest.pkl.tmp'
+    with tmp.open('wb') as f:
+        pickle.dump({'signature': sig, 'state': state}, f, protocol=5)
+    os.replace(tmp, path)
+    record = {'variable': var, 'next_origin': state['next_origin'], 'utc': utc(),
+              'signature': sig, 'checkpoint_sha256': file_hash(path),
+              'checkpoint_bytes': path.stat().st_size, 'model_version': state['version']}
+    with (out/'checkpoints'/f'{var}_history.jsonl').open('a') as f:
+        f.write(json.dumps(record)+'\n')
+    atomic_json(out/'checkpoints'/f'{var}_latest.json', record)
+
+
+def evaluate_variable(var, d, pers, mean, empirical, raw, conf, out, runtime, config):
+    targets = np.arange(EVAL_START, len(d))
+    n = len(targets)
+    assert n == 8592 and n % 24 == 0
+    y = np.repeat(d[var].to_numpy()[targets, None], 24, axis=1)
+    forecasts = [np.broadcast_to(pers[targets, None, None], (n, 24, 19)),
+                 np.broadcast_to(mean[targets, None, None], (n, 24, 19)),
+                 np.broadcast_to(empirical[targets, None, :], (n, 24, 19)),
+                 raw[targets], conf[targets]]
+    assert all(np.isfinite(p).all() for p in forecasts)
+    uniforms = np.random.default_rng(config.seed).random((n, 24))
+    score_rows, interval_rows, quantile_rows, pit_rows, verdict_rows = [], [], [], [], []
+    daily = []
+    names = ['crps', 'mae', 'pinball_mean']+[f'pinball_q{q:.2f}' for q in Q]
+    names += [f'coverage{int(level*100)}' for level in NOMINAL]
+    names += [f'width{int(level*100)}' for level in NOMINAL]
+
+### src/step2c_addendum.py
+#!/usr/bin/env python3
+"""No-fit STEP 2c post-processing of hash-verified STEP 2b forecast arrays.
+
+The script consumes three completed runtime NPZ files and never imports/calls the
+training runner. It writes only a compact addendum and compressed quantile panel.
+"""
+from __future__ import annotations
+
+import argparse
+import gzip
+import hashlib
+import json
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+ROOT = Path(__file__).resolve().parents[1]
+RUNTIME = ROOT.parent / "step2b_runtime_reproduction"
+OUT = ROOT / "results/step2c"
+EXPECTED = {
+    "pv": "55b6cdb3016a0482d081051646c60a7f7a47bbff732d352f4c3669ce6b381364",
+    "load": "cb527359cb90ffdf7e61ce759d30b976c5d5f8d45cf83fd7effa96299dcf3bda",
+    "price": "d3d3a50ec967cab6661e4e68f8ce28185db0e5f9d462b1345b458c4441458707",
+}
+VARS = ("pv", "load", "price")
+HORIZONS = (1, 6, 12, 24)
+NOMINAL = (0.50, 0.80, 0.90)
+Q = np.round(np.arange(0.05, 1.0, 0.05), 2)
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def validate_sources(runtime: Path, source_results: Path) -> tuple[dict[str, Path], dict[str, dict]]:
+    paths, hashes = {}, {}
+    for var in VARS:
+        p = runtime / f"{var}_forecasts.npz"
+        completion = json.loads((source_results / f"{var}_completion.json").read_text())
+        actual = sha256(p)
+        expected = EXPECTED[var]
+        manifest_expected = completion["forecast_artifact_sha256"]
+        match = actual == expected == manifest_expected
+        paths[var] = p
+        hashes[var] = {"expected_original_sha256": expected,
+                       "completion_manifest_sha256": manifest_expected,
+                       "regenerated_sha256": actual,
+                       "matches_original_and_manifest": match,
+                       "source_file": str(p.relative_to(ROOT.parent))}
+        with np.load(p) as z:
+            assert set(z.files) == {"raw", "adaptive_cqr", "empirical", "versions"}
+            assert z["adaptive_cqr"].shape == (8592, 24, 19)
+            assert np.isfinite(z["adaptive_cqr"]).all()
+            assert np.all(np.diff(z["adaptive_cqr"], axis=-1) >= -1e-6)
+    return paths, hashes
+
+
+def interval_indices(level: float) -> tuple[int, int]:
+    low_q = (1.0 - level) / 2.0
+    lo = int(np.argmin(np.abs(Q - low_q)))
+    hi = int(np.argmin(np.abs(Q - (1.0 - low_q))))
+    assert np.isclose(Q[lo], low_q) and np.isclose(Q[hi], 1.0 - low_q)
+    return lo, hi
+
+
+def markdown_table(frame: pd.DataFrame, float_columns: tuple[str, ...] = ()) -> str:
+    columns = list(frame.columns)
+    lines = ["| " + " | ".join(columns) + " |",
+             "| " + " | ".join(["---"] * len(columns)) + " |"]
+    for _, row in frame.iterrows():
+
+### src/step3_external_site_years.py
+#!/usr/bin/env python3
+"""Validate and report STEP 3 external-site-year gates without running any model.
+
+A candidate becomes eligible only when every required gate is explicitly ``pass``.
+This program never downloads raw data, never imputes missing signals, and never runs
+forecasting, optimization, or pooled inference.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+REQUIRED_GATES = (
+    "raw_access",
+    "license_reuse",
+    "paired_pv_load",
+    "coverage_8000_valid_hourly",
+    "units_semantics",
+    "timestamp_aggregation",
+    "same_market_official_day_ahead_price",
+)
+ALLOWED = {"pass", "fail", "not_attempted"}
+REQUIRED_COLUMNS = (
+    "candidate_id",
+    "candidate_description",
+    "region",
+    "candidate_site_years",
+    *REQUIRED_GATES,
+    "source_url",
+    "evidence_file",
+    "decision_reason",
+)
+
+
+def sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def read_registry(path: Path) -> list[dict[str, str]]:
+    with path.open(encoding="utf-8", newline="") as handle:
+        rows = list(csv.DictReader(handle))
+    if not rows or not set(REQUIRED_COLUMNS).issubset(rows[0]):
+        missing = sorted(set(REQUIRED_COLUMNS) - set(rows[0] if rows else []))
+        raise ValueError(f"registry missing required columns: {', '.join(missing)}")
+    seen = set()
+    for line, row in enumerate(rows, start=2):
+        candidate = row["candidate_id"].strip()
+        if not candidate or candidate in seen:
+            raise ValueError(f"invalid or duplicate candidate_id at registry line {line}")
+        seen.add(candidate)
+        try:
+            site_years = int(row["candidate_site_years"])
+        except ValueError as exc:
+            raise ValueError(f"candidate_site_years must be an integer at line {line}") from exc
+        if site_years < 0:
+            raise ValueError(f"candidate_site_years must be non-negative at line {line}")
+        for gate in REQUIRED_GATES:
+            if row[gate].strip() not in ALLOWED:
+                raise ValueError(f"invalid {gate!r} status at line {line}: {row[gate]!r}")
+        if (any(row[gate].strip() == "not_attempted" for gate in REQUIRED_GATES)
+                and "not attempted" not in row["decision_reason"].lower()):
+            raise ValueError(
+                f"not_attempted gate at line {line} requires an explicit 'Not attempted:' reason in decision_reason"
+            )
+        if not row["source_url"].startswith("https://"):
+            raise ValueError(f"source_url must use HTTPS at line {line}")
+        if not row["evidence_file"].strip() or not row["decision_reason"].strip():
+            raise ValueError(f"evidence_file and decision_reason are required at line {line}")
+    return rows
+
+
+### src/step3b_finalize.py
+#!/usr/bin/env python3
+"""Finalize the evidence-backed STEP 3b external-site gate review.
+
+This program intentionally does not run forecasting or battery optimization unless
+one or more site-years pass every gate. It validates the actual OPSD raw-data
+findings, builds compact review artifacts, and records why STEP 4 cannot start.
+"""
+from __future__ import annotations
+
+import csv
+import hashlib
+import json
+import xml.etree.ElementTree as ET
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+REGISTRY = ROOT / "data/external_sites/candidate_registry.csv"
+OUT = ROOT / "results/step3b"
+EVIDENCE = OUT / "evidence"
+RAW_HOUSEHOLD = ROOT / "data/external_sites/raw/opsd_household_de/household_data_60min_singleindex.csv"
+RAW_PRICE = ROOT / "data/external_sites/raw/opsd_time_series/time_series_60min_singleindex.csv"
+EXPECTED_HOUSEHOLD_SHA = "15956440b27465686eae2abf5895cbc3dab80f934a891bcb2f4f944428e97d60"
+EXPECTED_PRICE_SHA = "6a7f2bc571314cbf9c321cc03437691cd4be95c3a6f075e60ff99e8035c704c8"
+
+import sys
+sys.path.insert(0, str(ROOT / "src"))
+import step3_external_site_years as gates  # noqa: E402
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def load_json(path: Path) -> object:
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def junit_summary() -> dict:
+    """Summarize the latest full test XML if it has been produced."""
+    path = OUT / "full_tests.xml"
+    if not path.is_file():
+        return {"available": False, "path": str(path.relative_to(ROOT))}
+    root = ET.parse(path).getroot()
+    suites = [root] if root.tag == "testsuite" else root.findall("testsuite")
+    fields = ("tests", "failures", "errors", "skipped")
+    summary = {field: sum(int(suite.attrib.get(field, 0)) for suite in suites) for field in fields}
+    summary.update({"available": True, "path": str(path.relative_to(ROOT)), "sha256": sha256(path)})
+    return summary
+
+
+def find_coverage_item(coverage: dict, site: str, year: int) -> dict:
+    for item in coverage["site_years"]:
+        if item["site"] == site and item["year_utc"] == year:
+            return item
+    raise ValueError(f"Missing coverage record for {site}/{year}")
+
+
+def checked_evidence() -> dict:
+    if sha256(RAW_HOUSEHOLD) != EXPECTED_HOUSEHOLD_SHA:
+        raise ValueError("OPSD household raw checksum does not match the recorded STEP 3b value")
+    if sha256(RAW_PRICE) != EXPECTED_PRICE_SHA:
+        raise ValueError("OPSD time-series raw checksum does not match its published datapackage value")
+    coverage = load_json(EVIDENCE / "opsd_household_pair_coverage_by_year.json")
+    residential6 = find_coverage_item(coverage, "DE_KN_residential6", 2017)
+    if residential6["valid_unflagged_nonnegative_paired_hours"] != 8760:
+        raise ValueError(f"Unexpected residential6/2017 valid count: {residential6}")
+    if coverage["utc_duplicate_rows"] or coverage["utc_hourly_gap_count"] or coverage["utc_vs_cet_cest_instant_mismatches"]:
+        raise ValueError("OPSD timestamp contract failed the raw-file audit")
+    price_availability = load_json(EVIDENCE / "opsd_DE_LU_price_availability_by_year.json")
+    price_2017 = next(row for row in price_availability if row["year_utc"] == 2017)
+
+### src/step3b_prepare_opsd.py
+#!/usr/bin/env python3
+"""Prepare one auditable OPSD household site-year for STEP 3b.
+
+Raw inputs remain under data/external_sites/raw/ and are deliberately omitted
+from review ZIPs. This program only derives the exact accepted site-year:
+DE_KN_residential6, UTC year 2017.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+import math
+from collections import Counter
+from datetime import datetime, timezone
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+HOUSEHOLD_RAW = ROOT / "data/external_sites/raw/opsd_household_de/household_data_60min_singleindex.csv"
+PRICE_RAW = ROOT / "data/external_sites/raw/opsd_time_series/time_series_60min_singleindex.csv"
+DERIVED = ROOT / "data/external_sites/derived/opsd_DE_KN_residential6_2017_hourly.csv"
+AUDIT = ROOT / "results/step3b/evidence/opsd_DE_KN_residential6_2017_preparation_audit.json"
+SITE_DIR = ROOT / "results/step3b/site_years/opsd_DE_KN_residential6_2017"
+MANIFEST = SITE_DIR / "input_manifest.json"
+
+SITE = "DE_KN_residential6"
+YEAR = 2017
+IMPORT = f"{SITE}_grid_import"
+EXPORT = f"{SITE}_grid_export"
+PV = f"{SITE}_pv"
+PRICE = "DE_LU_price_day_ahead"
+REQUIRED_HOUSEHOLD = (IMPORT, EXPORT, PV)
+
+
+def sha256(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as handle:
+        for chunk in iter(lambda: handle.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def parse_utc(value: str) -> datetime:
+    return datetime.strptime(value, "%Y-%m-%dT%H:%M:%SZ").replace(tzinfo=timezone.utc)
+
+
+def parse_cet_cest(value: str) -> datetime:
+    return datetime.strptime(value, "%Y-%m-%dT%H:%M:%S%z").astimezone(timezone.utc)
+
+
+def finite_nonnegative(value: str) -> float | None:
+    if value == "":
+        return None
+    try:
+        parsed = float(value)
+    except ValueError:
+        return None
+    if not math.isfinite(parsed) or parsed < 0:
+        return None
+    return parsed
+
+
+def household_rows() -> tuple[dict[str, dict], dict]:
+    """Return unflagged 2017 measurement rows keyed by UTC timestamp."""
+    accepted: dict[str, dict] = {}
+    counters: Counter[str] = Counter()
+    last_utc: datetime | None = None
+    prev_offset: str | None = None
+    offset_events: list[dict[str, str]] = []
+    with HOUSEHOLD_RAW.open(encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle)
+        missing = set(REQUIRED_HOUSEHOLD) | {"utc_timestamp", "cet_cest_timestamp", "interpolated"}
+        if reader.fieldnames is None or not missing.issubset(reader.fieldnames):
+            raise ValueError(f"OPSD household raw file lacks required fields: {sorted(missing - set(reader.fieldnames or []))}")
+
+### src/stochastic_robust_benchmark.py
+from pathlib import Path
+import json, time
+import pandas as pd
+import numpy as np
+from pyomo.environ import *
+
+ROOT=Path(__file__).resolve().parents[1]; DATA=ROOT/'data/cleaned_2023_hourly.csv'; OUT=ROOT/'results'; OUT.mkdir(exist_ok=True)
+df=pd.read_csv(DATA,parse_dates=['date']).sort_values('date').reset_index(drop=True); df['day']=df.date.dt.date
+CAP=2.4; P_MAX=2.4; ETA_C=ETA_D=.95; Smin=.1*CAP; Smax=.9*CAP; S0=.5*CAP; DEG=.01; H=7
+solver=SolverFactory('highs')
+
+def scenario_days(target_day):
+    hist=df[df.date<pd.Timestamp(target_day)].tail(24*H)
+    return [g.sort_values('date').reset_index(drop=True) for _,g in hist.groupby(hist.date.dt.date)]
+
+def common_schedule(target, mode):
+    scens=scenario_days(target); S=len(scens); n=24
+    # Scenario data: exact prior-day trajectories; no target-day information.
+    m=ConcreteModel(); m.T=RangeSet(0,n-1); m.S=RangeSet(0,S-1)
+    m.c=Var(m.T,domain=NonNegativeReals,bounds=(0,P_MAX)); m.d=Var(m.T,domain=NonNegativeReals,bounds=(0,P_MAX)); m.s=Var(m.T,domain=NonNegativeReals,bounds=(Smin,Smax)); m.s0=Var(domain=NonNegativeReals)
+    m.g=Var(m.S,m.T,domain=NonNegativeReals); m.cur=Var(m.S,m.T,domain=NonNegativeReals); m.ss=Var(m.S,RangeSet(0,n),domain=NonNegativeReals,bounds=(Smin,Smax))
+    m.ss_init=Constraint(m.S,rule=lambda mm,s:mm.ss[s,0]==S0)
+    m.ss_end=Constraint(m.S,rule=lambda mm,s:mm.ss[s,n]==S0)
+    def bal(mm,s,t):
+        r=scens[s].iloc[t]
+        return mm.g[s,t]+float(r.pv_kw)-mm.cur[s,t]+mm.d[t]==float(r.load_kw)+mm.c[t]
+    m.bal=Constraint(m.S,m.T,rule=bal)
+    m.pv=Constraint(m.S,m.T,rule=lambda mm,s,t:mm.cur[s,t]<=float(scens[s].iloc[t].pv_kw))
+    m.soc=Constraint(m.S,m.T,rule=lambda mm,s,t:mm.ss[s,t+1]==mm.ss[s,t]+ETA_C*mm.c[t]-mm.d[t]/ETA_D)
+    scen_cost=[sum(float(scens[s].iloc[t].price_eur_per_kwh)*m.g[s,t] for t in range(n)) for s in range(S)]
+    deg=sum(DEG*(m.c[t]+m.d[t]) for t in range(n))
+    if mode=='stochastic':
+        m.o=Objective(expr=sum(scen_cost)/S+deg,sense=minimize)
+    else:
+        m.eta=Var(domain=NonNegativeReals)
+        m.worst=Constraint(m.S,rule=lambda mm,s:mm.eta>=scen_cost[s])
+        m.o=Objective(expr=m.eta+deg,sense=minimize)
+    res=solver.solve(m,tee=False)
+    if str(res.solver.termination_condition)!='optimal': raise RuntimeError(res.solver.termination_condition)
+    return [(float(value(m.c[t])),float(value(m.d[t]))) for t in range(n)]
+
+def execute(actual,plan):
+    soc=S0; out=[]
+    for t,(_,r) in enumerate(actual.iterrows()):
+        cp,dp=plan[t]; c=min(cp,P_MAX,max(0,(Smax-soc)/ETA_C)); d=min(dp,P_MAX,max(0,(soc-Smin)*ETA_D))
+        grid=max(0,float(r.load_kw)+c-float(r.pv_kw)-d); cur=max(0,float(r.pv_kw)-float(r.load_kw)-c+d); soc=soc+ETA_C*c-d/ETA_D
+        out.append([r.date,float(r.pv_kw),float(r.load_kw),float(r.price_eur_per_kwh),c,d,grid,cur,soc])
+    return pd.DataFrame(out,columns=['date','pv_kw','load_kw','price','charge_kw','discharge_kw','grid_kw','curtail_kw','soc_kwh'])
+
+def rule(actual):
+    soc=S0; out=[]
+    for _,r in actual.iterrows():
+        net=float(r.pv_kw)-float(r.load_kw); c=min(max(net,0),P_MAX,max(0,(Smax-soc)/ETA_C)); d=min(max(-net,0),P_MAX,max(0,(soc-Smin)*ETA_D)); grid=max(0,float(r.load_kw)+c-float(r.pv_kw)-d); cur=max(0,float(r.pv_kw)-float(r.load_kw)-c+d); soc=soc+ETA_C*c-d/ETA_D; out.append([r.date,float(r.pv_kw),float(r.load_kw),float(r.price_eur_per_kwh),c,d,grid,cur,soc])
+    return pd.DataFrame(out,columns=['date','pv_kw','load_kw','price','charge_kw','discharge_kw','grid_kw','curtail_kw','soc_kwh'])
+
+def metrics(x,name):
+    return {'method':name,'hours':len(x),'energy_cost_eur':float((x.price*x.grid_kw).sum()),'degradation_cost_eur':float(DEG*(x.charge_kw+x.discharge_kw).sum()),'total_cost_eur':float((x.price*x.grid_kw).sum()+DEG*(x.charge_kw+x.discharge_kw).sum()),'grid_import_kwh':float(x.grid_kw.sum()),'curtailment_kwh':float(x.curtail_kw.sum()),'throughput_kwh':float((x.charge_kw+x.discharge_kw).sum())}
+
+outputs={'rule_based':[],'stochastic':[],'robust':[]}; times={'stochastic':[],'robust':[]}
+for i,(day_key,day) in enumerate(df.groupby('day',sort=True)):
+    if i<H: continue
+    outputs['rule_based'].append(rule(day))
+    for mode in ['stochastic','robust']:
+        t=time.perf_counter(); plan=common_schedule(day_key,mode); times[mode].append(time.perf_counter()-t); outputs[mode].append(execute(day,plan))
+summary={'assumptions':{'capacity_kwh':CAP,'power_kw':P_MAX,'history_days':H,'scenario_source':'seven complete immediately preceding observed days','nonanticipativity':'common charge/discharge schedule across scenarios; scenario-specific grid/curtailment/SOC','evaluation_days':len(outputs['rule_based']),'daily_reset':True,'degradation_proxy_eur_per_kwh':DEG},'metrics':[metrics(pd.concat(v,ignore_index=True),k) for k,v in outputs.items()],'solve_time_seconds':{k:{'mean':float(np.mean(v)),'p95':float(np.quantile(v,.95))} for k,v in times.items()},'interpretation':'Research benchmark only; not final claims. Robust objective minimizes worst historical-scenario energy cost plus throughput proxy.'}
+for k,v in outputs.items(): pd.concat(v,ignore_index=True).to_csv(OUT/f'{k}_scenario_benchmark_2p4kwh.csv',index=False)
+(OUT/'stochastic_robust_summary.json').write_text(json.dumps(summary,indent=2),encoding='utf-8'); print(json.dumps(summary,indent=2))
+
+### src/update_ablation_docs.py
+#!/usr/bin/env python3
+"""Update manuscript and project reports from final, machine-readable outputs."""
+from __future__ import annotations
+from pathlib import Path
+import json
+import pandas as pd
+
+ROOT=Path(__file__).resolve().parents[1]
+R=ROOT/'results'/'information_value_ablation_final'
+
+def read_csv(name): return pd.read_csv(R/name)
+def read_json(name): return json.loads((R/name).read_text())
+def f(x,n=2): return f'{float(x):,.{n}f}'
+def pct(x,n=1): return f'{float(x):.{n}f}%'
+def replace_section(text,heading,new,following_heading):
+    a=text.index(heading);b=text.index(following_heading,a)
+    return text[:a]+new.rstrip()+'\n\n'+text[b:]
+
+def markdown_table(headers,rows):
+    h='| '+' | '.join(headers)+' |\n| '+' | '.join(['---']*len(headers))+' |\n'
+    return h+'\n'.join('| '+' | '.join(str(v) for v in row)+' |' for row in rows)
+
+def main():
+    required=['summary_18_cells_and_baselines.csv','paired_moving_block_bootstrap.csv','marginal_axis_effects.csv','shapley_attribution.csv','degradation_sensitivity.csv','omie_10_robustness.csv','seasonal_comparison.csv','headroom.csv','manifest.json','reference_gate_assertions.json','audit/reference_gap_audit.json','price_threshold_rule.json']
+    for name in required:
+        if not (R/name).exists(): raise FileNotFoundError(f'Missing final artifact: {R/name}')
+    summary=read_csv('summary_18_cells_and_baselines.csv').set_index('method')
+    boot=read_csv('paired_moving_block_bootstrap.csv')
+    marg=read_csv('marginal_axis_effects.csv')
+    shap=read_csv('shapley_attribution.csv')
+    deg=read_csv('degradation_sensitivity.csv')
+    omie=read_csv('omie_10_robustness.csv')
+    season=read_csv('seasonal_comparison.csv')
+    head=read_csv('headroom.csv')
+    gate=read_json('reference_gate_assertions.json')
+    audit=read_json('audit/reference_gap_audit.json')
+    diag=audit['first_10_divergent_hours_lp_diagnostics']
+    active_power=sum(q['controlled_constrained_lp']['active_added_constraints']['whole_horizon']['charge_plus_discharge_le_pmax_active_hours'] for q in diag)
+    active_curtail=sum(q['controlled_constrained_lp']['active_added_constraints']['whole_horizon']['curtail_le_pv_active_hours'] for q in diag)
+    active_power_cases=sum(q['controlled_constrained_lp']['active_added_constraints']['whole_horizon']['charge_plus_discharge_le_pmax_active_hours']>0 for q in diag)
+    active_curtail_cases=sum(q['controlled_constrained_lp']['active_added_constraints']['whole_horizon']['curtail_le_pv_active_hours']>0 for q in diag)
+    heuristic=read_json('price_threshold_rule.json')
+    rule=float(summary.loc['stateful_rule','total_cost_eur']);no=float(summary.loc['no_battery','total_cost_eur']);oracle=float(summary.loc['A3B1C3','total_cost_eur']);oracle_saving=no-oracle
+    cells=[f'A{a}B{b}C{c}' for a in [1,2,3] for b in [0,1] for c in [1,2,3]]
+    ci={}
+    for cell in cells:
+        ci[cell]={int(z.block_days):z for z in boot[(boot.family=='cell_vs_stateful_rule')&(boot.left==cell)].itertuples(index=False)}
+    # Abbreviated axis labels and 18-cell table with paired dependence-aware CIs.
+    rows=[]
+    for cell in cells:
+        s=summary.loc[cell];b7=ci[cell][7];b14=ci[cell][14]
+        rows.append([cell,cell[:2],cell[2:4],cell[4:6],f(s.total_cost_eur),f(s.total_cost_eur-rule),
+            f(b7.ci_low_eur_per_day,3)+'–'+f(b7.ci_high_eur_per_day,3),f(b14.ci_low_eur_per_day,3)+'–'+f(b14.ci_high_eur_per_day,3)])
+    table18=markdown_table(['Cell','Price','Nowcast','Future PV/load','Total EUR','Δ vs stateful rule EUR','95% CI EUR/day, 7-d block','95% CI EUR/day, 14-d block'],rows)
+    marg_rows=[[r.axis,r.level,f(r.mean_total_cost_eur),f(r.saving_vs_reference_level_eur)] for r in marg.itertuples(index=False)]
+    shap_rows=[[r.attribution,f(r.cost_reduction_eur),pct(r.share_of_oracle_vs_no_battery_saving_pct)] for r in shap.itertuples(index=False)]
+    key_contrasts=['A2B1C1 - A1B1C1','A1B1C1 - A1B0C1','A2B1C3 - A2B1C1','A2B1C1 - A3B1C1']
+    keyrows=[]
+    for contrast in key_contrasts:
+        for block in [7,14]:
+            q=boot[(boot.contrast==contrast)&(boot.block_days==block)].iloc[0]
+            keyrows.append([contrast,str(block),f(q.mean_daily_difference_eur,3),f(q.ci_low_eur_per_day,3)+'–'+f(q.ci_high_eur_per_day,3)])
+    deg_p=deg.pivot(index='method',columns='degradation_eur_per_kwh',values='total_cost_eur')
+    deg_rows=[[m]+[f(deg_p.loc[m,x]) for x in [0,.005,.01,.02,.05]] for m in deg_p.index]
+    omie_rows=[[q.method,f(q.original_total_cost_eur),f(q.omie_corrected_total_cost_eur),f(q.change_eur,3)] for q in omie.itertuples(index=False)]
+    season_rows=[[q.method,q.season,str(int(q.hours)),f(q.total_cost_eur),f(q.mean_daily_cost_eur)] for q in season.itertuples(index=False)]
+    head_rows=[[q.step,q.method,f(q.total_cost_eur),f(q.saving_vs_no_battery_eur),pct(q.share_of_oracle_vs_no_battery_saving_pct)] for q in head.itertuples(index=False)]
+    A1=float(summary.loc['A1B0C1','total_cost_eur'])
+    marginal={'price_saving_a2_vs_a1':float(marg[(marg.axis=='price_axis')&(marg.level=='A1')].mean_total_cost_eur.iloc[0]-marg[(marg.axis=='price_axis')&(marg.level=='A2')].mean_total_cost_eur.iloc[0]),
+      'nowcast_saving_b1_vs_b0':float(marg[(marg.axis=='nowcast_axis')&(marg.level=='B0')].mean_total_cost_eur.iloc[0]-marg[(marg.axis=='nowcast_axis')&(marg.level=='B1')].mean_total_cost_eur.iloc[0]),
+      'c3_saving_vs_c1':float(marg[(marg.axis=='future_axis')&(marg.level=='C1')].mean_total_cost_eur.iloc[0]-marg[(marg.axis=='future_axis')&(marg.level=='C3')].mean_total_cost_eur.iloc[0])}
+    a2b1=float(summary.loc['A2B1C1','total_cost_eur']);a3b1=float(summary.loc['A3B1C1','total_cost_eur'])
+    implementable=min((f'A{a}B{b}C{c}' for a in [1,2] for b in [0,1] for c in [1,2]),key=lambda x:float(summary.loc[x,'total_cost_eur']))
+    weakest=max(cells,key=lambda x:float(summary.loc[x,'total_cost_eur']))
+    oracle_percent=(no-a2b1)/oracle_saving*100
+
+### src/v2_experiments.py
+#!/usr/bin/env python3
+"""V2 tie-break sensitivity and price-aware baseline experiments.
+
+All outputs go to results/v2_*; source legacy artifacts are read-only.
+"""
+from __future__ import annotations
+import argparse, importlib.util, json, os, sys, time
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
+import numpy as np
+import pandas as pd
+
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'src'))
+import information_value_ablation as iva
+
+CELLS=['A1B0C1','A1B1C1','A1B1C2','A2B0C1','A2B1C1','A2B1C3','A3B1C3']
+BASE=ROOT/'results'/'information_value_ablation_final'
+OUT=ROOT/'results'/'v2_tiebreak_price_baselines'
+
+
+def load_final_module():
+    spec=importlib.util.spec_from_file_location('run_final_ablation_v2',ROOT/'src'/'run_final_ablation.py')
+    m=importlib.util.module_from_spec(spec);sys.modules[spec.name]=m;spec.loader.exec_module(m)
+    return m
+
+
+def solve_variant(args):
+    variant, cell = args
+    m=load_final_module()
+    # Variant tuple documents a distinct, bounded secondary objective. Economic
+    # objective is unperturbed in reported costs. Random variants are seeded.
+    name=variant['name']; eps=variant['eps']; rev=variant.get('reverse',False); swap=variant.get('swap',False); seed=variant.get('seed',20231025)
+    def solve(forecast,soc,deg):
+        n=len(forecast); oc,od,og,oq,os=0,n,2*n,3*n,4*n; N=os+n+1
+        obj=np.zeros(N);obj[og:og+n]=forecast.price.to_numpy(float)
+        obj[oc:oc+n]=deg;obj[od:od+n]=deg
+        rng=np.random.default_rng(seed)
+        q=np.arange(n,dtype=float);q=(n-q if rev else q+1)/n
+        r=rng.uniform(-1,1,size=(2,n)) if variant.get('random') else np.zeros((2,n))
+        # Mixed signs and magnitudes span 1e-12..1e-7 per horizon coefficient.
+        e=float(eps)
+        obj[oc:oc+n]+=e*(q+r[0])
+        obj[od:od+n]+=e*((q if swap else q[::-1])+r[1])
+        Aeq=[];beq=[];Aub=[];bub=[]
+        for t in range(n):
+            row=np.zeros(N);row[og+t]=1;row[oq+t]=-1;row[oc+t]=-1;row[od+t]=1;Aeq.append(row);beq.append(float(forecast.load.iloc[t]-forecast.pv.iloc[t]))
+            row=np.zeros(N);row[os+t+1]=1;row[os+t]=-1;row[oc+t]=-iva.ETA_C;row[od+t]=1/iva.ETA_D;Aeq.append(row);beq.append(0.)
+            row=np.zeros(N);row[oc+t]=1;row[od+t]=1;Aub.append(row);bub.append(iva.P_MAX)
+            row=np.zeros(N);row[oq+t]=1;Aub.append(row);bub.append(float(forecast.pv.iloc[t]))
+        row=np.zeros(N);row[os]=1;Aeq.append(row);beq.append(float(soc))
+        row=np.zeros(N);row[os+n]=-1;Aub.append(row);bub.append(-iva.SOC_MIN)
+        bounds=[(0,iva.P_MAX)]*n+[(0,iva.P_MAX)]*n+[(0,None)]*n+[(0,None)]*n+[(iva.SOC_MIN,iva.SOC_MAX)]*(n+1);bounds[os]=(float(soc),float(soc))
+        from scipy.optimize import linprog
+        options={'threads':1,'random_seed':int(seed)}
+        if variant.get('presolve') is not None:options['presolve']=variant['presolve']
+        res=linprog(obj,A_ub=np.asarray(Aub),b_ub=np.asarray(bub),A_eq=np.asarray(Aeq),b_eq=np.asarray(beq),bounds=bounds,method='highs',options=options)
+        if not res.success: raise RuntimeError(f'{name}/{cell}: {res.message}')
+        return (float(res.x[oc]),float(res.x[od])),'optimal',0.
+    iva.solve_lp=solve
+    iva.execute=m.execute_feasible
+    iva.summarize=m.summarize_corrected
+    iva.OUT=OUT/'tmp'
+    a,b,c=cell[:2],cell[2:4],cell[4:]
+    x,s=iva.run_cell(iva.load_data(),a,b,c)
+    return {'variant':name,'cell':cell,'total_cost_eur':float(s['total_cost_eur']),'energy_cost_eur':float(s['energy_cost_eur']),'throughput_kwh':float(s['throughput_kwh']),'trajectory_sha256':__import__('hashlib').sha256(x[['charge','discharge','soc']].to_csv(index=False,float_format='%.12g').encode()).hexdigest()}
+
+
+def build_tie_break_variants():
+    """Return the prespecified deterministic and randomized perturbations."""
+    return [
+      {'name':'v00_reference','eps':1e-10},
+      {'name':'v01_small_1e-12','eps':1e-12},
+      {'name':'v02_mid_1e-9','eps':1e-9},
+      {'name':'v03_large_1e-8','eps':1e-8},
+
+### src/v2_fixed_action_portugal_reprice.py
+"""Fixed-action price replay for the 8 Porto zero-price mismatches; no re-optimization."""
+from pathlib import Path
+import pandas as pd
+ROOT=Path(__file__).resolve().parents[1]
+AUDIT=ROOT/'results/v2_data_price_audit/zero_price_period_offsets.csv'
+BASE=ROOT/'results/information_value_ablation_final'
+OUT=ROOT/'results/v2_data_price_audit'
+CELLS=['A1B1C1','A2B0C1','A2B1C1','A3B1C3','stateful_rule','no_battery']
+
+def main():
+    z=pd.read_csv(AUDIT,parse_dates=['timestamp'])
+    mismatch=z[~z.direct_zero_match][['timestamp','portugal_direct_eur_mwh']].copy()
+    assert len(mismatch)==8
+    rows=[]
+    for cell in CELLS:
+        d=pd.read_csv(BASE/f'{cell}.csv.gz',parse_dates=['date'])
+        d=d.merge(mismatch,left_on='date',right_on='timestamp',how='left')
+        delta_price=d.portugal_direct_eur_mwh.fillna(0)/1000
+        delta=float((delta_price*d.grid).sum())
+        old=float((d.price*d.grid).sum()+0.01*(d.charge+d.discharge).sum())
+        rows.append({'cell':cell,'fixed_action_old_total_eur':old,'fixed_action_portugal_reprice_total_eur':old+delta,'fixed_action_cost_change_eur':delta,'rows_changed':int(d.portugal_direct_eur_mwh.notna().sum()),'reoptimized':False})
+    pd.DataFrame(rows).to_csv(OUT/'fixed_action_portugal_price_replay.csv',index=False)
+    print(pd.DataFrame(rows).to_string(index=False))
+if __name__=='__main__':main()
+
+### src/v2_time_unit_audit.py
+"""Audit raw OMIE period alignment for all dataset-zero prices, preserving unresolved DST cases."""
+from pathlib import Path
+import json
+import pandas as pd
+ROOT=Path(__file__).resolve().parents[1]
+DATA=ROOT/'data'/'cleaned_2023_hourly.csv'
+OMIE=ROOT/'data'/'omie_official'
+OUT=ROOT/'results'/'v2_data_price_audit'; OUT.mkdir(parents=True,exist_ok=True)
+
+def day_prices(ts):
+    p=OMIE/f'marginalpdbcpt_{ts:%Y%m%d}.1'
+    out={}
+    if p.exists():
+        for s in p.read_text(errors='ignore').splitlines()[1:]:
+            a=s.split(';')
+            if len(a)>=6:
+                try: out[int(a[3])]={'spain':float(a[4]),'portugal':float(a[5])}
+                except (ValueError,IndexError): pass
+    return out
+
+def main():
+    d=pd.read_csv(DATA,parse_dates=['date'])
+    assert not d.date.duplicated().any()
+    assert (d.date.diff().dropna()==pd.Timedelta(hours=1)).all()
+    z=d[d.price_eur_per_kwh==0]
+    rows=[]
+    for r in z.itertuples():
+        q=day_prices(r.date); h=r.date.hour+1
+        rec={'timestamp':r.date.isoformat(sep=' '),'dataset_zero':True,'official_period_count':len(q)}
+        for lag in [-2,-1,0,1,2]:
+            rec[f'portugal_period_shift_{lag:+d}_eur_mwh']=q.get(h+lag,{}).get('portugal')
+        rec['spain_direct_eur_mwh']=q.get(h,{}).get('spain')
+        rec['portugal_direct_eur_mwh']=q.get(h,{}).get('portugal')
+        rec['direct_zero_match']=q.get(h,{}).get('portugal')==0
+        rec['neighbor_zero_match']=any(q.get(h+l,{}).get('portugal')==0 for l in [-1,1])
+        rec['period_25_day']=len(q)==25
+        rows.append(rec)
+    x=pd.DataFrame(rows); x.to_csv(OUT/'zero_price_period_offsets.csv',index=False)
+    # Compare the full 2023 series to both official geographic price columns and
+    # neighboring hourly periods. Values in the project are EUR/kWh; OMIE is EUR/MWh.
+    full=[]; paired=[]
+    for area,col in [('portugal',5),('spain',4)]:
+        price_map={}
+        for fn in OMIE.glob('marginalpdbcpt_2023*.1'):
+            for s in fn.read_text(errors='ignore').splitlines()[1:]:
+                a=s.split(';')
+                if len(a)>=6:
+                    try: price_map[(int(a[1]),int(a[2]),int(a[3]))]=float(a[col])
+                    except (ValueError,IndexError): pass
+        for lag in [-1,0,1]:
+            diffs=[]
+            for r in d.itertuples():
+                v=price_map.get((r.date.month,r.date.day,r.date.hour+1+lag))
+                if v is not None: diffs.append(abs(float(r.price_eur_per_kwh)*1000-v))
+            full.append({'area':area,'official_period_shift':lag,'matched_records':len(diffs),'within_0.005_eur_per_mwh':sum(v<=0.005 for v in diffs),'within_0.01_eur_per_mwh':sum(v<=0.01 for v in diffs),'mean_absolute_error_eur_per_mwh':sum(diffs)/len(diffs) if diffs else None})
+        common={0:[],1:[]}
+        for r in d.itertuples():
+            h=r.date.hour+1
+            same=price_map.get((r.date.month,r.date.day,h))
+            nxt=price_map.get((r.date.month,r.date.day,h+1))
+            if same is not None and nxt is not None:
+                observed=float(r.price_eur_per_kwh)*1000
+                common[0].append(abs(observed-same));common[1].append(abs(observed-nxt))
+        paired.append({'area':area,'paired_common_records':len(common[0]),'same_period_mae_eur_per_mwh':sum(common[0])/len(common[0]),'next_period_mae_eur_per_mwh':sum(common[1])/len(common[1]),'same_period_within_0.01':sum(v<=0.01 for v in common[0]),'next_period_within_0.01':sum(v<=0.01 for v in common[1]),'scope_note':'Within-date period h and h+1 only; day-end and 23/25-period/DST semantics are not resolved.'})
+    pd.DataFrame(full).to_csv(OUT/'full_series_price_alignment.csv',index=False)
+    pd.DataFrame(paired).to_csv(OUT/'paired_hour_shift_comparison.csv',index=False)
+    mismatch=x[~x.direct_zero_match]
+    summary={'data_hours':len(d),'duplicate_timestamps':int(d.date.duplicated().sum()),'hourly_gaps':int((d.date.diff().dropna()!=pd.Timedelta(hours=1)).sum()),'dataset_zero_records':len(x),'direct_portugal_zero_matches':int(x.direct_zero_match.sum()),'direct_portugal_nonzero_mismatches':len(mismatch),'mismatch_with_zero_in_adjacent_portugal_period':int(mismatch.neighbor_zero_match.sum()),'mismatch_official_period_counts':{str(k):int(v) for k,v in mismatch.official_period_count.value_counts().to_dict().items()},'all_zero_records_by_period_count':{str(k):int(v) for k,v in x.official_period_count.value_counts().to_dict().items()},'offset_counts_on_mismatches':{str(lag):int((mismatch[f'portugal_period_shift_{lag:+d}_eur_mwh']==0).sum()) for lag in [-2,-1,0,1,2]},'interpretation':'Portugal column (second official price column) is used because site is in Porto; Spain is retained separately. All eight zero-price mismatches have a zero in the next Portugal period. On 8,326 paired within-date records, a +1 official-period comparison improves Portugal alignment (MAE 4.72 vs 6.02 EUR/MWh; 4,829 vs 3,531 records within 0.01 EUR/MWh), but exact same-period matches for 62/70 dataset zeros conflict with a blanket correction. This is evidence consistent with a systematic timestamp-label shift, not sufficient proof to alter all prices; naive timestamps, day-end, DST and the 23/25-period dates remain unresolved.'}
+    summary['full_series_alignment'] = full
+    summary['paired_common_hour_shift'] = paired
+    (OUT/'time_price_audit_summary.json').write_text(json.dumps(summary,indent=2),encoding='utf-8')
+    print(json.dumps(summary,indent=2))
+if __name__=='__main__': main()
+
+### src/v3_price_sensitivity.py
+#!/usr/bin/env python3
+from __future__ import annotations
+import json,sys,time
+from pathlib import Path
+import numpy as np,pandas as pd
+ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'src'))
+import information_value_ablation as iva
+import run_final_ablation as final
+OUT=ROOT/'results'/'v3_price_sensitivity';OUT.mkdir(parents=True,exist_ok=True)
+KEYS=['A1B1C1','A2B0C1','A2B1C1','A3B1C3']
+
+def official_maps():
+ maps={a:{} for a in ['pt','es']};counts=[]
+ for fn in (ROOT/'data'/'omie_official').glob('marginalpdbcpt_2023*.1'):
+  for s in fn.read_text(errors='ignore').splitlines()[1:]:
+   a=s.split(';')
+   if len(a)>=6:
+    try:
+     key=(int(a[1]),int(a[2]),int(a[3]));maps['es'][key]=float(a[4])/1000.;maps['pt'][key]=float(a[5])/1000.
+    except: pass
+ return maps
+
+def make_prices(d,maps,kind):
+ out=d.copy();matched=0;flags=[]
+ for i,r in out.iterrows():
+  if kind=='P0': val=float(r.price)
+  else:
+   dt=pd.Timestamp(r.date);shift=0 if kind in ['P1','P3'] else 1
+   area='pt' if kind in ['P1','P2'] else 'es'; key=(dt.month,dt.day,dt.hour+1+shift);val=maps[area].get(key,float(r.price))
+   if key in maps[area]: matched+=1
+   else: flags.append(str(dt))
+  out.loc[i,'price']=val
+ out['price_source']=kind;return out,matched,flags
+
+def shifted(d,h):
+ out=d.copy();out['price']=d.price.shift(-h).fillna(d.price.iloc[-1]).to_numpy();out['price_source']=f'shift_{h:+d}h';return out
+
+def diagnostics(d,maps):
+ rows=[]
+ for area in ['pt','es']:
+  for shift in [-1,0,1]:
+   dif=[]; byhour=[]; bymonth=[]
+   for r in d.itertuples():
+    v=maps[area].get((r.date.month,r.date.day,r.date.hour+1+shift))
+    if v is not None:
+     x=abs(float(r.price)*1000-v*1000);dif.append(x);byhour.append((r.date.hour,x));bymonth.append((r.date.month,x))
+   rows.append({'area':area,'shift_periods':shift,'matched':len(dif),'mae_eur_mwh':float(np.mean(dif)),'within_0_01_eur_mwh':int(sum(x<=.01 for x in dif)),'mean_price_dataset_eur_mwh':float(d.price.mean()*1000),'mean_price_official_eur_mwh':float(np.mean([maps[area].get((r.date.month,r.date.day,r.date.hour+1+shift),np.nan)*1000 for r in d.itertuples()]))})
+ for group,col in [('hour','hour'),('month','month')]:
+  for area in ['pt','es']:
+   for shift in [0,1]:
+    vals={}
+    for r in d.itertuples():
+     v=maps[area].get((r.date.month,r.date.day,r.date.hour+1+shift))
+     if v is not None:
+      k=(r.date.hour if col=='hour' else r.date.month);vals.setdefault(k,[]).append(abs(r.price*1000-v*1000))
+    for k,x in vals.items():rows.append({'dimension':group,'area':area,'shift_periods':shift,'level':k,'matched':len(x),'mae_eur_mwh':float(np.mean(x)),'within_0_01_eur_mwh':int(sum(z<=.01 for z in x))})
+ return pd.DataFrame(rows)
+
+def run_cell(d,a,b,c):
+ soc=iva.SOC0;rows=[]
+ for idx in range(iva.EVAL_START,len(d)):
+  f=iva.forecast_at(d,idx,a,b=='B1',c);act,_,_=final.solve_lp_tiebreak(f,soc,iva.DEFAULT_DEG);r=final.execute_feasible(d.loc[idx],act,soc);soc=float(r['soc']);rows.append(r)
+ x=pd.DataFrame(rows);return {'total_cost_eur':float((x.price*x.grid).sum()+iva.DEFAULT_DEG*(x.charge+x.discharge).sum()),'energy_cost_eur':float((x.price*x.grid).sum()),'throughput_kwh':float((x.charge+x.discharge).sum())}
+
+def main():
+ d=iva.load_data();maps=official_maps();diagnostics(d,maps).to_csv(OUT/'alignment_diagnostic.csv',index=False)
+ series={};meta={}
+ for k in ['P0','P1','P2','P3']:
+  series[k],m,f=make_prices(d,maps,k);meta[k]={'matched_official':m,'unmatched_kept_dataset':len(f),'first_unmatched':f[:10]}
+ for h in [-1,1]:series[f'S{h:+d}']=shifted(d,h);meta[f'S{h:+d}']={'whole_dataset_price_shift_hours':h}
+ (OUT/'series_manifest.json').write_text(json.dumps(meta,indent=2))
+ rows=[]
+ for name,frame in series.items():
+  for cell in KEYS:
+   s=run_cell(frame,*[cell[:2],cell[2:4],cell[4:]]);s.update({'series':name,'cell':cell});rows.append(s);pd.DataFrame(rows).to_csv(OUT/'optimized_key_cells_checkpoint.csv',index=False)
+
+### src/v3_probabilistic.py
+#!/usr/bin/env python3
+from __future__ import annotations
+import json,sys
+from pathlib import Path
+import numpy as np,pandas as pd
+ROOT=Path(__file__).resolve().parents[1];sys.path.insert(0,str(ROOT/'src'));import information_value_ablation as iva
+OUT=ROOT/'results'/'v3_probabilistic';OUT.mkdir(parents=True,exist_ok=True)
+Q=np.array([.1,.5,.9]); GRID=np.arange(.05,1,.05)
+
+def season(m): return 0 if m in [12,1,2] else 1 if m in [3,4,5] else 2 if m in [6,7,8] else 3
+
+def pinball(y,q,p): return max(p*(y-q),(p-1)*(y-q))
+def crps_approx(y,qs,probs): return float(2*np.trapezoid([pinball(y,q,p) for q,p in zip(qs,probs)],probs))
+
+def main():
+ d=iva.load_data();records=[];conformal=[]
+ # origins start after 7-day history; all training rows precede target.
+ for idx in range(iva.EVAL_START,len(d)):
+  r=d.iloc[idx];hist=d.iloc[max(0,idx-168):idx].copy(); key=(r.date.hour,season(r.date.month))
+  # Empirical hour x season pool; fallback to same-hour history, then full history.
+  pool=hist[(hist.date.dt.hour==key[0]) & (hist.date.dt.month.map(season)==key[1])]
+  if len(pool)<3: pool=hist[hist.date.dt.hour==key[0]]
+  if len(pool)<3: pool=hist
+  for col in ['pv','load','price']:
+   y=float(r[col]); vals=pool[col].to_numpy(float); qs=np.quantile(vals,Q);wide=np.quantile(vals,[.05,.95]);
+   pers=float(d.iloc[idx-24][col]);mean=float(hist[hist.date.dt.hour==r.date.hour][col].mean())
+   records.append({'date':r.date,'variable':col,'actual':y,'q10':float(qs[0]),'q50':float(qs[1]),'q90':float(qs[2]),'lower90':float(wide[0]),'upper90':float(wide[1]),'persistence':pers,'mean7d':mean,'n_pool':len(vals)})
+ x=pd.DataFrame(records);x.to_csv(OUT/'rolling_quantile_forecasts.csv.gz',index=False,compression='gzip')
+ rows=[]
+ for var,g in x.groupby('variable'):
+  y=g.actual.to_numpy();
+  for model,pred in [('empirical_q50',g.q50.to_numpy()),('persistence',g.persistence.to_numpy()),('mean7d',g.mean7d.to_numpy())]: rows.append({'variable':var,'model':model,'mae':float(np.mean(abs(y-pred))),'rmse':float(np.sqrt(np.mean((y-pred)**2)))})
+  for q in [.1,.5,.9]: rows.append({'variable':var,'model':f'empirical_pinball_q{q:.1f}','pinball':float(np.mean([pinball(a,b,q) for a,b in zip(y,g[f'q{int(q*100)}'].to_numpy())]))})
+  lo,hi=g.lower90.to_numpy(),g.upper90.to_numpy();rows.append({'variable':var,'model':'empirical_90_interval','coverage90':float(np.mean((y>=lo)&(y<=hi))),'sharpness90':float(np.mean(hi-lo)),'crps_approx':float(np.mean([crps_approx(a,[b,c,d],Q) for a,b,c,d in zip(y,g.q10,g.q50,g.q90)]))})
+ # simple conformalized symmetric 80% interval: calibration residual quantile from prior 168 origins only
+ for var,g in x.groupby('variable'):
+  y=g.actual.to_numpy(); med=g.q50.to_numpy();res=np.abs(y-med);qcal=float(np.quantile(res[:min(168,len(res))],.9));lo=med-qcal;hi=med+qcal;rows.append({'variable':var,'model':'conformalized_80_interval','coverage80':float(np.mean((y>=lo)&(y<=hi))),'sharpness80':float(np.mean(hi-lo)),'calibration_abs_residual_q90':qcal})
+ pd.DataFrame(rows).to_csv(OUT/'forecast_scores.csv',index=False)
+ manifest={'evaluation_hours':len(d)-iva.EVAL_START,'rolling_history_hours':168,'variables':['pv','load','price'],'quantiles':[.1,.5,.9],'pool':'hour-of-day x season, causal fallback to same-hour then all history','conformal':'symmetric absolute residual q90 from preceding 168 evaluation origins; diagnostic rolling implementation','stochastic_mpc':'not completed in this increment; no stochastic-control claim'}
+ (OUT/'manifest.json').write_text(json.dumps(manifest,indent=2));print(pd.DataFrame(rows).to_string(index=False))
+if __name__=='__main__':main()
+
+### src/v3_tiebreak.py
+#!/usr/bin/env python3
+from __future__ import annotations
+import argparse, hashlib, json, os, sys, time
+from concurrent.futures import ProcessPoolExecutor, as_completed
+from pathlib import Path
+import numpy as np
+import pandas as pd
+from scipy.optimize import linprog
+ROOT=Path(__file__).resolve().parents[1]
+sys.path.insert(0,str(ROOT/'src'))
+import information_value_ablation as iva
+import run_final_ablation as final
+OUT=ROOT/'results'/'v3_tiebreak'; JOBS=OUT/'jobs'
+CELLS=['A1B0C1','A1B1C1','A1B1C2','A2B0C1','A2B1C1','A2B1C3','A3B1C3']
+
+def variants():
+    out=[
+      {'name':'det_eps_1e-9','eps':1e-9,'sign_c':1,'sign_d':1,'reverse':False,'swap':False,'method':'highs'},
+      {'name':'det_eps_1e-10','eps':1e-10,'sign_c':1,'sign_d':1,'reverse':False,'swap':False,'method':'highs'},
+      {'name':'det_eps_1e-11','eps':1e-11,'sign_c':1,'sign_d':1,'reverse':False,'swap':False,'method':'highs'},
+      {'name':'det_flip_c','eps':1e-10,'sign_c':-1,'sign_d':1,'reverse':False,'swap':False,'method':'highs'},
+      {'name':'det_flip_d','eps':1e-10,'sign_c':1,'sign_d':-1,'reverse':False,'swap':False,'method':'highs'},
+      {'name':'det_reverse_time','eps':1e-10,'sign_c':1,'sign_d':1,'reverse':True,'swap':False,'method':'highs'},
+      {'name':'det_swap_direction','eps':1e-10,'sign_c':1,'sign_d':1,'reverse':False,'swap':True,'method':'highs'},
+      {'name':'det_highs_ds','eps':1e-10,'sign_c':1,'sign_d':1,'reverse':False,'swap':False,'method':'highs-ds'},
+      {'name':'det_highs_ipm','eps':1e-10,'sign_c':1,'sign_d':1,'reverse':False,'swap':False,'method':'highs-ipm'},
+      {'name':'det_presolve_off','eps':1e-10,'sign_c':1,'sign_d':1,'reverse':False,'swap':False,'method':'highs','presolve':False},
+    ]
+    out += [{'name':f'random_seed_{s}','eps':1e-10,'sign_c':1,'sign_d':1,'reverse':False,'swap':False,'method':'highs','random':True,'seed':s} for s in range(10)]
+    return out
+
+def solve_variant(forecast,soc,deg,v):
+    n=len(forecast);oc,od,og,oq,os=0,n,2*n,3*n,4*n;N=os+n+1
+    obj=np.zeros(N);obj[og:og+n]=forecast.price.to_numpy(float);obj[oc:oc+n]=deg;obj[od:od+n]=deg
+    order=(np.arange(n,dtype=float)+1.)/n
+    if v.get('reverse'): order=order[::-1]
+    if v.get('swap'): order_d=order[::-1]
+    else: order_d=order
+    if v.get('random'):
+        rng=np.random.default_rng(int(v['seed'])); rc=rng.uniform(-1,1,n);rd=rng.uniform(-1,1,n)
+    else: rc=np.zeros(n);rd=np.zeros(n)
+    obj[oc:oc+n]+=float(v['sign_c'])*float(v['eps'])*(order+rc)
+    obj[od:od+n]+=float(v['sign_d'])*float(v['eps'])*(order_d+rd)
+    Aeq=[];beq=[];Aub=[];bub=[]
+    for t in range(n):
+      row=np.zeros(N);row[og+t]=1;row[oq+t]=-1;row[oc+t]=-1;row[od+t]=1;Aeq.append(row);beq.append(float(forecast.load.iloc[t]-forecast.pv.iloc[t]))
+      row=np.zeros(N);row[os+t+1]=1;row[os+t]=-1;row[oc+t]=-iva.ETA_C;row[od+t]=1/iva.ETA_D;Aeq.append(row);beq.append(0.)
+      row=np.zeros(N);row[oc+t]=1;row[od+t]=1;Aub.append(row);bub.append(iva.P_MAX)
+      row=np.zeros(N);row[oq+t]=1;Aub.append(row);bub.append(float(forecast.pv.iloc[t]))
+    row=np.zeros(N);row[os]=1;Aeq.append(row);beq.append(float(soc));row=np.zeros(N);row[os+n]=-1;Aub.append(row);bub.append(-iva.SOC_MIN)
+    bounds=[(0,iva.P_MAX)]*n+[(0,iva.P_MAX)]*n+[(0,None)]*n+[(0,None)]*n+[(iva.SOC_MIN,iva.SOC_MAX)]*(n+1);bounds[os]=(float(soc),float(soc))
+    options={'presolve':v.get('presolve',True)}
+    res=linprog(obj,A_ub=np.asarray(Aub),b_ub=np.asarray(bub),A_eq=np.asarray(Aeq),b_eq=np.asarray(beq),bounds=bounds,method=v.get('method','highs'),options=options)
+    if not res.success: raise RuntimeError(res.message)
+    return float(res.x[oc]),float(res.x[od])
+
+def run_job(cell,v):
+    start=time.time();d=iva.load_data();a,b,c=cell[:2],cell[2:4],cell[4:]
+    rows=[];soc=iva.SOC0
+    for idx in range(iva.EVAL_START,len(d)):
+      f=iva.forecast_at(d,idx,a,b=='B1',c);act=solve_variant(f,soc,iva.DEFAULT_DEG,v);r=final.execute_feasible(d.loc[idx],act,soc);soc=float(r['soc']);rows.append(r)
+    x=pd.DataFrame(rows);energy=float((x.price*x.grid).sum());thr=float((x.charge+x.discharge).sum());
+    return {'cell':cell,'variant':v['name'],'total_cost_eur':energy+iva.DEFAULT_DEG*thr,'energy_cost_eur':energy,'throughput_kwh':thr,'solver_status_counts':{'optimal':len(x)},'wall_seconds':time.time()-start,'trajectory_sha256':hashlib.sha256(x[['charge','discharge','soc']].to_csv(index=False,float_format='%.12g').encode()).hexdigest()}
+
+def job_wrap(args): return run_job(*args)
+
+def aggregate():
+    rows=[]
+    for p in JOBS.glob('*.json'):
+      try: rows.append(json.loads(p.read_text()))
+      except Exception: pass
+    if not rows:return
+    raw=pd.DataFrame(rows).sort_values(['cell','variant']);raw.to_csv(OUT/'variant_costs.csv',index=False)
+    stats=raw.groupby('cell').total_cost_eur.agg(['min','max','std','mean']).reset_index();stats['range_eur']=stats['max']-stats['min'];stats.to_csv(OUT/'spread_by_cell.csv',index=False)
+    pairs=[('A2B1C1','A1B1C1','price_A2_minus_A1'),('A1B1C1','A1B0C1','nowcast_B1_minus_B0'),('A2B1C3','A2B1C1','future_C3_minus_C1'),('A1B1C2','A1B1C1','future_C2_minus_C1')]
+
+### src/v4_fetch_external.py
+#!/usr/bin/env python3
+"""Fetch omitted raw source files and verify each against the packaged SHA-256 manifest.
+
+Run from any working directory with ``python src/v4_fetch_external.py`` or
+``make fetch-external``. The program writes only below the project root and
+never leaves an unverified partial file at its final destination.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import os
+from pathlib import Path, PurePosixPath
+import sys
+import time
+from typing import Iterable
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlencode, urlsplit
+from urllib.request import Request, urlopen
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_MANIFEST = Path("data/external/omitted_raw_source_manifest.csv")
+USER_AGENT = "solar-battery-project/4 external-source-fetcher"
+CHUNK_SIZE = 1024 * 1024
+
+
+class FetchExternalError(RuntimeError):
+    """Raised when the manifest or a downloaded source fails validation."""
+
+
+def parse_manifest(manifest_path: str | Path) -> list[dict[str, str]]:
+    """Read and validate the source manifest without performing network I/O."""
+    path = Path(manifest_path)
+    try:
+        with path.open("r", encoding="utf-8-sig", newline="") as handle:
+            reader = csv.DictReader(handle)
+            required = {"relative_path", "source_url", "bytes", "sha256"}
+            if reader.fieldnames is None or not required.issubset(reader.fieldnames):
+                missing = sorted(required - set(reader.fieldnames or []))
+                raise FetchExternalError(
+                    f"Manifest is missing required columns: {', '.join(missing)}"
+                )
+            rows: list[dict[str, str]] = []
+            seen: set[str] = set()
+            for line_number, row in enumerate(reader, start=2):
+                if None in row:
+                    raise FetchExternalError(f"Malformed manifest row at line {line_number}")
+                relative = (row.get("relative_path") or "").strip()
+                digest = (row.get("sha256") or "").strip().lower()
+                try:
+                    expected_bytes = int((row.get("bytes") or "").strip())
+                except ValueError as exc:
+                    raise FetchExternalError(
+                        f"Invalid byte count at manifest line {line_number}"
+                    ) from exc
+                rel_path = PurePosixPath(relative)
+                if (not relative or rel_path.is_absolute() or ".." in rel_path.parts
+                        or "\\" in relative or relative in {".", ".."}):
+                    raise FetchExternalError(
+                        f"Unsafe relative_path at manifest line {line_number}: {relative!r}"
+                    )
+                if relative in seen:
+                    raise FetchExternalError(f"Duplicate manifest path: {relative}")
+                if expected_bytes < 0:
+                    raise FetchExternalError(
+                        f"Negative byte count at manifest line {line_number}"
+                    )
+                if len(digest) != 64 or any(c not in "0123456789abcdef" for c in digest):
+                    raise FetchExternalError(
+                        f"Invalid SHA-256 at manifest line {line_number}: {relative}"
+                    )
+                source_url = (row.get("source_url") or "").strip()
+                if not source_url.startswith("https://"):
+                    raise FetchExternalError(
+
+### src/v4_package_zip.py
+#!/usr/bin/env python3
+"""Build clean project ZIPs with one enforced exclusion policy.
+
+The source manifest and fetch utility are included, while raw external data,
+Python caches/bytecode, environments, partial downloads, and nested ZIPs are
+excluded. This is the project packaging entry point for all future step ZIPs.
+"""
+from __future__ import annotations
+
+import argparse
+from pathlib import Path
+import zipfile
+
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+
+
+def excluded(relative: Path) -> bool:
+    parts = relative.parts
+    name = relative.name
+    if any(part in {'.git', '.step2b_runtime', 'step2b_runtime', 'raw_attempts'} for part in parts):
+        return True
+    if name.endswith(('.pkl', '.tmp')) or name == 'porto_2023_head20.csv':
+        return True
+    if "__pycache__" in parts or name.endswith((".pyc", ".pyo", ".pyd")):
+        return True
+    if any(part in {".pytest_cache", ".mypy_cache", ".ruff_cache", ".coverage", "htmlcov"} for part in parts):
+        return True
+    if any(part in {".venv", "venv", "ENV"} or part.startswith(".venv-") for part in parts):
+        return True
+    if name in {".DS_Store", "Thumbs.db"} or name.endswith(".part"):
+        return True
+    if name.endswith(".zip"):
+        return True
+    # Raw sources are deliberately fetched on demand and verified by manifest.
+    if parts[:2] == ("data", "omie_official"):
+        return True
+    if parts[:1] == ("data",) and name in {"Dataset.xlsx", "Dataset_v1.1.xlsx"}:
+        return True
+    # STEP 3 candidate raw files must never become review-package payloads.
+    # Small registries, schemas and license/evidence text may live alongside
+    # them under data/external_sites/, but raw measurements stay in raw/.
+    if parts[:3] == ("data", "external_sites", "raw"):
+        return True
+    # The full deterministic replay is retained for local provenance; compact
+    # Step 2c exports and hash/delta reports are the review deliverables.
+    if parts[:2] == ("results", "step2b_reproduction"):
+        return True
+    if parts == ("results", "step2b_reproduction.log"):
+        return True
+    # The pre-final information-value ablation outputs are superseded by the
+    # audited *_final directory and duplicate multi-megabyte CSV.GZ payloads.
+    if parts[:2] == ("results", "information_value_ablation"):
+        return True
+    return False
+
+
+def build_zip(project_root: str | Path, output: str | Path) -> tuple[int, int]:
+    root = Path(project_root).resolve()
+    destination = Path(output).resolve()
+    if not root.is_dir():
+        raise FileNotFoundError(f"Project root not found: {root}")
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    files = sorted(p for p in root.rglob("*") if p.is_file() and not excluded(p.relative_to(root)))
+    count = 0
+    with zipfile.ZipFile(destination, "w", compression=zipfile.ZIP_DEFLATED, compresslevel=9) as archive:
+        for path in files:
+            relative = path.relative_to(root)
+            archive_name = Path(root.name) / relative
+            archive.write(path, archive_name.as_posix())
+            count += 1
+    size = destination.stat().st_size
+    if size > 25_000_000:
+        destination.unlink()
+        raise ValueError(f'Review ZIP exceeds strict 25 MB limit: {size} bytes')
+    return count, size

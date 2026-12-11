@@ -1,0 +1,21 @@
+claim_or_quantity,value,unit,artifact_path,locator,status
+Fresh historical test suite,474,tests,baseline/full_tests.xml,JUnit tests attribute,supported
+Fresh historical test failures,0,failures,baseline/full_tests.xml,JUnit failures attribute,supported
+Fresh historical test errors,0,errors,baseline/full_tests.xml,JUnit errors attribute,supported
+Fresh historical test skipped,0,tests,baseline/full_tests.xml,JUnit skipped attribute,supported
+Fresh historical deprecation warnings,60,warnings,baseline/baseline_run.log,pytest warnings summary,supported
+Frozen pooled coverage checks,36,checks,baseline/baseline_metrics.json,forecast.n_checks,supported historical scope
+Frozen coverage checks passing supplied rule,36,checks,baseline/baseline_metrics.json,forecast.checks[].passes_3pp_rule,supported historical scope
+Largest frozen coverage deviation,2.385940,percentage points,baseline/baseline_metrics.json,forecast.max_abs_deviation_pp,supported historical scope
+Serialized LP cells checked,18,cells,baseline/baseline_metrics.json,trajectories.n_cells,supported historical scope
+Rows per serialized LP cell,8592,rows,baseline/baseline_metrics.json,trajectories.cells[].rows,supported historical scope
+Maximum historical balance residual,1.776e-15,kWh,baseline/baseline_metrics.json,trajectories.max_abs_energy_balance_residual_kwh,supported historical scope
+Maximum historical SOC residual,2.220e-16,kWh,baseline/baseline_metrics.json,trajectories.max_abs_soc_transition_residual_kwh,supported historical scope
+External candidates screened,7,candidates,external_research/screening_summary_final.json,candidate_count,supported
+Candidate-gate assessments,49,assessments,external_research/screening_summary_final.json,gate_assessment_count,supported
+Eligible candidates,0,candidates,external_research/screening_summary_final.json,eligible_candidate_count,supported
+Eligible site-years,0,site-years,external_research/screening_summary_final.json,eligible_count,supported
+Final screening passes,12,assessments,external_research/screening_summary_final.json,status_counts_after_reviewer2_qc.pass,supported
+Final screening not attempted,24,assessments,external_research/screening_summary_final.json,status_counts_after_reviewer2_qc.not_attempted,supported
+Final screening failures,13,assessments,external_research/screening_summary_final.json,status_counts_after_reviewer2_qc.fail,supported
+V5 MPC unit tests passing,5,tests,results_mpc_tests.xml,JUnit tests attribute,supported software only

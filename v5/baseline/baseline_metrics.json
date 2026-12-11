@@ -1,0 +1,509 @@
+{
+  "scope": "Independent read-only v5 check of supplied forecast export and 18 serialized LP trajectories.",
+  "forecast": {
+    "rows": 103104,
+    "checks": [
+      {
+        "variable": "load",
+        "horizon_h": 1,
+        "nominal_level": "50",
+        "n": 8592,
+        "coverage": 0.5013966480446927,
+        "deviation_pp": 0.13966480446927498,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "load",
+        "horizon_h": 1,
+        "nominal_level": "80",
+        "n": 8592,
+        "coverage": 0.8012104283054003,
+        "deviation_pp": 0.12104283054003018,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "load",
+        "horizon_h": 1,
+        "nominal_level": "90",
+        "n": 8592,
+        "coverage": 0.8997905027932961,
+        "deviation_pp": -0.020949720670393468,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "load",
+        "horizon_h": 6,
+        "nominal_level": "50",
+        "n": 8592,
+        "coverage": 0.5015130353817505,
+        "deviation_pp": 0.1513035381750516,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "load",
+        "horizon_h": 6,
+        "nominal_level": "80",
+        "n": 8592,
+        "coverage": 0.8013268156424581,
+        "deviation_pp": 0.1326815642458068,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "load",
+        "horizon_h": 6,
+        "nominal_level": "90",
+        "n": 8592,
+        "coverage": 0.8971135940409684,
+        "deviation_pp": -0.2886405959031668,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "load",
+        "horizon_h": 12,
+        "nominal_level": "50",
+        "n": 8592,
+        "coverage": 0.5015130353817505,
+        "deviation_pp": 0.1513035381750516,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "load",
+        "horizon_h": 12,
+        "nominal_level": "80",
+        "n": 8592,
+        "coverage": 0.8012104283054003,
+        "deviation_pp": 0.12104283054003018,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "load",
+        "horizon_h": 12,
+        "nominal_level": "90",
+        "n": 8592,
+        "coverage": 0.8932728119180633,
+        "deviation_pp": -0.672718808193673,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "load",
+        "horizon_h": 24,
+        "nominal_level": "50",
+        "n": 8592,
+        "coverage": 0.5027932960893855,
+        "deviation_pp": 0.27932960893854997,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "load",
+        "horizon_h": 24,
+        "nominal_level": "80",
+        "n": 8592,
+        "coverage": 0.7986499068901304,
+        "deviation_pp": -0.13500931098696656,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "load",
+        "horizon_h": 24,
+        "nominal_level": "90",
+        "n": 8592,
+        "coverage": 0.8867551210428305,
+        "deviation_pp": -1.3244878957169526,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "price",
+        "horizon_h": 1,
+        "nominal_level": "50",
+        "n": 8592,
+        "coverage": 0.4991852886405959,
+        "deviation_pp": -0.08147113594040856,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "price",
+        "horizon_h": 1,
+        "nominal_level": "80",
+        "n": 8592,
+        "coverage": 0.7989990689013036,
+        "deviation_pp": -0.10009310986964781,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "price",
+        "horizon_h": 1,
+        "nominal_level": "90",
+        "n": 8592,
+        "coverage": 0.8992085661080075,
+        "deviation_pp": -0.07914338919925434,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "price",
+        "horizon_h": 6,
+        "nominal_level": "50",
+        "n": 8592,
+        "coverage": 0.4988361266294227,
+        "deviation_pp": -0.1163873370577273,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "price",
+        "horizon_h": 6,
+        "nominal_level": "80",
+        "n": 8592,
+        "coverage": 0.7977188081936686,
+        "deviation_pp": -0.22811918063314618,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "price",
+        "horizon_h": 6,
+        "nominal_level": "90",
+        "n": 8592,
+        "coverage": 0.8965316573556797,
+        "deviation_pp": -0.3468342644320277,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "price",
+        "horizon_h": 12,
+        "nominal_level": "50",
+        "n": 8592,
+        "coverage": 0.4979050279329609,
+        "deviation_pp": -0.20949720670391248,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "price",
+        "horizon_h": 12,
+        "nominal_level": "80",
+        "n": 8592,
+        "coverage": 0.7952746741154563,
+        "deviation_pp": -0.4725325884543774,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "price",
+        "horizon_h": 12,
+        "nominal_level": "90",
+        "n": 8592,
+        "coverage": 0.8933891992551211,
+        "deviation_pp": -0.6610800744878964,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "price",
+        "horizon_h": 24,
+        "nominal_level": "50",
+        "n": 8592,
+        "coverage": 0.4979050279329609,
+        "deviation_pp": -0.20949720670391248,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "price",
+        "horizon_h": 24,
+        "nominal_level": "80",
+        "n": 8592,
+        "coverage": 0.7900372439478585,
+        "deviation_pp": -0.9962756052141586,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "price",
+        "horizon_h": 24,
+        "nominal_level": "90",
+        "n": 8592,
+        "coverage": 0.8876862197392924,
+        "deviation_pp": -1.2313780260707619,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "pv",
+        "horizon_h": 1,
+        "nominal_level": "50",
+        "n": 8592,
+        "coverage": 0.519669459962756,
+        "deviation_pp": 1.9669459962756042,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "pv",
+        "horizon_h": 1,
+        "nominal_level": "80",
+        "n": 8592,
+        "coverage": 0.8059823091247672,
+        "deviation_pp": 0.598230912476716,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "pv",
+        "horizon_h": 1,
+        "nominal_level": "90",
+        "n": 8592,
+        "coverage": 0.9063081936685289,
+        "deviation_pp": 0.6308193668528861,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "pv",
+        "horizon_h": 6,
+        "nominal_level": "50",
+        "n": 8592,
+        "coverage": 0.5157122905027933,
+        "deviation_pp": 1.5712290502793325,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "pv",
+        "horizon_h": 6,
+        "nominal_level": "80",
+        "n": 8592,
+        "coverage": 0.805633147113594,
+        "deviation_pp": 0.5633147113593973,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "pv",
+        "horizon_h": 6,
+        "nominal_level": "90",
+        "n": 8592,
+        "coverage": 0.9061918063314711,
+        "deviation_pp": 0.6191806331471095,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "pv",
+        "horizon_h": 12,
+        "nominal_level": "50",
+        "n": 8592,
+        "coverage": 0.5173417132216015,
+        "deviation_pp": 1.7341713221601496,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "pv",
+        "horizon_h": 12,
+        "nominal_level": "80",
+        "n": 8592,
+        "coverage": 0.8057495344506518,
+        "deviation_pp": 0.5749534450651739,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "pv",
+        "horizon_h": 12,
+        "nominal_level": "90",
+        "n": 8592,
+        "coverage": 0.9063081936685289,
+        "deviation_pp": 0.6308193668528861,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "pv",
+        "horizon_h": 24,
+        "nominal_level": "50",
+        "n": 8592,
+        "coverage": 0.5238594040968343,
+        "deviation_pp": 2.385940409683429,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "pv",
+        "horizon_h": 24,
+        "nominal_level": "80",
+        "n": 8592,
+        "coverage": 0.8059823091247672,
+        "deviation_pp": 0.598230912476716,
+        "passes_3pp_rule": true
+      },
+      {
+        "variable": "pv",
+        "horizon_h": 24,
+        "nominal_level": "90",
+        "n": 8592,
+        "coverage": 0.9063081936685289,
+        "deviation_pp": 0.6308193668528861,
+        "passes_3pp_rule": true
+      }
+    ],
+    "n_checks": 36,
+    "all_pass_3pp": true,
+    "max_abs_deviation_pp": 2.385940409683429
+  },
+  "trajectories": {
+    "n_cells": 18,
+    "cells": [
+      {
+        "cell": "A1B0C1",
+        "rows": 8592,
+        "all_solver_status_optimal": true,
+        "max_abs_energy_balance_residual_kwh": 1.7763568394002505e-15,
+        "max_abs_soc_transition_residual_kwh": 2.220446049250313e-16,
+        "max_charge_discharge_overlap_kw": 0.0,
+        "max_charge_plus_discharge_excess_kw": 0.0
+      },
+      {
+        "cell": "A1B0C2",
+        "rows": 8592,
+        "all_solver_status_optimal": true,
+        "max_abs_energy_balance_residual_kwh": 1.7763568394002505e-15,
+        "max_abs_soc_transition_residual_kwh": 2.220446049250313e-16,
+        "max_charge_discharge_overlap_kw": 0.0,
+        "max_charge_plus_discharge_excess_kw": 0.0
+      },
+      {
+        "cell": "A1B0C3",
+        "rows": 8592,
+        "all_solver_status_optimal": true,
+        "max_abs_energy_balance_residual_kwh": 1.7763568394002505e-15,
+        "max_abs_soc_transition_residual_kwh": 2.220446049250313e-16,
+        "max_charge_discharge_overlap_kw": 0.0,
+        "max_charge_plus_discharge_excess_kw": 0.0
+      },
+      {
+        "cell": "A1B1C1",
+        "rows": 8592,
+        "all_solver_status_optimal": true,
+        "max_abs_energy_balance_residual_kwh": 1.7763568394002505e-15,
+        "max_abs_soc_transition_residual_kwh": 2.220446049250313e-16,
+        "max_charge_discharge_overlap_kw": 0.0,
+        "max_charge_plus_discharge_excess_kw": 0.0
+      },
+      {
+        "cell": "A1B1C2",
+        "rows": 8592,
+        "all_solver_status_optimal": true,
+        "max_abs_energy_balance_residual_kwh": 1.7763568394002505e-15,
+        "max_abs_soc_transition_residual_kwh": 2.220446049250313e-16,
+        "max_charge_discharge_overlap_kw": 0.0,
+        "max_charge_plus_discharge_excess_kw": 0.0
+      },
+      {
+        "cell": "A1B1C3",
+        "rows": 8592,
+        "all_solver_status_optimal": true,
+        "max_abs_energy_balance_residual_kwh": 1.7763568394002505e-15,
+        "max_abs_soc_transition_residual_kwh": 2.220446049250313e-16,
+        "max_charge_discharge_overlap_kw": 0.0,
+        "max_charge_plus_discharge_excess_kw": 0.0
+      },
+      {
+        "cell": "A2B0C1",
+        "rows": 8592,
+        "all_solver_status_optimal": true,
+        "max_abs_energy_balance_residual_kwh": 1.7763568394002505e-15,
+        "max_abs_soc_transition_residual_kwh": 2.220446049250313e-16,
+        "max_charge_discharge_overlap_kw": 0.0,
+        "max_charge_plus_discharge_excess_kw": 0.0
+      },
+      {
+        "cell": "A2B0C2",
+        "rows": 8592,
+        "all_solver_status_optimal": true,
+        "max_abs_energy_balance_residual_kwh": 1.7763568394002505e-15,
+        "max_abs_soc_transition_residual_kwh": 2.220446049250313e-16,
+        "max_charge_discharge_overlap_kw": 0.0,
+        "max_charge_plus_discharge_excess_kw": 0.0
+      },
+      {
+        "cell": "A2B0C3",
+        "rows": 8592,
+        "all_solver_status_optimal": true,
+        "max_abs_energy_balance_residual_kwh": 1.7763568394002505e-15,
+        "max_abs_soc_transition_residual_kwh": 2.220446049250313e-16,
+        "max_charge_discharge_overlap_kw": 0.0,
+        "max_charge_plus_discharge_excess_kw": 0.0
+      },
+      {
+        "cell": "A2B1C1",
+        "rows": 8592,
+        "all_solver_status_optimal": true,
+        "max_abs_energy_balance_residual_kwh": 1.7763568394002505e-15,
+        "max_abs_soc_transition_residual_kwh": 2.220446049250313e-16,
+        "max_charge_discharge_overlap_kw": 0.0,
+        "max_charge_plus_discharge_excess_kw": 0.0
+      },
+      {
+        "cell": "A2B1C2",
+        "rows": 8592,
+        "all_solver_status_optimal": true,
+        "max_abs_energy_balance_residual_kwh": 1.7763568394002505e-15,
+        "max_abs_soc_transition_residual_kwh": 2.220446049250313e-16,
+        "max_charge_discharge_overlap_kw": 0.0,
+        "max_charge_plus_discharge_excess_kw": 0.0
+      },
+      {
+        "cell": "A2B1C3",
+        "rows": 8592,
+        "all_solver_status_optimal": true,
+        "max_abs_energy_balance_residual_kwh": 1.7763568394002505e-15,
+        "max_abs_soc_transition_residual_kwh": 2.220446049250313e-16,
+        "max_charge_discharge_overlap_kw": 0.0,
+        "max_charge_plus_discharge_excess_kw": 0.0
+      },
+      {
+        "cell": "A3B0C1",
+        "rows": 8592,
+        "all_solver_status_optimal": true,
+        "max_abs_energy_balance_residual_kwh": 1.7763568394002505e-15,
+        "max_abs_soc_transition_residual_kwh": 2.220446049250313e-16,
+        "max_charge_discharge_overlap_kw": 0.0,
+        "max_charge_plus_discharge_excess_kw": 0.0
+      },
+      {
+        "cell": "A3B0C2",
+        "rows": 8592,
+        "all_solver_status_optimal": true,
+        "max_abs_energy_balance_residual_kwh": 1.7763568394002505e-15,
+        "max_abs_soc_transition_residual_kwh": 2.220446049250313e-16,
+        "max_charge_discharge_overlap_kw": 0.0,
+        "max_charge_plus_discharge_excess_kw": 0.0
+      },
+      {
+        "cell": "A3B0C3",
+        "rows": 8592,
+        "all_solver_status_optimal": true,
+        "max_abs_energy_balance_residual_kwh": 1.7763568394002505e-15,
+        "max_abs_soc_transition_residual_kwh": 2.220446049250313e-16,
+        "max_charge_discharge_overlap_kw": 0.0,
+        "max_charge_plus_discharge_excess_kw": 0.0
+      },
+      {
+        "cell": "A3B1C1",
+        "rows": 8592,
+        "all_solver_status_optimal": true,
+        "max_abs_energy_balance_residual_kwh": 1.7763568394002505e-15,
+        "max_abs_soc_transition_residual_kwh": 2.220446049250313e-16,
+        "max_charge_discharge_overlap_kw": 0.0,
+        "max_charge_plus_discharge_excess_kw": 0.0
+      },
+      {
+        "cell": "A3B1C2",
+        "rows": 8592,
+        "all_solver_status_optimal": true,
+        "max_abs_energy_balance_residual_kwh": 1.7763568394002505e-15,
+        "max_abs_soc_transition_residual_kwh": 2.220446049250313e-16,
+        "max_charge_discharge_overlap_kw": 0.0,
+        "max_charge_plus_discharge_excess_kw": 0.0
+      },
+      {
+        "cell": "A3B1C3",
+        "rows": 8592,
+        "all_solver_status_optimal": true,
+        "max_abs_energy_balance_residual_kwh": 1.7763568394002505e-15,
+        "max_abs_soc_transition_residual_kwh": 2.220446049250313e-16,
+        "max_charge_discharge_overlap_kw": 0.0,
+        "max_charge_plus_discharge_excess_kw": 0.0
+      }
+    ],
+    "all_optimal": true,
+    "max_abs_energy_balance_residual_kwh": 1.7763568394002505e-15,
+    "max_abs_soc_transition_residual_kwh": 2.220446049250313e-16,
+    "max_charge_discharge_overlap_kw": 0.0,
+    "max_charge_plus_discharge_excess_kw": 0.0
+  },
+  "input_equality_tolerance": 1e-12,
+  "physical_feasibility_tolerance": 1e-08
+}

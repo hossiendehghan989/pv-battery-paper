@@ -1,0 +1,14 @@
+{
+  "candidate_count": 7,
+  "gate_assessment_count": 49,
+  "status_counts_after_reviewer2_qc": {
+    "not_attempted": 24,
+    "fail": 13,
+    "pass": 12
+  },
+  "qa_adjustments": 3,
+  "eligible_candidate_count": 0,
+  "eligible_count": 0,
+  "source_matrix": "site_gate_research_matrix.csv",
+  "final_matrix": "site_gate_final_matrix.csv"
+}

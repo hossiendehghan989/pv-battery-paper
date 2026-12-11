@@ -1,0 +1,14 @@
+{
+  "candidate_count": 7,
+  "gate_assessment_count": 49,
+  "eligible_candidate_count": 0,
+  "eligible_count": 0,
+  "fail_by_gate": {
+    "1": 2,
+    "3": 2,
+    "4": 2,
+    "5": 1,
+    "7": 6
+  },
+  "not_attempted_count": 21
+}
