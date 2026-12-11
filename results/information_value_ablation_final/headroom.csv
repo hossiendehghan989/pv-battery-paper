@@ -1,0 +1,5 @@
+step,method,total_cost_eur,saving_vs_no_battery_eur,share_of_oracle_vs_no_battery_saving_pct
+no_battery,no_battery,1478.4413017099998,0.0,0.0
+stateful_rule,stateful_rule,1461.0552796615427,17.386022048457107,35.390504042096296
+best_implementable_cell,A2B1C1,1432.4113713447027,46.029930365297105,93.69724898025326
+oracle,A3B1C3,1429.31506709131,49.12623461868975,100.0

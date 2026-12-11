@@ -1,0 +1,538 @@
+{
+  "legacy_hours": 8592,
+  "divergent_hours": 226,
+  "divergent_hour_of_day_counts": {
+    "11": 13,
+    "12": 44,
+    "13": 67,
+    "14": 57,
+    "15": 35,
+    "16": 10
+  },
+  "all_divergences_in_hours_11_through_16": true,
+  "divergent_hours_pv_greater_than_load": 212,
+  "divergent_hours_curtailment_positive_either_trajectory": 209,
+  "divergent_hours_curtailment_positive_legacy": 193,
+  "divergent_hours_curtailment_positive_constrained": 169,
+  "hours_with_any_state_or_dispatch_difference": 260,
+  "legacy_violations_curtailment_gt_pv": 0,
+  "legacy_violations_charge_plus_discharge_gt_pmax": 0,
+  "reference_total_eur": 1439.9041159986675,
+  "partial_constrained_total_eur": 1439.337267682328,
+  "first_10_divergent_hours_lp_diagnostics": [
+    {
+      "timestamp": "2023-03-19 11:00:00",
+      "common_initial_soc": 0.24,
+      "trajectory_legacy_action": [
+        0.3374812030075191,
+        0.0
+      ],
+      "trajectory_constrained_action": [
+        0.3919999999999999,
+        0.0
+      ],
+      "controlled_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 3.166074056176154,
+        "first_action": [
+          0.3919999999999999,
+          0.0
+        ]
+      },
+      "controlled_constrained_lp": {
+        "optimal": true,
+        "objective_eur": 3.166074056176154,
+        "first_action": [
+          0.3919999999999999,
+          0.0
+        ],
+        "active_added_constraints": {
+          "first_hour": {
+            "charge_plus_discharge_le_pmax_active": false,
+            "curtail_le_pv_active": false,
+            "charge_plus_discharge_slack": 2.008,
+            "curtail_minus_pv_slack": 3.314
+          },
+          "whole_horizon": {
+            "charge_plus_discharge_le_pmax_active_hours": 0,
+            "curtail_le_pv_active_hours": 11,
+            "max_curtail_over_pv_violation": 0.0
+          }
+        }
+      },
+      "fix_legacy_action_in_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 3.166074056176154,
+        "legacy_optimal_action": true
+      },
+      "fix_constrained_action_in_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 3.166074056176154,
+        "legacy_optimal_action": true
+      }
+    },
+    {
+      "timestamp": "2023-03-19 12:00:00",
+      "common_initial_soc": 0.5606071428571432,
+      "trajectory_legacy_action": [
+        0.7458571428571431,
+        0.0
+      ],
+      "trajectory_constrained_action": [
+        1.0469999999999997,
+        0.0
+      ],
+      "controlled_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 3.166099681697099,
+        "first_action": [
+          0.7458571428571431,
+          0.0
+        ]
+      },
+      "controlled_constrained_lp": {
+        "optimal": true,
+        "objective_eur": 3.166099681697099,
+        "first_action": [
+          0.7458571428571431,
+          0.0
+        ],
+        "active_added_constraints": {
+          "first_hour": {
+            "charge_plus_discharge_le_pmax_active": false,
+            "curtail_le_pv_active": false,
+            "charge_plus_discharge_slack": 1.654142857142857,
+            "curtail_minus_pv_slack": 3.502857142857143
+          },
+          "whole_horizon": {
+            "charge_plus_discharge_le_pmax_active_hours": 0,
+            "curtail_le_pv_active_hours": 11,
+            "max_curtail_over_pv_violation": 0.0
+          }
+        }
+      },
+      "fix_legacy_action_in_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 3.166099681697099,
+        "legacy_optimal_action": true
+      },
+      "fix_constrained_action_in_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 3.166099681697099,
+        "legacy_optimal_action": true
+      }
+    },
+    {
+      "timestamp": "2023-03-19 13:00:00",
+      "common_initial_soc": 1.269171428571429,
+      "trajectory_legacy_action": [
+        0.6418571428571429,
+        0.0
+      ],
+      "trajectory_constrained_action": [
+        0.5820526315789479,
+        0.0
+      ],
+      "controlled_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 3.158641110268528,
+        "first_action": [
+          0.6418571428571429,
+          0.0
+        ]
+      },
+      "controlled_constrained_lp": {
+        "optimal": true,
+        "objective_eur": 3.158641110268528,
+        "first_action": [
+          0.6418571428571429,
+          0.0
+        ],
+        "active_added_constraints": {
+          "first_hour": {
+            "charge_plus_discharge_le_pmax_active": false,
+            "curtail_le_pv_active": false,
+            "charge_plus_discharge_slack": 1.758142857142857,
+            "curtail_minus_pv_slack": 2.944857142857143
+          },
+          "whole_horizon": {
+            "charge_plus_discharge_le_pmax_active_hours": 0,
+            "curtail_le_pv_active_hours": 11,
+            "max_curtail_over_pv_violation": 0.0
+          }
+        }
+      },
+      "fix_legacy_action_in_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 3.158641110268528,
+        "legacy_optimal_action": true
+      },
+      "fix_constrained_action_in_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 3.158641110268528,
+        "legacy_optimal_action": true
+      }
+    },
+    {
+      "timestamp": "2023-03-19 14:00:00",
+      "common_initial_soc": 1.8789357142857148,
+      "trajectory_legacy_action": [
+        0.2958571428571425,
+        0.0
+      ],
+      "trajectory_constrained_action": [
+        0.0,
+        -0.0
+      ],
+      "controlled_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 3.1522225388399563,
+        "first_action": [
+          0.2958571428571425,
+          0.0
+        ]
+      },
+      "controlled_constrained_lp": {
+        "optimal": true,
+        "objective_eur": 3.1522225388399563,
+        "first_action": [
+          0.2958571428571425,
+          0.0
+        ],
+        "active_added_constraints": {
+          "first_hour": {
+            "charge_plus_discharge_le_pmax_active": false,
+            "curtail_le_pv_active": false,
+            "charge_plus_discharge_slack": 2.1041428571428575,
+            "curtail_minus_pv_slack": 2.6948571428571424
+          },
+          "whole_horizon": {
+            "charge_plus_discharge_le_pmax_active_hours": 0,
+            "curtail_le_pv_active_hours": 11,
+            "max_curtail_over_pv_violation": 0.0
+          }
+        }
+      },
+      "fix_legacy_action_in_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 3.1522225388399563,
+        "legacy_optimal_action": true
+      },
+      "fix_constrained_action_in_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 3.1522225388399563,
+        "legacy_optimal_action": true
+      }
+    },
+    {
+      "timestamp": "2023-04-02 12:00:00",
+      "common_initial_soc": 1.18335,
+      "trajectory_legacy_action": [
+        0.4527669172932333,
+        0.0
+      ],
+      "trajectory_constrained_action": [
+        0.6923383458646617,
+        0.0
+      ],
+      "controlled_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 2.1976261505477983,
+        "first_action": [
+          0.4527669172932333,
+          0.0
+        ]
+      },
+      "controlled_constrained_lp": {
+        "optimal": true,
+        "objective_eur": 2.1976261505477983,
+        "first_action": [
+          0.4527669172932333,
+          0.0
+        ],
+        "active_added_constraints": {
+          "first_hour": {
+            "charge_plus_discharge_le_pmax_active": false,
+            "curtail_le_pv_active": false,
+            "charge_plus_discharge_slack": 1.9472330827067665,
+            "curtail_minus_pv_slack": 2.0387669172932337
+          },
+          "whole_horizon": {
+            "charge_plus_discharge_le_pmax_active_hours": 0,
+            "curtail_le_pv_active_hours": 11,
+            "max_curtail_over_pv_violation": 0.0
+          }
+        }
+      },
+      "fix_legacy_action_in_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 2.1976261505477983,
+        "legacy_optimal_action": true
+      },
+      "fix_constrained_action_in_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 2.1976261505477983,
+        "legacy_optimal_action": true
+      }
+    },
+    {
+      "timestamp": "2023-04-02 13:00:00",
+      "common_initial_soc": 1.6134785714285715,
+      "trajectory_legacy_action": [
+        0.2395714285714283,
+        0.0
+      ],
+      "trajectory_constrained_action": [
+        0.3357142857142859,
+        0.0
+      ],
+      "controlled_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 2.200184121374866,
+        "first_action": [
+          0.5752857142857144,
+          0.0
+        ]
+      },
+      "controlled_constrained_lp": {
+        "optimal": true,
+        "objective_eur": 2.200184121374866,
+        "first_action": [
+          0.23957142857142835,
+          0.0
+        ],
+        "active_added_constraints": {
+          "first_hour": {
+            "charge_plus_discharge_le_pmax_active": false,
+            "curtail_le_pv_active": false,
+            "charge_plus_discharge_slack": 2.1604285714285716,
+            "curtail_minus_pv_slack": 1.850571428571428
+          },
+          "whole_horizon": {
+            "charge_plus_discharge_le_pmax_active_hours": 0,
+            "curtail_le_pv_active_hours": 11,
+            "max_curtail_over_pv_violation": 0.0
+          }
+        }
+      },
+      "fix_legacy_action_in_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 2.200184121374866,
+        "legacy_optimal_action": true
+      },
+      "fix_constrained_action_in_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 2.200184121374866,
+        "legacy_optimal_action": true
+      }
+    },
+    {
+      "timestamp": "2023-04-02 14:00:00",
+      "common_initial_soc": 1.8410714285714285,
+      "trajectory_legacy_action": [
+        0.3357142857142859,
+        0.0
+      ],
+      "trajectory_constrained_action": [
+        0.0,
+        -0.0
+      ],
+      "controlled_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 2.197788407089152,
+        "first_action": [
+          0.33571428571428596,
+          0.0
+        ]
+      },
+      "controlled_constrained_lp": {
+        "optimal": true,
+        "objective_eur": 2.197788407089152,
+        "first_action": [
+          0.33571428571428596,
+          0.0
+        ],
+        "active_added_constraints": {
+          "first_hour": {
+            "charge_plus_discharge_le_pmax_active": false,
+            "curtail_le_pv_active": false,
+            "charge_plus_discharge_slack": 2.064285714285714,
+            "curtail_minus_pv_slack": 1.9767142857142859
+          },
+          "whole_horizon": {
+            "charge_plus_discharge_le_pmax_active_hours": 0,
+            "curtail_le_pv_active_hours": 11,
+            "max_curtail_over_pv_violation": 0.0
+          }
+        }
+      },
+      "fix_legacy_action_in_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 2.197788407089152,
+        "legacy_optimal_action": true
+      },
+      "fix_constrained_action_in_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 2.197788407089152,
+        "legacy_optimal_action": true
+      }
+    },
+    {
+      "timestamp": "2023-04-06 12:00:00",
+      "common_initial_soc": 0.7036,
+      "trajectory_legacy_action": [
+        1.3280526315789476,
+        0.0
+      ],
+      "trajectory_constrained_action": [
+        1.1616240601503758,
+        0.0
+      ],
+      "controlled_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 1.723281104274973,
+        "first_action": [
+          1.1616240601503758,
+          0.0
+        ]
+      },
+      "controlled_constrained_lp": {
+        "optimal": true,
+        "objective_eur": 1.723281104274973,
+        "first_action": [
+          1.1616240601503758,
+          0.0
+        ],
+        "active_added_constraints": {
+          "first_hour": {
+            "charge_plus_discharge_le_pmax_active": false,
+            "curtail_le_pv_active": false,
+            "charge_plus_discharge_slack": 1.2383759398496241,
+            "curtail_minus_pv_slack": 3.656624060150376
+          },
+          "whole_horizon": {
+            "charge_plus_discharge_le_pmax_active_hours": 0,
+            "curtail_le_pv_active_hours": 10,
+            "max_curtail_over_pv_violation": 0.0
+          }
+        }
+      },
+      "fix_legacy_action_in_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 1.723281104274973,
+        "legacy_optimal_action": true
+      },
+      "fix_constrained_action_in_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 1.723281104274973,
+        "legacy_optimal_action": true
+      }
+    },
+    {
+      "timestamp": "2023-04-06 13:00:00",
+      "common_initial_soc": 1.96525,
+      "trajectory_legacy_action": [
+        0.0,
+        0.0
+      ],
+      "trajectory_constrained_action": [
+        0.1664285714285718,
+        0.0
+      ],
+      "controlled_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 1.7100005779591834,
+        "first_action": [
+          0.2050000000000002,
+          0.0
+        ]
+      },
+      "controlled_constrained_lp": {
+        "optimal": true,
+        "objective_eur": 1.7100005779591834,
+        "first_action": [
+          0.0,
+          0.0
+        ],
+        "active_added_constraints": {
+          "first_hour": {
+            "charge_plus_discharge_le_pmax_active": false,
+            "curtail_le_pv_active": false,
+            "charge_plus_discharge_slack": 2.4,
+            "curtail_minus_pv_slack": 2.45
+          },
+          "whole_horizon": {
+            "charge_plus_discharge_le_pmax_active_hours": 0,
+            "curtail_le_pv_active_hours": 10,
+            "max_curtail_over_pv_violation": 0.0
+          }
+        }
+      },
+      "fix_legacy_action_in_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 1.7100005779591834,
+        "legacy_optimal_action": true
+      },
+      "fix_constrained_action_in_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 1.7100005779591834,
+        "legacy_optimal_action": true
+      }
+    },
+    {
+      "timestamp": "2023-04-07 11:00:00",
+      "common_initial_soc": 0.2399999999999999,
+      "trajectory_legacy_action": [
+        0.7307669172932336,
+        0.0
+      ],
+      "trajectory_constrained_action": [
+        0.7623383458646622,
+        0.0
+      ],
+      "controlled_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 2.0283439673361974,
+        "first_action": [
+          0.7307669172932337,
+          0.0
+        ]
+      },
+      "controlled_constrained_lp": {
+        "optimal": true,
+        "objective_eur": 2.0283439673361974,
+        "first_action": [
+          0.7307669172932337,
+          0.0
+        ],
+        "active_added_constraints": {
+          "first_hour": {
+            "charge_plus_discharge_le_pmax_active": false,
+            "curtail_le_pv_active": false,
+            "charge_plus_discharge_slack": 1.669233082706766,
+            "curtail_minus_pv_slack": 2.4147669172932336
+          },
+          "whole_horizon": {
+            "charge_plus_discharge_le_pmax_active_hours": 0,
+            "curtail_le_pv_active_hours": 10,
+            "max_curtail_over_pv_violation": 0.0
+          }
+        }
+      },
+      "fix_legacy_action_in_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 2.0283439673361974,
+        "legacy_optimal_action": true
+      },
+      "fix_constrained_action_in_legacy_lp": {
+        "optimal": true,
+        "objective_eur": 2.0283439673361974,
+        "legacy_optimal_action": true
+      }
+    }
+  ],
+  "both_actions_on_legacy_optimal_face_for_all_first_10": true,
+  "degeneracy_hypothesis_supported": true,
+  "diagnosis": "supported",
+  "diagnosis_note": "Action divergence counts use charge/discharge controls; SOC/dispatch differences may persist after changed controls. Controlled first-10-hour evidence supports non-unique legacy optima when both tested actions attain the legacy optimum; it does not prove every annual divergence has the same cause."
+}

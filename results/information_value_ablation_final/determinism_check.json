@@ -1,0 +1,15 @@
+{
+  "cell": "A1B1C1",
+  "run_1_total_cost_eur": 1439.805891988442,
+  "run_2_total_cost_eur": 1439.805891988442,
+  "run_1_float_hex": "0x1.67f393bbfd9dep+10",
+  "run_2_float_hex": "0x1.67f393bbfd9dep+10",
+  "byte_identical_total_costs": true,
+  "tie_break": {
+    "throughput_perturbation_eur_per_kwh": 1e-10,
+    "time_order_perturbation": 1e-12,
+    "direction_order_perturbation": 1e-13,
+    "highs_threads": 1,
+    "highs_random_seed": 20231025
+  }
+}

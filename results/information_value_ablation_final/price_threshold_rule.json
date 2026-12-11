@@ -1,0 +1,63 @@
+{
+  "thresholds": {
+    "calibration_days": 60,
+    "charge_percentile": 10,
+    "charge_eur_per_kwh": 0.018,
+    "discharge_percentile": 80,
+    "discharge_eur_per_kwh": 0.14610800000000002,
+    "calibration_grid_percentiles": [
+      10,
+      20,
+      30,
+      40,
+      50,
+      60,
+      70,
+      80,
+      90
+    ]
+  },
+  "training_best_cost_eur": 367.23416473567625,
+  "evaluation_days": 305,
+  "evaluation_start": "2023-03-02 00:00:00",
+  "evaluation_end": "2023-12-31 23:00:00",
+  "initial_soc_at_test_start_kwh": 1.2,
+  "terminal_soc_kwh": 2.16,
+  "price_threshold_rule_test": {
+    "method": "price_threshold_rule_calibrated",
+    "hours": 7320,
+    "days": 305,
+    "energy_cost_eur": 1138.6511092732171,
+    "degradation_proxy_eur": 1.3381236754155126,
+    "total_cost_eur": 1139.9892329486327,
+    "grid_import_kwh": 12703.18849118421,
+    "curtailment_kwh": 945.1030886426593,
+    "throughput_kwh": 133.81236754155125,
+    "min_soc_kwh": 0.24,
+    "max_soc_kwh": 2.16,
+    "max_energy_balance_residual": 8.881784197001252e-16,
+    "max_soc_residual_including_initial_state": 2.220446049250313e-16,
+    "curtail_gt_realized_pv_hours": 0,
+    "simultaneous_charge_discharge_hours": 0
+  },
+  "no_battery_same_test_window": {
+    "method": "no_battery_same_test_window",
+    "hours": 7320,
+    "days": 305,
+    "energy_cost_eur": 1148.2660786499998,
+    "degradation_proxy_eur": 0.0,
+    "total_cost_eur": 1148.2660786499998,
+    "grid_import_kwh": 12748.509000000002,
+    "curtailment_kwh": 998.24,
+    "throughput_kwh": 0.0,
+    "min_soc_kwh": 1.2,
+    "max_soc_kwh": 1.2,
+    "max_energy_balance_residual": 8.881784197001252e-16,
+    "max_soc_residual_including_initial_state": 0.0,
+    "curtail_gt_realized_pv_hours": 0,
+    "simultaneous_charge_discharge_hours": 0
+  },
+  "worse_than_no_battery": false,
+  "headline_eligible": false,
+  "policy_note": "Thresholds are selected on the first 60 days only, frozen, then tested on the remaining 305 days; this heuristic is excluded from headline ranking regardless of outcome."
+}

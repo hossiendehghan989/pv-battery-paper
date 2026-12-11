@@ -1,0 +1,42 @@
+{
+  "rankings_by_degradation_eur_per_kwh": {
+    "0.0": [
+      "A3B1C3",
+      "A2B1C1",
+      "A2B0C1",
+      "A1B1C1",
+      "stateful_rule"
+    ],
+    "0.005": [
+      "A3B1C3",
+      "A2B1C1",
+      "A2B0C1",
+      "A1B1C1",
+      "stateful_rule"
+    ],
+    "0.01": [
+      "A3B1C3",
+      "A2B1C1",
+      "A2B0C1",
+      "A1B1C1",
+      "stateful_rule"
+    ],
+    "0.02": [
+      "A3B1C3",
+      "A2B1C1",
+      "A2B0C1",
+      "A1B1C1",
+      "stateful_rule"
+    ],
+    "0.05": [
+      "A3B1C3",
+      "A2B1C1",
+      "A1B1C1",
+      "A2B0C1",
+      "stateful_rule"
+    ]
+  },
+  "note": "Ranks cover four key LP cells and the fixed stateful-rule trajectory; the heuristic is excluded.",
+  "any_full_ranking_change": true,
+  "top_two_order_ever_changes": false
+}

@@ -1,0 +1,56 @@
+{
+  "experiment": "corrected physical three-axis information-value ablation",
+  "seed": 20231025,
+  "evaluation_hours": 8592,
+  "evaluation_days": 358,
+  "battery": {
+    "capacity_kwh": 2.4,
+    "power_kw": 2.4,
+    "eta_charge": 0.95,
+    "eta_discharge": 0.95,
+    "soc_fraction_min": 0.1,
+    "soc_fraction_max": 0.9,
+    "initial_soc_fraction": 0.5,
+    "export": false
+  },
+  "degradation_proxy_eur_per_kwh": 0.01,
+  "price_publication_hour_local_assumption": 13,
+  "axes": {
+    "A1": "history_only",
+    "A2": "known_day_ahead",
+    "A3": "oracle_price",
+    "B0": "no_current_nowcast",
+    "B1": "current_nowcast",
+    "C1": "seven_day_mean",
+    "C2": "persistence",
+    "C3": "oracle_future_pv_load"
+  },
+  "terminal_rule": "SOC lower bound only; executed state is carried continuously",
+  "execution_rule": "realized discharge is clipped to net-load deficit to prevent export and battery dumping mislabeled as PV curtailment",
+  "tie_break": {
+    "throughput_perturbation_eur_per_kwh": 1e-10,
+    "time_order_perturbation": 1e-12,
+    "direction_order_perturbation": 1e-13,
+    "highs_threads": 1,
+    "highs_random_seed": 20231025
+  },
+  "solver": "SciPy linprog / HiGHS; pinned dependencies in requirements.txt; one solver thread",
+  "bootstrap": {
+    "type": "paired moving-block bootstrap",
+    "block_days": [
+      7,
+      14
+    ],
+    "resamples": 5000,
+    "seed": 20231025,
+    "IID_intervals_used": false
+  },
+  "results_folder": "results/information_value_ablation_final",
+  "source_data_sha256": "5716257f4ae6fcfc3b3851d7725ef284183ab715d83af63bb9a187aca39eddce",
+  "audit": {
+    "divergent_action_hours": 226,
+    "diagnosis": "supported"
+  },
+  "historical_zero_price_mismatches": 10,
+  "outputs_overwritten": false
+}
