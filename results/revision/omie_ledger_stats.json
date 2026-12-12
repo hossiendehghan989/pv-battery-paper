@@ -1,0 +1,30 @@
+{
+  "manifest_files": 362,
+  "manifest_verified": 362,
+  "manifest_failed": [],
+  "extra_version_files": {
+    "marginalpdbcpt_20230121.3": {
+      "bytes": 645,
+      "sha256": "5193c78dc0e8b3d54a5cc08137f4d89e5572e3527e226c2ac278bc72a520bd73"
+    },
+    "marginalpdbcpt_20230223.2": {
+      "bytes": 713,
+      "sha256": "bd2577c30918b6c940fa104c4f14822ae03a2789d95dc3c6777bce05993db627"
+    },
+    "marginalpdbcpt_20230528.2": {
+      "bytes": 659,
+      "sha256": "1499ae5d9979dd8d66a4a0df997423da6e688023e38b42676aa117eec3c04f68"
+    }
+  },
+  "retrieved_utc": "2026-12-12T00:06:00+00:00",
+  "ledger_rows": 8760,
+  "exact_matches": 8760,
+  "zero_price_rows": 70,
+  "zero_rows_mapping_to_omie_zero": 70,
+  "rows_label_date_differs_from_delivery_date": 217,
+  "periods_per_day": {
+    "2023-03-26": 23,
+    "2023-10-29": 25,
+    "all_other_days": 24
+  }
+}

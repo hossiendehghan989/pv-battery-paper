@@ -10,7 +10,7 @@ The package supports describing raw/1000 as a physically motivated working inter
 
 Do not claim a new universally superior optimizer, global optimality, verified retail-bill savings, external or multi-site validation, conditional or distributional calibration, validated battery aging, completed dependent-scenario stochastic MPC, or deployment superiority.
 
-Do not use the unqualified word “calibrated.” Use “passes the pooled inclusive-coverage criterion” and state that subgroup PV-positive coverage is under-nominal. Do not silently correct OMIE period/timezone/DST semantics or source units.
+Do not use the unqualified word “calibrated.” Use “passes the pooled inclusive-coverage criterion” and state that subgroup PV-positive coverage is under-nominal. OMIE price period/timezone/DST semantics are ledger-verified (2026-12-12: exact period sequence on fixed UTC+1 labels; `data/external/omie_2023_price_ledger.csv`) and may be stated as such for the price column only; do not extend that claim to the PV/load label clock or to source units, which remain unconfirmed.
 
 ## Source priority
 

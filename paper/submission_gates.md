@@ -15,7 +15,7 @@ The current manuscript is a protocol-aware probabilistic forecast benchmark and 
 | Source provenance | Partially closed | Zenodo v1.1, DOI, Data in Brief, license, cleaned input, and hashes are recorded. Raw workbooks and daily OMIE files are omitted from the review archive; manifest permits re-download. |
 | PV/load unit and interval meaning | Open | Source metadata conflict between kWh and kW. Raw/1000 is a working physical interpretation, not author confirmation. Obtain unit, scale, averaging/energy, and interval confirmation. |
 | OMIE price conversion | Closed as arithmetic | EUR/MWh to EUR/kWh division by 1,000 is correct under the declared model convention. |
-| OMIE period/timezone/DST mapping | Open | 62/70 zero rows match the same Portugal period and 8 match the next period; no blanket shift is justified. Build the full 2023 machine-readable ledger and rerun price-sensitive analyses only after resolution. |
+| OMIE period/timezone/DST mapping | Closed for the price column (2026-12-12) | All 362 manifest files re-downloaded from OMIE, SHA-256/size verified 362/362; three missing delivery dates exist only as higher versions (20230121.3, 20230223.2, 20230528.2). Cleaned price column = exact OMIE Portugal period sequence, 8,760/8,760; naive labels are period starts on a fixed UTC+1 clock. Ledger: `data/external/omie_2023_price_ledger.csv`; audit: `results/revision/omie_ledger_audit.md`. Residual open items: PV/load label clock (needs source confirmation) and A2 13:00 availability assumption. Price values unchanged; no numeric rerun required. |
 | Retail tariff and bill settlement | Open | OMIE is a day-ahead market proxy. Retail tariff, network charges, taxes, export remuneration, and settlement are unavailable. No bill-saving claim is allowed. |
 | Forecast causal alignment | Closed for audited export | 8,592 common targets, origin = target − h, finite/nondecreasing quantiles, and frozen h=1/6/12/24 export were audited. |
 | Pooled empirical coverage | Closed within declared scope | All 36 selected-horizon 50/80/90% checks pass ±3 pp; maximum absolute deviation 2.385940 pp. This is marginal pooled coverage, not conditional calibration or a future guarantee. |
@@ -67,7 +67,18 @@ and evidenced in the repo. Verification of the critique:
   unit, OMIE-mapping, or aging gates.
 - Five-family decision-relevant comparison (`results/revision/forecast_family_comparison.csv`).
 
-### 1. OMIE 2023 ledger (highest value: unblocks price semantics)
+### 1. OMIE 2023 ledger — DONE 2026-12-12 (price column); residual items remain
+- Executed as scoped: 362 manifest files re-downloaded from OMIE and
+  hash-verified (362/362); three missing delivery dates fetched as higher
+  versions (20230121.3, 20230223.2, 20230528.2). Ledger
+  `data/external/omie_2023_price_ledger.csv` covers 8,760/8,760 timestamps,
+  zero unmapped; cleaned price column is the exact OMIE Portugal period
+  sequence on fixed-UTC+1 labels. Sec. 2.3 rewritten from ledger evidence.
+  Price values unchanged, so no numeric rerun was required; the period-shift
+  sensitivity now bounds hypothetical misalignment.
+- Residual, still open: PV/load label-clock semantics (source confirmation,
+  item 4) and verified 2023 price-publication times for the A2 availability
+  rule. Original acceptance text retained below for the record.
 - Data: 362 raw daily OMIE files listed in `data/external/omitted_raw_source_manifest.csv`
   (URLs/hashes recorded; files not redistributed). Re-download from OMIE; verify hashes.
 - Method: parse Portugal column per file; build machine-readable ledger with URL, hash,
