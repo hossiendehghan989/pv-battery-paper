@@ -459,7 +459,7 @@ def validate_docx(
             "DOCX visible text differs from the canonical Markdown. "
             f"Normalized lengths: source={len(normalize(source_stream))}, DOCX={len(normalize(actual))}."
         )
-    if source_counts["math"] != 135 or standalone_relations != 1 or counts["math"] != 134:
+    if source_counts["math"] != 146 or standalone_relations != 1 or counts["math"] != 145:
         raise ExportError(
             f"Unexpected math structure: source={source_counts['math']}, standalone={standalone_relations}, DOCX={counts['math']}."
         )
@@ -617,7 +617,7 @@ def main() -> int:
         title = markdown_title(source_text)
         ast = parse_source_ast(source_text)
         source_stream, source_counts, image_alts, standalone_relations = source_visible_stream(ast)
-        if source_counts["math"] != 135 or source_counts["image"] != 4 or source_counts["table"] != 5:
+        if source_counts["math"] != 146 or source_counts["image"] != 4 or source_counts["table"] != 5:
             raise ExportError(
                 f"Canonical source structure changed: {source_counts['math']} math, "
                 f"{source_counts['image']} images, {source_counts['table']} tables."
@@ -655,7 +655,7 @@ def main() -> int:
 
             print(
                 "EXPORT VALIDATED: "
-                f"title once; 135 source formulas (134 Office Math + editable >0 text); "
+                f"title once; 146 source formulas (145 Office Math + editable >0 text); "
                 f"4 images with exact alt text; 5 tables; {pages} Letter pages; "
                 f"all PDF pages rendered; source SHA-256={source_hash}."
             )

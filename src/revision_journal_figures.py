@@ -39,27 +39,34 @@ def save(fig, name):
 
 
 def fig1_family():
-    fam = pd.read_csv(RES / "forecast_family_comparison.csv")
+    fam = pd.read_csv(RES / "forecast_family_comparison_origin_updated.csv")
     fam = fam[fam.horizon_h == 24]
     order = ["adaptive_cqr", "boosted_quantile", "hour_season_empirical",
-             "seven_day_mean", "persistence"]
-    labels = ["Adaptive", "Boosted", "Hour-season", "7-day mean", "Persistence"]
-    colors = [BLUE, ORANGE, GREEN, PINK, GREY]
-    fig, axes = plt.subplots(1, 3, figsize=(7.2, 2.9), sharey=True)
+             "origin_90d_empirical", "target_hour_7day_mean", "target_hour_persistence"]
+    labels = ["Adaptive", "Boosted", "Hour-season", "Origin 90-day", "7-day mean", "Persistence"]
+    colors = [BLUE, ORANGE, GREEN, SKY, PINK, GREY]
+    fig, axes = plt.subplots(1, 3, figsize=(8.4, 3.2), sharey=True)
     for ax, var, title in zip(axes, ["pv", "load", "price"], ["PV", "Load", "Price"]):
         d = fam[fam.variable == var].set_index("model").loc[order]
-        bars = ax.bar(range(5), d.crps_skill_vs_persistence_pct, color=colors)
+        ax.bar(range(len(order)), d.crps_skill_vs_target_hour_persistence_pct, color=colors)
         ax.axhline(0, color="black", lw=0.8)
-        ax.set_xticks(range(5), labels, rotation=28, ha="right")
+        ax.set_xticks(range(len(order)), labels, rotation=34, ha="right")
+        ax.set_ylim(-30, 36)
         ax.set_title(title)
         ax.grid(axis="y", alpha=0.25)
         for x, (_, r) in enumerate(d.iterrows()):
-            if r.width90 > 0:
-                ax.annotate(f"{r.coverage90:.2f}", (x, r.crps_skill_vs_persistence_pct),
-                            textcoords="offset points", xytext=(0, 3 if r.crps_skill_vs_persistence_pct >= 0 else -11),
+            skill = float(r.crps_skill_vs_target_hour_persistence_pct)
+            if skill < -30:
+                ax.annotate(f"{skill:.0f}%*", (x, -29.5),
+                            textcoords="offset points", xytext=(0, 10),
+                            ha="center", fontsize=7.5,
+                            arrowprops={"arrowstyle": "-|>", "lw": 0.7})
+            elif r.width90 > 0:
+                ax.annotate(f"{r.coverage90:.2f}", (x, r.crps_skill_vs_target_hour_persistence_pct),
+                            textcoords="offset points", xytext=(0, 3 if r.crps_skill_vs_target_hour_persistence_pct >= 0 else -11),
                             ha="center", fontsize=7.5)
     axes[0].set_ylabel("CRPS skill vs persistence at h = 24 h (%)")
-    fig.suptitle("Number above bar: 90% interval coverage (Dirac families have no interval)", y=1.02)
+    fig.suptitle("Coverage labels near distributional bars; * PV origin 90-day skill clipped at −30%", y=1.02)
     save(fig, "fig1_family_comparison.png")
 
 

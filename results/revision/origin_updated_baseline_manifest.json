@@ -1,0 +1,126 @@
+{
+  "analysis": "origin-updated baseline comparison; no model fitting",
+  "input_path": "data/cleaned_2023_hourly.csv",
+  "input_sha256": "7e5a418be422b4a28d65a36e24c49ebc64e6db0f956828238f982a3ca1cc5878",
+  "forecast_manifest_path": "results/revision/full_horizon_forecast_manifest.json",
+  "forecast_sha256": {
+    "pv": "55b6cdb3016a0482d081051646c60a7f7a47bbff732d352f4c3669ce6b381364",
+    "load": "cb527359cb90ffdf7e61ce759d30b976c5d5f8d45cf83fd7effa96299dcf3bda",
+    "price": "d3d3a50ec967cab6661e4e68f8ce28185db0e5f9d462b1345b458c4441458707"
+  },
+  "source_code_path": "src/revision_origin_updated_baselines.py",
+  "source_code_sha256": "c1f4b4a15e151ce63fe39ef53605adca73e2cd519dd18464db0ca5391c983861",
+  "outputs": {
+    "results/revision/forecast_family_comparison_origin_updated.csv": {
+      "sha256": "906a779741ed1253815c909bc81634ce5dd0320e877fc4bb837926f1ae676c0a",
+      "rows": 504
+    },
+    "results/revision/origin_updated_baseline_crps_bootstrap.csv": {
+      "sha256": "d172dd3e61f77f2e75ae0870207fc4ed96df85329dff29936b89f31d0e1b86d1",
+      "rows": 864
+    },
+    "results/revision/origin_updated_baseline_audit.md": {
+      "sha256": "a37a93283dc96a31ee7dc99ed74f1ceecc9f73ca39846a5a260de6cba16f5b1c"
+    }
+  },
+  "target_indices_inclusive": [
+    168,
+    8759
+  ],
+  "targets_per_horizon": 8592,
+  "horizons": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
+  ],
+  "quantiles": [
+    0.05,
+    0.1,
+    0.15,
+    0.2,
+    0.25,
+    0.3,
+    0.35,
+    0.4,
+    0.45,
+    0.5,
+    0.55,
+    0.6,
+    0.65,
+    0.7,
+    0.75,
+    0.8,
+    0.85,
+    0.9,
+    0.95
+  ],
+  "origin_empirical_window_hours": 2160,
+  "origin_empirical_window_rule": "max(0, origin-2159) through origin inclusive",
+  "origin_empirical_window_observed_hours_min_max": [
+    145,
+    2160
+  ],
+  "selected_horizon_reference_check": {
+    "max_abs_metric_difference": 6.50034949867262e-07,
+    "comparisons_checked": 300
+  },
+  "h24_origin_persistence_equals_target_hour_persistence": true,
+  "target_hour_reference_max_crps_horizon_spread": 0.0,
+  "bootstrap": {
+    "block_days": [
+      7,
+      14
+    ],
+    "replicates_per_block": 5000,
+    "seed_by_block_days": {
+      "7": 20261033,
+      "14": 20261040
+    },
+    "complete_target_days": 358,
+    "endpoint_count_per_block": 432,
+    "rows_per_block": 432,
+    "contrast_models": [
+      "target_hour_persistence",
+      "target_hour_7day_mean",
+      "hour_season_empirical",
+      "origin_90d_empirical",
+      "boosted_quantile",
+      "adaptive_cqr"
+    ],
+    "resampling": "paired non-circular moving blocks over complete target-day means; shared draws across endpoints",
+    "intervals": "95% percentile and 95% max-|t| simultaneous per block length, studentized by endpoint bootstrap standard error",
+    "contrast_baseline": "origin_persistence",
+    "limits": [
+      "conditional on frozen forecasts and realized 2023 path",
+      "no training or model-selection uncertainty",
+      "no inference to other years or sites",
+      "block-length and seasonal nonstationarity remain relevant"
+    ]
+  },
+  "environment": {
+    "python": "3.12.3",
+    "numpy": "2.4.6",
+    "pandas": "2.3.3"
+  }
+}
