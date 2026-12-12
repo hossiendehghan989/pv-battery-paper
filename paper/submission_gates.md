@@ -28,7 +28,7 @@ The current manuscript is a protocol-aware probabilistic forecast benchmark and 
 | Multi-site validation/inference | Blocked | No external controller, bootstrap, pooled inference, or generalization claim is permitted until at least three site-years pass all gates. |
 | Reproducibility test suite | Open: replay unresolved | A prior clean-checkout report records 477 passed from the lockfile environment; the checked-in `results/revision/full_tests.xml` and `audit_reproducibility.md` are dated 2026-10-26 and record 474. The current workspace run produced 476 passed and 1 failed of 477 under Python 3.12.3 / NumPy 2.4.6 / pandas 2.3.3 / pytest 9.2.0; the failure is in `np.allclose` on an object-dtype Series. These versions differ from `requirements.lock.txt`; the pinned-environment install stopped when disk space was exhausted. The failure cause and 474/477 discrepancy remain unresolved. Prior logs were not changed; rerun the full suite in a clean, pinned environment before closing this gate. |
 | Author metadata and declarations | Open (package prepared 2026-12-12) | Declarations file prepared (`paper/declarations.md`): data availability written, CRediT structure, competing-interest/funding placeholders, ethics justification, Elsevier AI-use disclosure statement. Still author-only: names/order, affiliations, corresponding author, ORCID, CRediT assignment, funding/COI confirmation, complete AI-tool list, final author approval. |
-| Journal formatting and submission approval | Open (export validation passed 2026-12-12) | Target journal Applied Energy. Abstract is below 250 words under a conservative token count; 7 keywords; 5 separate highlights ≤85 chars in `paper/highlights.md`, matched exactly to the manuscript; numbered references follow first citation order; equations are numbered and table captions standalone. Four separate PNGs are committed under `figures/revision/` at about 300 ppi (width 2,135–2,149 px); final standalone uploads are not yet qualified against the live guide’s 1,000-dpi rule for bitmapped line drawings and minimum width at intended print size, so provide vector or adequately resolved files before submission if these charts fall in that class. Editable DOCX and PDF were rebuilt from the canonical Markdown; `make paper-export-check` and `make paper-export` passed (75 source formulas, 4 images, 5 tables, 30 US Letter pages; all pages rendered). Final author proofreading/sign-off remains open. A graphical abstract is encouraged, not required; if supplied, follow the live dimensions and Elsevier GenAI policy. |
+| Journal formatting and submission approval | Open (export validation passed 2026-12-12) | Target journal Applied Energy. Abstract is below 250 words under a conservative token count; 7 keywords; 5 separate highlights ≤85 chars in `paper/highlights.md`, matched exactly to the manuscript; numbered references follow first citation order; equations are numbered and table captions standalone. Four separate PNGs are committed under `figures/revision/` at about 300 ppi (width 2,135–2,149 px); final standalone uploads are not yet qualified against the live guide’s 1,000-dpi rule for bitmapped line drawings and minimum width at intended print size, so provide vector or adequately resolved files before submission if these charts fall in that class. Editable DOCX and PDF were rebuilt from the canonical Markdown; `make paper-export-check` and `make paper-export` passed (75 source formulas, 4 images, 5 tables, 31 US Letter pages; all pages rendered). Final author proofreading/sign-off remains open. A graphical abstract is encouraged, not required; if supplied, follow the live dimensions and Elsevier GenAI policy. |
 
 ## Required wording boundary
 
@@ -231,9 +231,16 @@ Remaining, with acceptance criteria:
   hour-by-season policies, ideally on a full h=1..24 export without quantile
   interpolation. Acceptance: persistence contrast decomposed into forecast
   quality vs trajectory-completion handicap; clairvoyant never called a bound.
-- **CRPS construction sensitivity.** Compare fixed-tail inverse-CDF CRPS
-  rankings with a standard quantile-score approximation. Acceptance: ranking
-  stability stated per variable/horizon or CRPS claims narrowed.
+- **CRPS construction sensitivity — completed for ranking comparison (2026-12-12).**
+  The committed 360-row `results/step2b/scores.csv` was hash-verified and
+  compared using the primary exact fixed-tail inverse-CDF CRPS and the
+  equal-weight finite-grid approximation `2 × pinball_mean`. The winner is
+  unchanged for PV and price at all 24 horizons; load switches from adaptive
+  CQR to boosted quantile at h=23–24, and secondary PV-family ordering also
+  changes. Manuscript claims are now explicitly metric-specific; details and
+  reproducible calculation are in
+  `revision/crps_construction_sensitivity_2026-12-12.md`. This does not close
+  the separate 7/14-day score/coverage uncertainty gate above.
 - **Proof-stage items.** Denominator labels for scale ratios (annual vs
   delivered-panel mean load); complete reference [29] author list; decide
   arXiv reference [28] final form; consider shortening the title and the

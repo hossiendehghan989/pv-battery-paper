@@ -30,7 +30,7 @@ The exporter stops rather than silently building with a different tool version. 
 
 The script hashes the Markdown before and after export; checks the DOCX’s normalized visible text against the Pandoc Markdown parse; verifies the title appears once and matches the source H1; checks the four image descriptions, five tables, embedded image files, and equation-object count; and confirms the DOCX core title. For the PDF it checks the title metadata and visible title, all five table captions and four figure captions, Letter page dimensions, key closing sections, and the preserved `>0` relation. It also renders every PDF page with Poppler and validates each resulting page image.
 
-With the current source and toolchain, the PDF is 30 US Letter pages. The DOCX uses 8 pt table text, prevents table rows and captions from splitting, and gives the first columns of Tables 4–5 enough width for their policy labels. These are layout-only adjustments.
+With the current source and toolchain, the PDF is 31 US Letter pages. The DOCX uses 8 pt table text, prevents table rows and captions from splitting, and gives the first columns of Tables 4–5 enough width for their policy labels. These are layout-only adjustments.
 
 ## Compatibility note
 
