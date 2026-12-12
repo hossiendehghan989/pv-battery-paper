@@ -23,16 +23,16 @@ The current manuscript is a protocol-aware probabilistic forecast benchmark and 
 | Forecast-to-control evidence | Closed within declared proxy contract | Receding-horizon experiment completed 2026-12-12 (`src/revision_receding_horizon.py`, `results/revision/receding_horizon_design.md`): 8,569 h panel, five policies, realized proxy totals with paired 7-day block-bootstrap CIs. Scenario policy beats adaptive q50 by €6.84 [4.35, 9.28] but trails persistence by €8.31 [5.32, 11.44]. Bounded by interpolated trajectory completion from h=1/6/12/24 anchors and comonotonic-within-variable, independent-across-variable scenarios; market-price proxy only, no bill-saving claim. |
 | Physical execution audit | Closed for delivered paths | 20 matched paths over 8,592 hours; all 18 LP cells optimal; residuals and bounds pass the stated tolerance. This is a read-only audit, not a new rerun or global optimality result. |
 | Charge/discharge complementarity | Closed for reported parameterization (2026-12-12) | Proven for every LP optimum under λ>0, ηcηd<1, p,l≥0, free curtailment, terminal lower bound, planned prices > −0.195 €/kWh (manuscript Sec. 4); max min(c,d)=0 in all delivered paths. Binary/complementarity formulation required only for extensions outside those conditions. |
-| Aging model | Open | 0.01 EUR/kWh is a throughput proxy. No sourced cycle/temperature/calendar aging validation exists. |
-| External site-year gate | Closed negative | Zero eligible site-years. OPSD fails same-market price because 8,760 price values are missing; other candidates are failed or not_attempted under documented gates. |
+| Aging model | Bounded, not validated (2026-12-12) | λ=0.01 EUR/kWh proxy retained for comparability but shown below the sourced degradation-cost range: LFP ≈0.012–0.14 EUR/kWh (central 0.015–0.07), NMC tail ≈0.21, from PNNL-33283/PNNL-33634 cycle lives and $115–534/kWh replacement costs (`results/revision/aging_lambda_derivation.md`). Receding-horizon experiment re-run across λ∈{0.01,…,0.14}: headline contrasts shrink to zero by λ=0.03, invert by 0.05, all policies collapse to no-battery within €1.62 at λ≥0.08 (`results/revision/aging_lambda_sweep.csv`). Still open: unit chemistry/temperature/replacement cost unidentified; calendar fade not modeled; no validated aging claim permitted. |
+| External site-year gate | One eligible of eleven screened (2026-12-12) | Estonia 2023 passes all seven gates: archive md5-verified, 8,738/8,760 valid paired hours without imputation, Europe/Tallinn DST contract audited from raw files, Elering EE day-ahead price complete. Frozen-protocol benchmark on the 5,207 h contiguous segment replicates load/price 90% coverage (0.89–0.90) but PV coverage is 0.68–0.69. Ten candidates fail structurally (OPSD price missing, Madeira net load, NEM no day-ahead price, Pecan Street license/coverage, BDG2 anonymized, SERL restricted); HEMStoEC TH1 promising, full-year audit not attempted. Evidence: `results/step3b/evidence/`, benchmark `results/step3b/estonia_benchmark/`. |
 | Multi-site validation/inference | Blocked | No external controller, bootstrap, pooled inference, or generalization claim is permitted until at least three site-years pass all gates. |
 | Reproducibility test suite | Closed for current audit | 477 passed, 0 failed/error/skip, 60 pandas deprecation warnings (clean-checkout run 2026-12-12 from `requirements.lock.txt`, incl. 3 new revision-script artifact tests; smoke `SMOKE_OK cells=18`); compileall and JUnit validation succeeded. README/gates commands use relative paths only; `requirements.lock.txt` is the exact resolved set of `requirements.txt` (27 packages). |
 | Author metadata and declarations | Open (package prepared 2026-12-12) | Declarations file prepared (`paper/declarations.md`): data availability written, CRediT structure, competing-interest/funding placeholders, ethics justification, Elsevier AI-use disclosure statement. Still author-only: names/order, affiliations, corresponding author, ORCID, CRediT assignment, funding/COI confirmation, complete AI-tool list, final author approval. |
-| Journal formatting and submission approval | Open (formatting pass done 2026-12-12) | Target journal Applied Energy. Abstract 246/250 words, 7 keywords, 5 highlights ≤85 chars plus separate `paper/highlights.md`, references numbered in citation order in Elsevier style, equations numbered, standalone table captions, cover letter rewritten. Figures pass done 2026-12-12 (`revision/figures_tables_audit.md`): all five tables verified exact against results; Figs. 1–4 generated at 300 dpi from frozen tables by `src/revision_journal_figures.py` with standalone captions — binary PNGs await browser upload to `figures/revision/`. Remaining: author-produced graphical abstract (531×1328 px; AI artwork not permitted), editable .docx/.tex source, final PDF proofread, author sign-off; only then change status. |
+| Journal formatting and submission approval | Open (formatting pass done 2026-12-12) | Target journal Applied Energy. Abstract 242/250 words, 7 keywords, 5 highlights ≤85 chars plus separate `paper/highlights.md`, references numbered in citation order in Elsevier style, equations numbered, standalone table captions, cover letter rewritten. Figures pass done 2026-12-12 (`revision/figures_tables_audit.md`): all five tables verified exact against results; Figs. 1–4 generated at 300 dpi from frozen tables by `src/revision_journal_figures.py` with standalone captions — binary PNGs await browser upload to `figures/revision/`. Remaining: author-produced graphical abstract (531×1328 px; AI artwork not permitted), editable .docx/.tex source, final PDF proofread, author sign-off; only then change status. |
 
 ## Required wording boundary
 
-The following claims are permitted: “single-site, single-year benchmark”; “working W-to-kW interpretation”; “market-price proxy”; “empirical pooled coverage”; “descriptive PV-positive/exact-zero diagnostics”; “read-only physical audit”; and “zero eligible external site-years.” The following claims are not permitted: “externally validated,” “conditionally calibrated,” “globally optimal,” “verified bill saving,” “validated battery aging,” “completed stochastic MPC,” or “general controller superiority.”
+The following claims are permitted: “single-site, single-year benchmark”; “working W-to-kW interpretation”; “market-price proxy”; “empirical pooled coverage”; “descriptive PV-positive/exact-zero diagnostics”; “read-only physical audit”; “one eligible external site-year of eleven screened”; and “single-site external replication with split verdict.” The following claims are not permitted: “externally validated,” “conditionally calibrated,” “globally optimal,” “verified bill saving,” “validated battery aging,” “completed stochastic MPC,” or “general controller superiority.”
 
 ## Historical artifacts
 
@@ -154,13 +154,20 @@ and evidenced in the repo. Verification of the critique:
   attempt); Sec. 2.2 rewritten; if semantics differ from raw/1000 working scale, all
   scale-dependent quantities recomputed and versioned.
 
-### 5. Sourced aging model
-- Data: manufacturer cycle-life/throughput specification for the 2.4 kWh units or a
-  cited empirical aging model with temperature/DoD dependence; replacement cost basis.
-- Method: replace λ proxy with sourced €/kWh-throughput range; rerun λ sensitivity over
-  that range; report throughput and equivalent full cycles.
-- Acceptance: λ traceable to a named source with uncertainty range; proxy language
-  removed only then.
+### 5. Sourced aging model — bounded 2026-12-12, validation still open
+- Done: sourced €/kWh-throughput range derived from named sources (PNNL-33283,
+  PNNL-33634, BloombergNEF 2024, NREL ATB 2022; fade-dependence literature Naumann
+  2018/2020, Schimpe 2018) in `results/revision/aging_lambda_derivation.md`;
+  receding-horizon sensitivity re-run over λ∈{0.01,0.02,0.03,0.05,0.08,0.11,0.14}
+  (`src/revision_aging_lambda_sweep.py`). Finding: λ=0.01 sits below the sourced
+  range and the Sec. 5.4 headline contrasts do not survive it (zero by λ=0.03,
+  inverted by 0.05, cycling collapses at λ≥0.08). Manuscript Sec. 4/5.3/5.4,
+  abstract, discussion, and conclusion updated accordingly; proxy retained only as
+  the declared comparability baseline, explicitly labeled below-range.
+- Still open for validation: manufacturer specification or chemistry/temperature
+  identification for the actual 2.4 kWh units; calendar-vs-cycle split in the
+  objective; replacement-cost basis for this installation. “Validated battery
+  aging” remains a prohibited claim until then.
 
 ### 6. Retail tariff and settlement (only if bill claims are ever wanted)
 - Data: building's actual tariff contract: energy price structure, network charges,
