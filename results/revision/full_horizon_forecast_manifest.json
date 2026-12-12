@@ -1,0 +1,107 @@
+{
+  "code": {
+    "config": {
+      "bootstrap_blocks_days": [
+        7,
+        14
+      ],
+      "bootstrap_reps": 1000,
+      "conformal_window": 672,
+      "empirical_window_days": 90,
+      "fit_window_hours": 2160,
+      "gamma": 0.01,
+      "max_bin": 31,
+      "min_child_samples": 24,
+      "min_fit_rows": 96,
+      "n_estimators": 48,
+      "num_leaves": 15,
+      "origin_stride": 6,
+      "retrain_hours": 168,
+      "seed": 20261026,
+      "split_cal_hours": 168
+    },
+    "core_source_sha256": "769f9a81edffcc52037eb4e5a61cdd9fcfe173f4f79593d5eca1a1f26f3cc293",
+    "runner_signature": "e49916047c5b6661662c263a38a75f76d97c24fdba220766635562b02e640b56",
+    "runner_source_sha256": "e9dbcb35768f80801c108ce7aa9f7ac470195b8d021904e64f5b9bc2960d0b6d"
+  },
+  "environment": {
+    "lightgbm": "4.7.0",
+    "numpy": "2.4.6",
+    "pandas": "2.3.3",
+    "pytest": "9.2.0",
+    "python": "3.12.3",
+    "scikit-learn": "1.9.1",
+    "scipy": "1.18.1",
+    "threadpoolctl": "3.8.0"
+  },
+  "execution": {
+    "entrypoint": "step2b_run.run_variable",
+    "model_threads": 1,
+    "packages_installed": false,
+    "variable_order": [
+      "pv",
+      "load",
+      "price"
+    ],
+    "workers": 1
+  },
+  "forecast_arrays": {
+    "load": {
+      "bytes": 12182410,
+      "path": "results/revision/full_horizon_forecasts/load_forecasts.npz",
+      "runner_signature": "e49916047c5b6661662c263a38a75f76d97c24fdba220766635562b02e640b56",
+      "sha256": "cb527359cb90ffdf7e61ce759d30b976c5d5f8d45cf83fd7effa96299dcf3bda"
+    },
+    "price": {
+      "bytes": 17048688,
+      "path": "results/revision/full_horizon_forecasts/price_forecasts.npz",
+      "runner_signature": "e49916047c5b6661662c263a38a75f76d97c24fdba220766635562b02e640b56",
+      "sha256": "d3d3a50ec967cab6661e4e68f8ce28185db0e5f9d462b1345b458c4441458707"
+    },
+    "pv": {
+      "bytes": 4971441,
+      "path": "results/revision/full_horizon_forecasts/pv_forecasts.npz",
+      "runner_signature": "e49916047c5b6661662c263a38a75f76d97c24fdba220766635562b02e640b56",
+      "sha256": "55b6cdb3016a0482d081051646c60a7f7a47bbff732d352f4c3669ce6b381364"
+    }
+  },
+  "input": {
+    "file_sha256": "7e5a418be422b4a28d65a36e24c49ebc64e6db0f956828238f982a3ca1cc5878",
+    "model_columns_hash": "adc3a632cc5eb19fe7a11cd7c75f548647970878114f208ba8a4a7fa2ca17969",
+    "path": "data/cleaned_2023_hourly.csv",
+    "target_indices": [
+      168,
+      8759
+    ],
+    "targets_per_horizon": 8592
+  },
+  "parser_correction": {
+    "default_vs_round_trip": {
+      "load": {
+        "different_values": 0,
+        "max_absolute_difference": 0.0
+      },
+      "price": {
+        "different_values": 1731,
+        "max_absolute_difference": 9.999054535747565e-17
+      },
+      "pv": {
+        "different_values": 0,
+        "max_absolute_difference": 0.0
+      }
+    },
+    "explicit_float_precision": "round_trip",
+    "reason": "pandas default parsing in the current environment changed selected price floats and the model-input hash; explicit round-trip parsing reproduces the committed input hash and runner signature."
+  },
+  "scope": "Hash-verified reproduction of STEP 2b per-target arrays for the committed 2023 input.",
+  "selected_horizon_source": {
+    "horizons": [
+      1,
+      6,
+      12,
+      24
+    ],
+    "path": "results/step2c/primary_quantile_forecasts_h01_h06_h12_h24.csv.gz",
+    "sha256": "c3e930e01f15730b86ac4c9e72f1c5e908a6e693434fe17b8ba2731d5d524af7"
+  }
+}

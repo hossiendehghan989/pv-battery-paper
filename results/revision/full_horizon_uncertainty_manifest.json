@@ -1,0 +1,78 @@
+{
+  "block_days": [
+    7,
+    14
+  ],
+  "cleaned_input_sha256": "7e5a418be422b4a28d65a36e24c49ebc64e6db0f956828238f982a3ca1cc5878",
+  "complete_target_days": 358,
+  "coverage_endpoints": 216,
+  "coverage_nominal_levels": [
+    0.5,
+    0.8,
+    0.9
+  ],
+  "coverage_output": {
+    "path": "results/revision/full_horizon_coverage_block_bootstrap.csv",
+    "rows": 432,
+    "sha256": "372317ff2e81e9aa75060c6e6020c2b4cd8e8e85c777a76a597c9cbbb13c5d54"
+  },
+  "crps_endpoints": 72,
+  "crps_output": {
+    "path": "results/revision/adaptive_vs_boosted_crps_block_bootstrap.csv",
+    "rows": 144,
+    "sha256": "7a249686a63e8da9ff121771a731148d7b816bc076a5d03b373ce5a7f26d52cd"
+  },
+  "forecast_manifest_sha256": "da3e29291aa2e67e891d75c64c6081674bb63418b3840a6146dd8dfb5677c84b",
+  "horizons": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19,
+    20,
+    21,
+    22,
+    23,
+    24
+  ],
+  "limits": [
+    "conditional on frozen forecasts and realized adaptive-CQR path",
+    "no training, model-selection, or forecast-generation uncertainty",
+    "no inference to other years or sites",
+    "7/14-day blocks are sensitivity choices, not proof of correct block length",
+    "seasonal nonstationarity and dependent endpoints remain relevant"
+  ],
+  "pointwise_intervals": "95% bootstrap percentile",
+  "replicates_per_block": 5000,
+  "report_output": {
+    "path": "results/revision/full_horizon_uncertainty_assessment.md",
+    "sha256": "e464d6a38a1001297f378738ecf3033ceac2d8d6052edd9630d20ed7cb7a6bff"
+  },
+  "resampling": "non-circular moving-block counts over complete target days; identical resamples across all endpoints and both families",
+  "scope": "Conditional within-2023 temporal-block uncertainty for hash-verified frozen STEP 2b forecasts.",
+  "seed_by_block_days": {
+    "14": 20261040,
+    "7": 20261033
+  },
+  "selected_horizon_export_sha256": "c3e930e01f15730b86ac4c9e72f1c5e908a6e693434fe17b8ba2731d5d524af7",
+  "simultaneous_intervals": "95% max-|t|, studentized by each endpoint's bootstrap standard error; separate 216-coverage and 72-CRPS families per block length",
+  "variables": [
+    "pv",
+    "load",
+    "price"
+  ]
+}
