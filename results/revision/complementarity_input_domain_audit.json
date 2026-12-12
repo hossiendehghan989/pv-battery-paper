@@ -1,0 +1,171 @@
+{
+  "cleaned_series": {
+    "rows": 8760,
+    "variables": {
+      "load": {
+        "at_or_below_price_threshold_count": 0,
+        "count": 8760,
+        "min": 0.0,
+        "negative_count": 0,
+        "nonfinite_count": 0,
+        "zero_count": 4
+      },
+      "price": {
+        "at_or_below_price_threshold_count": 0,
+        "count": 8760,
+        "min": 0.0,
+        "negative_count": 0,
+        "nonfinite_count": 0,
+        "zero_count": 70
+      },
+      "pv": {
+        "at_or_below_price_threshold_count": 0,
+        "count": 8760,
+        "min": 0.0,
+        "negative_count": 0,
+        "nonfinite_count": 0,
+        "zero_count": 4046
+      }
+    }
+  },
+  "eta_charge": 0.95,
+  "eta_discharge": 0.95,
+  "horizon_hours": 24,
+  "lambda_eur_per_kwh": 0.01,
+  "lp_inputs_by_policy": {
+    "adaptive_q50_det": {
+      "load": {
+        "at_or_below_price_threshold_count": 0,
+        "count": 205656,
+        "min": 1.46726668,
+        "negative_count": 0,
+        "nonfinite_count": 0,
+        "zero_count": 0
+      },
+      "price": {
+        "at_or_below_price_threshold_count": 0,
+        "count": 205656,
+        "min": 0.0,
+        "negative_count": 0,
+        "nonfinite_count": 0,
+        "zero_count": 13
+      },
+      "pv": {
+        "at_or_below_price_threshold_count": 0,
+        "count": 205656,
+        "min": 0.0,
+        "negative_count": 0,
+        "nonfinite_count": 0,
+        "zero_count": 17459
+      }
+    },
+    "adaptive_scenario": {
+      "load": {
+        "at_or_below_price_threshold_count": 0,
+        "count": 4113120,
+        "min": 0.0,
+        "negative_count": 0,
+        "nonfinite_count": 0,
+        "zero_count": 11545
+      },
+      "price": {
+        "at_or_below_price_threshold_count": 0,
+        "count": 4113120,
+        "min": 0.0,
+        "negative_count": 0,
+        "nonfinite_count": 0,
+        "zero_count": 72723
+      },
+      "pv": {
+        "at_or_below_price_threshold_count": 0,
+        "count": 4113120,
+        "min": 0.0,
+        "negative_count": 0,
+        "nonfinite_count": 0,
+        "zero_count": 375984
+      }
+    },
+    "clairvoyant_det": {
+      "load": {
+        "at_or_below_price_threshold_count": 0,
+        "count": 205656,
+        "min": 0.0,
+        "negative_count": 0,
+        "nonfinite_count": 0,
+        "zero_count": 96
+      },
+      "price": {
+        "at_or_below_price_threshold_count": 0,
+        "count": 205656,
+        "min": 0.0,
+        "negative_count": 0,
+        "nonfinite_count": 0,
+        "zero_count": 1359
+      },
+      "pv": {
+        "at_or_below_price_threshold_count": 0,
+        "count": 205656,
+        "min": 0.0,
+        "negative_count": 0,
+        "nonfinite_count": 0,
+        "zero_count": 94406
+      }
+    },
+    "persistence_det": {
+      "load": {
+        "at_or_below_price_threshold_count": 0,
+        "count": 205656,
+        "min": 0.0,
+        "negative_count": 0,
+        "nonfinite_count": 0,
+        "zero_count": 96
+      },
+      "price": {
+        "at_or_below_price_threshold_count": 0,
+        "count": 205656,
+        "min": 0.0,
+        "negative_count": 0,
+        "nonfinite_count": 0,
+        "zero_count": 1320
+      },
+      "pv": {
+        "at_or_below_price_threshold_count": 0,
+        "count": 205656,
+        "min": 0.0,
+        "negative_count": 0,
+        "nonfinite_count": 0,
+        "zero_count": 94406
+      }
+    }
+  },
+  "origin_count": 8569,
+  "origin_end_inclusive": 8736,
+  "origin_start": 168,
+  "random_seed": 20261212,
+  "raw_price_forecast_anchors": {
+    "at_or_below_price_threshold_count": 0,
+    "count": 652992,
+    "min": -0.123718895,
+    "negative_count": 12586,
+    "nonfinite_count": 0,
+    "zero_count": 5
+  },
+  "scenario_count": 20,
+  "scope": "Input trajectories only; no LP solves, model refits, or source-data changes.",
+  "source_hashes": {
+    "cleaned_input": {
+      "path": "data/cleaned_2023_hourly.csv",
+      "sha256": "7e5a418be422b4a28d65a36e24c49ebc64e6db0f956828238f982a3ca1cc5878"
+    },
+    "forecast_anchors": {
+      "path": "results/step2c/primary_quantile_forecasts_h01_h06_h12_h24.csv.gz",
+      "sha256": "c3e930e01f15730b86ac4c9e72f1c5e908a6e693434fe17b8ba2731d5d524af7"
+    },
+    "receding_horizon_code": {
+      "path": "src/revision_receding_horizon.py",
+      "sha256": "13631331c503172bd2b60a2a8761450dd8c4ee9ef9a6a155a1327f4417590a14"
+    }
+  },
+  "strict_price_threshold_eur_per_kwh": -0.19512820512820506,
+  "theta": 0.9025
+}

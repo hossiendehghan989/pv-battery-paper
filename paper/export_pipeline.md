@@ -30,11 +30,11 @@ The exporter stops rather than silently building with a different tool version. 
 
 The script hashes the Markdown before and after export; checks the DOCX’s normalized visible text against the Pandoc Markdown parse; verifies the title appears once and matches the source H1; checks the four image descriptions, five tables, embedded image files, and equation-object count; and confirms the DOCX core title. For the PDF it checks the title metadata and visible title, all five table captions and four figure captions, Letter page dimensions, key closing sections, and the preserved `>0` relation. It also renders every PDF page with Poppler and validates each resulting page image.
 
-With the current source and toolchain, the PDF is 31 US Letter pages. The DOCX uses 8 pt table text, prevents table rows and captions from splitting, and gives the first columns of Tables 4–5 enough width for their policy labels. These are layout-only adjustments.
+With the current source and toolchain, the PDF is 34 US Letter pages. The DOCX uses 8 pt table text, prevents table rows and captions from splitting, and gives the first columns of Tables 4–5 enough width for their policy labels. These are layout-only adjustments.
 
 ## Compatibility note
 
-LibreOffice renders the isolated `$>0$` Office Math object incorrectly as `¿`. The pipeline therefore keeps that exact relation as an ordinary editable Word text run; the other 74 equations remain Office Math. The source-to-DOCX visible-text check confirms the relation is unchanged. Image alt descriptions remain in DOCX accessibility metadata rather than becoming duplicate visible captions.
+LibreOffice renders the isolated `$>0$` Office Math object incorrectly as `¿`. The pipeline therefore keeps that exact relation as an ordinary editable Word text run; the other 134 equations remain Office Math. The source-to-DOCX visible-text check confirms the relation is unchanged. Image alt descriptions remain in DOCX accessibility metadata rather than becoming duplicate visible captions.
 
 The source H1 supplies the DOCX and PDF title metadata. No title page date or author information is added; conversion-generated file metadata is not manuscript text. Binary files may contain converter timestamps, so reproducibility is assessed through source/visible-text checks, document structure, PDF text, and rendered pages rather than assuming timestamp-independent byte-for-byte identity.
 

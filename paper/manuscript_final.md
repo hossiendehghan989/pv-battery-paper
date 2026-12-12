@@ -135,7 +135,11 @@ S_{\min}\le s_{t,k}\le S_{\max},
 \qquad s_{t,H}\ge S_{\min}. \tag{8}
 \]
 
-The working parameters are nominal capacity 2.4 kWh, \(P_{\max}=2.4\) kW, \(\eta_c=\eta_d=0.95\), \(S_{\min}=0.24\) kWh, and \(S_{\max}=2.16\) kWh, with initial SOC 1.2 kWh. Only the 2.4 kWh unit capacity is sourced, and the source describes three such units without stating whether all three serve building N; the power limit (1C), efficiencies, and 10–90% SOC window are modeling assumptions, not nameplate values. Results are therefore conditional on a single-unit, 1C parameterization, and no capacity, power, or efficiency sensitivity is claimed. The aggregate cap alone does not impose complementarity; we use an exchange argument to examine non-overlap beyond the delivered-trajectory audit. With $\lambda=0.01$ €/kWh $>0$, $\eta_c\eta_d=0.9025<1$, nonnegative planned PV and load, free curtailment $0\le q\le\hat p$, and planned prices $\hat\pi_k>-\lambda(1+\eta_c\eta_d)/(1-\eta_c\eta_d)\approx-0.195$ €/kWh, the argument compares a candidate optimum with simultaneous charge and discharge to a reduced-action alternative: reducing charge by $\varepsilon$ and discharge by $\eta_c\eta_d\varepsilon$ leaves the SOC trajectory unchanged and strictly reduces cost unless curtailment is saturated and grid import is zero, in which case an equal reduction of both actions strictly reduces throughput cost while raising the subsequent SOC trajectory. The saturated-curtailment, binding-$S_{\max}$ corner is stated as an argument rather than a fully formal proof, and a dual-certificate verification remains open in the submission gates; therefore, the present analysis does not establish a complete theorem that every LP optimum is complementary. All planned prices here are realized prices or means thereof and the cleaned series contains no negative prices (minimum 0; 70 zero-price hours of 8,760), so the price condition is satisfied at every origin; consistently, $\max\min(c,d)=0$ exactly in all delivered trajectories. The exchange argument does not establish complementarity for prices at or below approximately $-0.195$ €/kWh, where a lossy charge–discharge loop can profitably absorb paid grid import, or for $\lambda=0$, terminal-SOC equality, or must-absorb-PV variants; these cases need separate analysis or an explicit complementarity condition or binary mode variable.
+The working parameters are nominal capacity 2.4 kWh, \(P_{\max}=2.4\) kW, \(\eta_c=\eta_d=0.95\), \(S_{\min}=0.24\) kWh, and \(S_{\max}=2.16\) kWh, with initial SOC 1.2 kWh. Only the 2.4 kWh unit capacity is sourced, and the source describes three such units without stating whether all three serve building N; the power limit (1C), efficiencies, and 10–90% SOC window are modeling assumptions, not nameplate values. Results are therefore conditional on a single-unit, 1C parameterization, and no capacity, power, or efficiency sensitivity is claimed.
+
+The aggregate cap alone does not impose complementarity. Appendix C proves that every optimum of the continuous deterministic LP and of the implemented 20-scenario LP is complementary under explicit assumptions: \(\lambda>0\), \(0<\eta_c,\eta_d\le1\) with \(\theta=\eta_c\eta_d<1\), nonnegative planned PV and load, free curtailment \(0\le q\le\hat p\), a lower-bound-only terminal SOC condition, and the strict price bound \(\hat\pi_{s,k}>-\lambda(1+\theta)/(1-\theta)\) in every scenario and step. The proof covers shared initial SOC and first-stage charge/discharge with scenario-specific recourse, and includes the saturated-curtailment/zero-import corner when a future SOC upper bound binds. It is an all-optima result for the stated continuous LP, not merely an explanation of delivered paths.
+
+At the configured \(\lambda=0.01\) €/kWh $>0$ and \(\eta_c=\eta_d=0.95\), the strict cutoff is approximately −0.195128 €/kWh. The cleaned 8,760-row price series has a minimum of 0 and 70 exact-zero hours. Raw forecast price anchors reach −0.123718895 €/kWh, but remain above the cutoff; the production trajectory functions clip forecast and scenario prices to zero before optimization. A replay of all 8,569 origins found minimum LP input price 0, no negative or non-finite price inputs, and nonnegative PV/load inputs across all four policy families, including all 20 scenarios (reproducible audit: `src/revision_complementarity_input_audit.py`; results: `results/revision/complementarity_input_domain_audit.md` and `.json`). Thus, a −1 €/kWh counterexample is outside the theorem's domain and does not refute it. The delivered-path result \(\max\min(c,d)=0\) remains an empirical audit distinct from the LP proof. The theorem does not cover prices at or below the strict cutoff, \(\lambda=0\), terminal-SOC equality, must-absorb PV, or additional cross-scenario couplings; such variants require separate analysis or an explicit complementarity/binary-mode formulation. Neither the proof nor the empirical audit validates the assumed battery parameters or establishes global optimality of the closed-loop controller.
 
 The coefficient \(\lambda=0.01\) €/kWh is retained as an explicit throughput-penalty proxy for comparability with the delivered trajectories; it is not a measured or validated degradation cost for the Porto units. For context only, combining LFP cycle-life inputs at 80% depth of discharge to 80% rated energy (2,400 laboratory cycles and 4,550 assigned developer cycles in PNNL-33283 [36]) with pack-only cost inputs of $115/kWh (2024 global-average pack price [37]) and $252/kWh (NREL residential battery-pack assumption [38]) gives illustrative \(\lambda\) values of about 0.015–0.064 €/kWh under the 0.90 mean-capacity and 0.95 efficiency assumptions (see `results/revision/aging_lambda_derivation.md`). These public inputs differ in vintage and are not matched to the installed unit. PNNL-33634’s $534/kWh is labeled “Storage Block & BOS,” not pack-only, and its 6,050-cycle manufacturer average does not state a common end-of-life threshold [39]; neither is used to set this pack-only interval. The sweep grid extends beyond these illustrative combinations as a model stress test, not a source-derived or unit-specific cost range. The Porto units’ chemistry, manufacturer, number in service, replacement cost, and temperature exposure remain unknown; calendar fade is not modeled [40–42]. Section 5.3 reports modeled sensitivity only.
 
@@ -327,7 +331,7 @@ The external gate changes the appropriate narrative: the committed screen has ze
 
 First, source confirmation is needed for PV/load units, scale, and whether each value is average power or interval energy. Second, the PV/load label clock remains unproven: the OMIE ledger verifies the price column exactly (Section 2.3), but whether PV and load share its fixed UTC+1 labels or were recorded in Europe/Lisbon local time needs source-author confirmation, as does the assumed 13:00 price-availability rule. Third, the site retail tariff and settlement rules are required before any bill-saving statement. Fourth, external benchmarking remains blocked: zero of the seven registered candidates is eligible. Estonia's valid-hour and timestamp/aggregation gates are `not_attempted` because its 2.6 GB archive was not downloaded; at least three site-years must pass every gate before pooled inference. Fifth, the throughput coefficient is a modeled proxy, not a validated aging cost for these units. The illustrative LFP pack-only combinations in Section 4 are not matched to the installation; chemistry, temperature exposure, and replacement cost are unidentified, calendar fade is not modeled, and the higher values in the λ sweep are stress tests rather than evidence of actual cost. Sixth, the adaptive forecast results are marginal empirical diagnostics on one site-year and do not support conditional calibration or future guarantees. Seventh, the forecast-to-control experiment is bounded by interpolated trajectory completion from four frozen horizons, by comonotonic-within-variable, independent-across-variable scenarios, by target-anchored reference baselines, and by unsourced battery power/efficiency/SOC-window assumptions on one site-year. Eighth, extreme/OOD validation, a second temporal holdout, and author-approved metadata/declarations remain open.
 
-The exchange argument supports non-overlap for the reported parameterization and price range, but the saturated-curtailment, binding-Smax corner remains unproved (Section 4); the dual-certificate check is still open. Thus, non-overlap in delivered paths is an empirical audit result, not a general LP-optimum guarantee. Extensions outside the analyzed conditions—prices at or below about −0.195 €/kWh, $\lambda=0$, terminal-SOC equality, or must-absorb PV—require separate analysis or an explicit complementarity/binary-mode formulation. The manuscript should not be labelled submission-ready until authors complete metadata, declarations, journal formatting, and approval of the final PDF.
+Appendix C proves complementarity for every optimum of the stated continuous LP when its explicit price, efficiency, curtailment, SOC, and scenario-recourse assumptions hold; the input-domain audit verifies those price and nonnegative PV/load conditions for the committed trajectories. This theorem is distinct from the empirical delivered-path audit and does not establish global optimality of the closed-loop controller or validate the modeled battery parameters. Prices at or below about −0.195128 €/kWh, \(\lambda=0\), terminal-SOC equality, must-absorb PV, and additional cross-scenario couplings remain outside the proof. The manuscript should not be labelled submission-ready until authors complete metadata, declarations, journal formatting, and approval of the final PDF.
 
 ## 9. Conclusion
 
@@ -403,3 +407,70 @@ The source and current status reports are `revision/audit_provenance.md`, `revis
 ## Appendix B. Historical V3 boundary
 
 Historical daily-reset, price-sensitive, tie-break, and other V3 economic artifacts remain in their original directories for traceability. They are not current STEP 2b/2c/3b evidence, are not pooled with the forecast results, and do not establish verified bill savings, global optimality, a unit-specific battery-aging cost, or deployable controller superiority. Any future use of those artifacts must identify the exact run, terminal convention, price mapping, and information set.
+
+
+## Appendix C. Complementarity of the continuous LP
+
+**Proposition.** Consider the deterministic LP or the implemented 20-scenario LP with one-hour steps, balance
+
+\[
+g_{s,k}+\hat p_{s,k}-q_{s,k}+d_{s,k}=\hat\ell_{s,k}+c_{s,k},\qquad
+s_{s,k+1}=s_{s,k}+\eta_c c_{s,k}-d_{s,k}/\eta_d,
+\]
+
+and objective equal to the equal-weight scenario mean of
+
+\[
+J_s=\sum_{k=0}^{H-1}\left[\hat\pi_{s,k}g_{s,k}+\lambda(c_{s,k}+d_{s,k})\right].
+\]
+
+Assume \(\lambda>0\), \(\eta_c,\eta_d\in(0,1]\), \(\theta=\eta_c\eta_d<1\), nonnegative planned PV and load, \(0\le q_{s,k}\le\hat p_{s,k}\), nonnegative charge, discharge, and grid import, and the aggregate limit \(c_{s,k}+d_{s,k}\le P_{\max}\). Every SOC state is bounded by \(S_{\min}\le s_{s,k}\le S_{\max}\); the initial SOC is fixed and common across scenarios, and the terminal condition is lower-bound-only, with no terminal equality. In the scenario LP, charge and discharge at \(k=0\) are shared across scenarios, all later recourse is scenario-specific, there are no other cross-scenario constraints, and the objective gives every scenario positive weight (equal weights in the implementation). If, for every scenario and step,
+
+\[
+\hat\pi_{s,k}>-\frac{\lambda(1+\theta)}{1-\theta},
+\]
+
+then every optimal solution satisfies \(c_{s,k}d_{s,k}=0\) for all scenarios and steps. The deterministic LP is the one-scenario case.
+
+**Proof.** Write \(\beta=1-\theta>0\) and \(\alpha=1/\eta_d-\eta_c=\beta/\eta_d>0\). Suppose a feasible plan has \(c_{s,k}>0\) and \(d_{s,k}>0\) at some scenario and step.
+
+First consider a step that is not at the saturated-curtailment/zero-import corner; that is, either \(q_{s,k}<\hat p_{s,k}\) or \(g_{s,k}>0\). For sufficiently small \(\varepsilon>0\), reduce charge by \(\varepsilon\) and discharge by \(\theta\varepsilon\). The SOC change is zero. The balance requires a reduction of \(\beta\varepsilon\) in net grid-import-minus-curtailment: if curtailment has slack, increase \(q_{s,k}\) by \(\beta\varepsilon\); otherwise reduce \(g_{s,k}\) by \(\beta\varepsilon\). This preserves all constraints for sufficiently small \(\varepsilon\); the power-cap left side also decreases. The objective change for that scenario and step is
+
+\[
+\Delta J_{s,k}=\begin{cases}
+-\lambda(1+\theta)\varepsilon,&q_{s,k}<\hat p_{s,k},\\
+-\left[\lambda(1+\theta)+\hat\pi_{s,k}\beta\right]\varepsilon,&q_{s,k}=\hat p_{s,k},\ g_{s,k}>0.
+\end{cases}
+\]
+
+Both branches are strictly negative by \(\lambda>0\) and the strict price condition. For overlap at a recourse step \(k\ge1\), this perturbation changes only that scenario's independent recourse, so it strictly lowers the positive-weight objective. If the shared first-stage actions overlap and no scenario is at the corner, apply the same charge/discharge reduction to the common actions and repair each scenario's balance through its own curtailment slack or grid import. Because there are finitely many scenarios and each has strictly positive repair slack, one sufficiently small common \(\varepsilon\) preserves every constraint and strictly reduces every scenario cost.
+
+It remains to treat overlap at the corner \(g_{s,k}=0\), \(q_{s,k}=\hat p_{s,k}\). Balance then gives \(d_{s,k}=c_{s,k}+\hat\ell_{s,k}\), so the SOC increment at that step is
+
+\[
+\eta_c c_{s,k}-d_{s,k}/\eta_d=-\alpha c_{s,k}-\hat\ell_{s,k}/\eta_d<0.
+\]
+
+Reduce both charge and discharge by the same sufficiently small \(\varepsilon>0\). Balance is unchanged, throughput cost falls by \(2\lambda\varepsilon\), and SOC at every later state initially rises by \(\delta=\alpha\varepsilon\). The lower SOC bound and power cap remain satisfied. If the perturbed SOC path stays below \(S_{\max}\), choose \(\varepsilon\) small enough to fit within the minimum positive headroom over the finite remaining horizon; the terminal lower bound is also preserved.
+
+If a later state reaches \(S_{\max}\), the first state after the corner is strictly below that ceiling. Let \(i>k\) be the first subsequent step with positive SOC increment; such a step must occur before the path can reach the ceiling. Before step \(i\), all intervening increments are nonpositive, so a sufficiently small \(\delta\) keeps the uplifted path below \(S_{\max}\). At step \(i\), positive SOC increment implies
+
+\[
+d_{s,i}<\theta c_{s,i}<c_{s,i},\qquad
+g_{s,i}+\left(\hat p_{s,i}-q_{s,i}\right)=\hat\ell_{s,i}+c_{s,i}-d_{s,i}>0.
+\]
+
+Thus either curtailment can be increased or grid import can be reduced. Reduce charge at \(i\) by \(r=\delta/\eta_c=\beta\varepsilon/\theta\), and repair the balance by increasing curtailment by \(r\) if \(q_{s,i}<\hat p_{s,i}\), or otherwise by reducing positive grid import by \(r\). Taking \(\varepsilon\) small enough preserves the relevant variable bounds and slack. The SOC at state \(i+1\) is restored to its original value, and all subsequent states are unchanged. The total objective change across the corner and this repair is
+
+\[
+\Delta J_s=\begin{cases}
+-2\lambda\varepsilon-\lambda r,&q_{s,i}<\hat p_{s,i},\\
+-2\lambda\varepsilon-(\lambda+\hat\pi_{s,i})r,&q_{s,i}=\hat p_{s,i},\ g_{s,i}>0.
+\end{cases}
+\]
+
+The first branch is strictly negative. In the second branch, the price condition implies \(2\lambda+(\lambda+\hat\pi_{s,i})\beta/\theta>0\); substituting \(r=\beta\varepsilon/\theta\) therefore also makes \(\Delta J_s<0\). This correction handles a binding future SOC ceiling without changing the terminal convention.
+
+For overlap in a scenario-specific recourse step, the corner perturbation and any required later correction affect only that scenario. For shared first-stage overlap, if at least one scenario is at the corner, reduce the common first-stage charge and discharge equally. Their net balance is unchanged in every scenario. Choose the common \(\varepsilon\) small enough that the raised SOC after the first action remains strictly below \(S_{\max}\); this is possible because the original SOC increment is strictly negative in the corner scenario and the first-stage SOC is shared. Apply the preceding recourse correction separately in each scenario whose later SOC path would otherwise exceed the ceiling, choosing \(\varepsilon\) small enough for all finite slack margins. Every scenario then has a strictly lower cost, so the equal-weight objective strictly decreases. In either first-stage case, the feasible improving perturbation contradicts optimality. Hence no optimum can contain simultaneous positive charge and discharge. \(\square\)
+
+The proof is for the stated continuous LP and its exact scenario information structure. The accompanying input-domain audit is reproducible with `src/revision_complementarity_input_audit.py`; it records the cleaned and forecast price domains, every LP policy input over all origins, scenario coverage, and source hashes in `results/revision/complementarity_input_domain_audit.md` and `results/revision/complementarity_input_domain_audit.json`. The audit verifies the assumptions for these committed trajectories; it is not a substitute for the proof, a claim about other price domains or model variants, or evidence that the assumed battery parameters match the installation.
