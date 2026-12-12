@@ -6,7 +6,7 @@
 
 ## Scientific status
 
-The current manuscript is a protocol-aware probabilistic forecast benchmark and data audit for one Portuguese site-year. It is not a new optimizer, a global optimum proof, a verified retail-bill study, a multi-site validation, or a completed dependent-scenario stochastic MPC study. Historical V3 scheduling and tie-break artifacts remain available for traceability but are excluded from current STEP 2b/2c/3b claims.
+The current manuscript is a protocol-aware probabilistic forecast benchmark and data audit for one Portuguese site-year. It is not a new optimizer, a global optimum proof, a verified retail-bill study, or a multi-site validation. A bounded forecast-driven receding-horizon experiment (Sec. 5.4) now provides forecast-to-control evidence under the proxy contract. Historical V3 scheduling and tie-break artifacts remain available for traceability but are excluded from current STEP 2b/2c/3b claims.
 
 ## Gate table
 
@@ -20,7 +20,7 @@ The current manuscript is a protocol-aware probabilistic forecast benchmark and 
 | Forecast causal alignment | Closed for audited export | 8,592 common targets, origin = target − h, finite/nondecreasing quantiles, and frozen h=1/6/12/24 export were audited. |
 | Pooled empirical coverage | Closed within declared scope | All 36 selected-horizon 50/80/90% checks pass ±3 pp; maximum absolute deviation 2.385940 pp. This is marginal pooled coverage, not conditional calibration or a future guarantee. |
 | PV atom and high-outcome diagnostics | Closed descriptively | Positive/zero PV, high PV/load/price, seasonal/hourly diagnostics, CRPS, pinball, MAE and PIT KS are reported. Multiple-comparison and dependence limitations remain. |
-| Forecast-to-control evidence | Open | No dependent-scenario stochastic MPC or forecast-driven realized-cost experiment is complete. |
+| Forecast-to-control evidence | Closed within declared proxy contract | Receding-horizon experiment completed 2026-12-12 (`src/revision_receding_horizon.py`, `results/revision/receding_horizon_design.md`): 8,569 h panel, five policies, realized proxy totals with paired 7-day block-bootstrap CIs. Scenario policy beats adaptive q50 by €6.84 [4.35, 9.28] but trails persistence by €8.31 [5.32, 11.44]. Bounded by interpolated trajectory completion from h=1/6/12/24 anchors and comonotonic-within-variable, independent-across-variable scenarios; market-price proxy only, no bill-saving claim. |
 | Physical execution audit | Closed for delivered paths | 20 matched paths over 8,592 hours; all 18 LP cells optimal; residuals and bounds pass the stated tolerance. This is a read-only audit, not a new rerun or global optimality result. |
 | Charge/discharge complementarity | Open as a model property | No observed positive overlap above 1e-8 kW, but aggregate cap alone is not a mathematical complementarity constraint. Add binary/complementarity formulation only if the claim is required, then rerun. |
 | Aging model | Open | 0.01 EUR/kWh is a throughput proxy. No sourced cycle/temperature/calendar aging validation exists. |
@@ -81,7 +81,16 @@ and evidenced in the repo. Verification of the critique:
   or hashes mismatch, record that and keep the gate open with the shift-sensitivity
   bounds as the stated exposure.
 
-### 2. Forecast-driven receding-horizon experiment (forecast-to-control evidence)
+### 2. Forecast-driven receding-horizon experiment (forecast-to-control evidence) — DONE 2026-12-12 within proxy contract
+- Completed as scoped, with two declared deviations from the ideal: trajectory
+  completion by quantile interpolation across the frozen h=1/6/12/24 anchors
+  (full h=1..24 panel was never exported), and scenarios comonotonic within
+  variables / independent across variables. Panel 8,569 h (last 23 h dropped
+  for anchor availability). Results: scenario €1,454.50 vs q50 €1,461.34
+  (−€6.84, CI excludes 0), persistence €1,446.19 (best deployable),
+  clairvoyant €1,428.09, no-battery €1,477.07. Manuscript Sec. 5.4.
+  Remaining upgrade path: dependent-scenario generation from residuals and a
+  full-horizon forecast export; not required to close the gate as scoped.
 - Data: frozen quantile export (adaptive + boosted, h=1..24 panel already in
   `results/step2b/`); cleaned series; same battery/execution contract as Sec. 4.
 - Method: scenario generation preserving temporal dependence (e.g., quantile-trajectory

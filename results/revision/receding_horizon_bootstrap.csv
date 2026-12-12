@@ -1,0 +1,9 @@
+policy_a,policy_b,total_diff_eur,ci95_lo_eur,ci95_hi_eur,prob_a_cheaper
+adaptive_scenario,adaptive_q50_det,-6.844257964,-9.281162596,-4.352176203,1
+adaptive_q50_det,persistence_det,15.15166206,12.00396895,18.45710169,0
+adaptive_scenario,persistence_det,8.307404096,5.319051179,11.44139429,0
+adaptive_q50_det,no_battery,-15.72658876,-20.1049144,-11.61463457,1
+adaptive_scenario,no_battery,-22.57084672,-27.89564327,-17.62451663,1
+persistence_det,no_battery,-30.87825082,-35.25168069,-26.25995408,1
+clairvoyant_det,adaptive_scenario,-26.40906722,-30.01378431,-23.19585065,1
+clairvoyant_det,adaptive_q50_det,-33.25332518,-36.83434339,-29.87161417,1
