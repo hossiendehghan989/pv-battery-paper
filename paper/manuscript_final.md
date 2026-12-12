@@ -197,6 +197,10 @@ Table 1 covers the adaptive family only. Table 2 therefore compares all five fam
 
 Persistence, seven-day mean, and hour-by-season scores are identical at all horizons in the frozen export, so every horizon trend comes from the boosted and adaptive families.
 
+![Five-family CRPS skill and 90% coverage at h = 24 h](../figures/revision/fig1_family_comparison.png)
+
+**Fig. 1. Five-family forecast comparison at h = 24 h on 8,592 common targets per variable. Bars are CRPS skill against persistence (% improvement; CRPS under the declared 19-quantile inverse-CDF construction); the number above each distributional family's bar is its inclusive empirical coverage of the nominal 90% interval. Seven-day mean and persistence are Dirac point forecasts with no interval. The adaptive conformal layer repairs load and price coverage to 0.89–0.90 but does not improve PV CRPS over boosted quantile regression.**
+
 Pooled coverage should not be read as conditional calibration. At 90%, positive-PV coverage is 0.852314–0.856189 over 4,645 positive targets per horizon, whereas exact-zero coverage is 0.965290–0.969851 over 3,947 zero targets. The exact-zero atom therefore makes pooled coverage look closer to nominal than the positive-PV subset alone. At 90%, the positive subset is 4.38–4.77 percentage points below nominal while the exact-zero subset is 6.53–6.99 points above it.
 
 **Table 3. Adaptive-conformal PV coverage split by outcome atom (4,645 positive-PV and 3,947 exact-zero targets per horizon; entries are inclusive empirical coverage at h = 1, 6, 12, 24 h).**
@@ -208,6 +212,10 @@ Pooled coverage should not be read as conditional calibration. At 90%, positive-
 | 90% | 0.854467, 0.855759, 0.856189, 0.852314 | 0.967317, 0.965543, 0.965290, 0.969851 |
 
 The high-outcome strata reinforce the same caution. Thresholds are defined once from the first 168 warm-up hours, without future leakage: PV 0.830600 kW (n=2,276), load 5.222600 kW (n=483), and price 0.148968 EUR/kWh (n=371) per horizon. At the four horizons, 90% coverage ranges from 0.818541–0.823374 for high PV, 0.517598–0.559006 for high load, and 0.681941–0.698113 for high price. These outcome-conditioned labels are descriptive post-outcome strata, not available signals and not formal conditional-calibration tests.
+
+![Conditional 90% coverage by outcome regime](../figures/revision/fig2_conditional_coverage.png)
+
+**Fig. 2. Inclusive empirical coverage of nominal 90% adaptive-conformal intervals, shown as the range over horizons h = 1, 6, 12, and 24 h. Pooled PV coverage (n = 8,592 targets per horizon) sits inside the ±3 percentage-point project rule only because positive-PV under-coverage (0.852–0.856, n = 4,645) and exact-zero over-coverage (0.965–0.970, n = 3,947) cancel. High-outcome strata use thresholds fixed from the first 168 warm-up hours (PV > 0.831 kW, n = 2,276; load > 5.223 kW, n = 483; price > 0.149 EUR/kWh, n = 371) and are descriptive post-outcome diagnostics, not deployable conditioning variables or formal conditional-calibration tests.**
 
 The stored randomized-PIT KS distances for h=1,6,12,24 are 0.189160, 0.195091, 0.190185, 0.191751 for PV; 0.091662, 0.095398, 0.097363, 0.097506 for load; and 0.058543, 0.057495, 0.057379, 0.059707 for price. PIT is diagnostic here because atoms, adaptive feedback, and serial dependence invalidate a simple IID p-value interpretation.
 
@@ -226,6 +234,10 @@ The delivered 18-cell trajectories vary information axes A (price), B (current P
 | A3B1C3 | 0.240 | 972.790 | 878.855 | 16,126.215 | 706.408 | 1,429.315 |
 
 These totals are outputs of the stated simplified objective \(\sum_t \pi_tg_t+0.01\sum_t(c_t+d_t)\), not retail-bill savings. The nominal 2.4 kWh capacity equals 0.956640 mean-load hours, 0.765312 usable-window mean-load hours, and 3.985998% of the mean daily delivered load. The 2.4 kW power limit is 20.225855% of peak hourly load. These are scale ratios, not a sizing result.
+
+![Modeled proxy totals for the 18 delivered information cells](../figures/revision/fig3_information_cells.png)
+
+**Fig. 3. Modeled total proxy cost of the 18 delivered information cells over 8,592 h (market-price proxy plus λ = 0.01 EUR/kWh throughput term; not a retail bill). Colour encodes the price-information axis (A1 history-only, A2 stated 13:00 availability, A3 realized future price) and marker shape the future PV/load axis (C1 trailing mean, C2 previous-day, C3 realized future); B0/B1 withhold/reveal current PV and load. Cells differ in information access by construction, so vertical ordering is not an information-value ranking; A3/C3 are finite-horizon clairvoyant comparators, not bounds on deployable policies.**
 
 The physical audit found $\max\min(c,d)=0$ exactly in every delivered path, as the complementarity argument in Section 4 requires under the stated price condition. Grid import can coexist with charge or discharge in a single nodal balance; the audit reports this as accounting overlap, not a claim about the physical origin of electrons. A3 and C3 use terminal source padding in 23 final origins (276 planned slots each), while A2 uses padding in 11 final origins (198 planned slots). This further limits any use of “oracle” as a global bound.
 
@@ -258,6 +270,10 @@ The 18-cell audit cannot show whether the benchmarked forecasts improve realized
 | clairvoyant_det | 1,428.09 | 1,847.8 | 16,085.78 | 706.41 |
 
 Paired 7-day block-bootstrap intervals (2,000 replicates) separate the contrasts cleanly. The scenario policy beats its own q50 deterministic counterpart by €6.84 (95% CI €4.35–9.28) at 14% lower throughput, so the probabilistic layer carries genuine decision value relative to the median trajectory. Neither adaptive variant beats persistence scheduling, however: q50 is €15.15 worse (CI €12.00–18.46) and the scenario policy €8.31 worse (CI €5.32–11.44). The previous-day trajectory preserves the shape of price, PV, and load and cycles the battery about 1.7 times more than the scenario policy (1,842 vs 1,056 kWh throughput); on this panel that shape preservation is worth more than the adaptive layer's coverage repair. The clairvoyant comparator sits €26.41 below the scenario policy and €18.10 below persistence, which bounds the remaining information gap inside this finite-horizon protocol only. Feasibility is exact under the contract: maximum absolute energy-balance residual 1.8×10−15 kWh, max min(c,d) = 0, SOC inside [0.24, 2.16] kWh throughout, and every battery policy ends at 0.24 kWh, so end-inventory differences do not drive the ranking. These totals are market-price proxies under an unsourced throughput coefficient; they are not bill savings, and the ranking is conditional on the interpolation completion, the scenario dependence assumptions, and this single site-year.
+
+![Receding-horizon policy totals and paired contrasts](../figures/revision/fig4_receding_horizon.png)
+
+**Fig. 4. Forecast-driven receding-horizon experiment on the 8,569 h panel (24-step plans, first action executed, realized SOC feedback). (a) Realized modeled proxy totals under λ = 0.01 EUR/kWh (market-price proxy, not bill savings); axis truncated at €1,420 to show between-policy differences, with exact totals labelled. (b) Paired policy differences with 95% intervals from a 7-day block bootstrap (2,000 replicates): the scenario policy beats adaptive q50 by €6.84 but trails persistence by €8.31. Intermediate plan steps are interpolated from frozen h = 1/6/12/24 quantile anchors and scenarios are comonotonic within variables and independent across them.**
 
 ## 6. External gate and reproducibility
 
@@ -354,7 +370,7 @@ During the preparation of this work the author(s) used Muse (Meta AI), an AI-ass
 
 ## Appendix A. Supporting artifacts and figure
 
-The complete audit tables are in `results/revision/`: `forecast_aggregate_recalculation.csv`, `forecast_subgroup_coverage.csv`, `forecast_subgroup_scores.csv`, `forecast_pv_zero_atom_coverage.csv`, `physical_constraint_audit.csv`, `physical_endpoint_soc.csv`, `physical_capacity_load_ratios.csv`, `physical_operating_outcomes.csv`, `physical_horizon_boundary_audit.csv`, `forecast_family_comparison.csv`, and `sensitivity_analyses.csv`. The information-value cost plot is `figures/revision/information_value_costs.png`.
+The complete audit tables are in `results/revision/`: `forecast_aggregate_recalculation.csv`, `forecast_subgroup_coverage.csv`, `forecast_subgroup_scores.csv`, `forecast_pv_zero_atom_coverage.csv`, `physical_constraint_audit.csv`, `physical_endpoint_soc.csv`, `physical_capacity_load_ratios.csv`, `physical_operating_outcomes.csv`, `physical_horizon_boundary_audit.csv`, `forecast_family_comparison.csv`, and `sensitivity_analyses.csv`. Figures 1–4 are regenerated from the frozen result tables by `src/revision_journal_figures.py` (300 dpi, colourblind-safe palette); the earlier information-value cost plot is retained at `figures/revision/information_value_costs.png` for traceability.
 
 The source and current status reports are `revision/audit_provenance.md`, `revision/audit_forecast.md`, `revision/audit_physical.md`, and `results/revision/audit_reproducibility.md`. The external gate report remains under `results/step3b/`; it must be read as a negative eligibility result, not as external validation.
 
