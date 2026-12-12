@@ -1,0 +1,28 @@
+quantity,value,note
+n_hours,8760,rows
+pv_raw_max,5429,raw units
+load_raw_max,11866,raw units
+pv_annual_energy_raw_div_1000,6263.31,kWh if raw=W avg or Wh/interval
+load_annual_energy_raw_div_1000,22024.9,kWh if raw=W avg or Wh/interval
+pv_mean_raw_div_1000,0.71499,kW (avg-power reading)
+load_mean_raw_div_1000,2.51426,kW (avg-power reading)
+pv_peak_mean_ratio,7.59312,"dimensionless, scale-invariant"
+load_peak_mean_ratio,4.71948,"dimensionless, scale-invariant"
+pv_max_over_7p5kw_peak,0.723867,raw/1000 reading
+pv_capacity_factor_vs_7p5kwp,0.095332,raw/1000 reading
+pv_specific_yield_vs_7p5kwp,835.108,"kWh/kWp, raw/1000 reading"
+pv_positive_hours,4714,hours
+pv_zero_hours,4046,hours
+load_daily_mean_energy,60.3423,"kWh/day, raw/1000 reading"
+battery_hours_of_mean_load,0.954554,"h, raw/1000 reading"
+battery_pct_of_mean_daily_load,3.97731,%
+load_mean_per_office_9,0.279363,"kW/office, raw/1000 reading"
+load_peak_per_office_9,1.31844,"kW/office, raw/1000 reading"
+pv_over_load_annual,0.284374,"dimensionless, common-scale invariant"
+surplus_hours_pv_gt_load,770,hours
+literal_kw_pv_max_over_7p5kw_peak,723.867,literal-kW reading
+literal_kw_pv_capacity_factor_vs_7p5kwp,95.332,literal-kW reading
+pv_label_hour_centroid_winter_djf,13.1816,label hour
+pv_label_hour_peak_winter_djf,13,label hour
+pv_label_hour_centroid_summer_jja,13.794,label hour
+pv_label_hour_peak_summer_jja,14,label hour

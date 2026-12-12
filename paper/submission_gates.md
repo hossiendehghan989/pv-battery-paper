@@ -1,7 +1,7 @@
 # Submission gates — current review status
 
 **Current entry point:** `paper/manuscript_final.md`  
-**Review date:** 2026-10-26  
+**Review date:** 2026-12-12 (submission-package pass)  
 **Status:** Internal review package; **not submission-ready**
 
 ## Scientific status
@@ -13,7 +13,7 @@ The current manuscript is a protocol-aware probabilistic forecast benchmark and 
 | Gate | Current status | Evidence or remaining action |
 |---|---|---|
 | Source provenance | Partially closed | Zenodo v1.1, DOI, Data in Brief, license, cleaned input, and hashes are recorded. Raw workbooks and daily OMIE files are omitted from the review archive; manifest permits re-download. |
-| PV/load unit and interval meaning | Open | Source metadata conflict between kWh and kW. Raw/1000 is a working physical interpretation, not author confirmation. Obtain unit, scale, averaging/energy, and interval confirmation. |
+| PV/load unit and interval meaning | Open (evidence package complete 2026-12-12) | Source metadata conflict between kWh and kW; exact quotes/URLs in `revision/unit_contract_evidence.md`. Literal-kW reading excluded arithmetically (PV max 723.9× the documented 7.5 kW peak); raw/1000 is the only physically coherent scale, with specific yield 835 kWh/kWp flagged as below typical Porto PVGIS yields. Average-power vs interval-energy and PV/load label clock remain unproven. Confirmation email drafted (`paper/unit_confirmation_email_draft.md`), **not sent** — sending is Hossein's decision. Obtain unit, scale, averaging/energy, and interval confirmation. |
 | OMIE price conversion | Closed as arithmetic | EUR/MWh to EUR/kWh division by 1,000 is correct under the declared model convention. |
 | OMIE period/timezone/DST mapping | Closed for the price column (2026-12-12) | All 362 manifest files re-downloaded from OMIE, SHA-256/size verified 362/362; three missing delivery dates exist only as higher versions (20230121.3, 20230223.2, 20230528.2). Cleaned price column = exact OMIE Portugal period sequence, 8,760/8,760; naive labels are period starts on a fixed UTC+1 clock. Ledger: `data/external/omie_2023_price_ledger.csv`; audit: `results/revision/omie_ledger_audit.md`. Residual open items: PV/load label clock (needs source confirmation) and A2 13:00 availability assumption. Price values unchanged; no numeric rerun required. |
 | Retail tariff and bill settlement | Open | OMIE is a day-ahead market proxy. Retail tariff, network charges, taxes, export remuneration, and settlement are unavailable. No bill-saving claim is allowed. |
@@ -22,13 +22,13 @@ The current manuscript is a protocol-aware probabilistic forecast benchmark and 
 | PV atom and high-outcome diagnostics | Closed descriptively | Positive/zero PV, high PV/load/price, seasonal/hourly diagnostics, CRPS, pinball, MAE and PIT KS are reported. Multiple-comparison and dependence limitations remain. |
 | Forecast-to-control evidence | Closed within declared proxy contract | Receding-horizon experiment completed 2026-12-12 (`src/revision_receding_horizon.py`, `results/revision/receding_horizon_design.md`): 8,569 h panel, five policies, realized proxy totals with paired 7-day block-bootstrap CIs. Scenario policy beats adaptive q50 by €6.84 [4.35, 9.28] but trails persistence by €8.31 [5.32, 11.44]. Bounded by interpolated trajectory completion from h=1/6/12/24 anchors and comonotonic-within-variable, independent-across-variable scenarios; market-price proxy only, no bill-saving claim. |
 | Physical execution audit | Closed for delivered paths | 20 matched paths over 8,592 hours; all 18 LP cells optimal; residuals and bounds pass the stated tolerance. This is a read-only audit, not a new rerun or global optimality result. |
-| Charge/discharge complementarity | Open as a model property | No observed positive overlap above 1e-8 kW, but aggregate cap alone is not a mathematical complementarity constraint. Add binary/complementarity formulation only if the claim is required, then rerun. |
+| Charge/discharge complementarity | Closed for reported parameterization (2026-12-12) | Proven for every LP optimum under λ>0, ηcηd<1, p,l≥0, free curtailment, terminal lower bound, planned prices > −0.195 €/kWh (manuscript Sec. 4); max min(c,d)=0 in all delivered paths. Binary/complementarity formulation required only for extensions outside those conditions. |
 | Aging model | Open | 0.01 EUR/kWh is a throughput proxy. No sourced cycle/temperature/calendar aging validation exists. |
 | External site-year gate | Closed negative | Zero eligible site-years. OPSD fails same-market price because 8,760 price values are missing; other candidates are failed or not_attempted under documented gates. |
 | Multi-site validation/inference | Blocked | No external controller, bootstrap, pooled inference, or generalization claim is permitted until at least three site-years pass all gates. |
 | Reproducibility test suite | Closed for current audit | 474 passed, 0 failed/error/skip, 60 pandas deprecation warnings; compileall and JUnit validation succeeded. |
-| Author metadata and declarations | Open | Names, affiliations, corresponding author, funding, COI, ethics/data availability, and final author approval are pending. |
-| Journal formatting and submission approval | Open | Select journal, format references/figures, generate final PDF, obtain author sign-off, and only then change status. |
+| Author metadata and declarations | Open (package prepared 2026-12-12) | Declarations file prepared (`paper/declarations.md`): data availability written, CRediT structure, competing-interest/funding placeholders, ethics justification, Elsevier AI-use disclosure statement. Still author-only: names/order, affiliations, corresponding author, ORCID, CRediT assignment, funding/COI confirmation, complete AI-tool list, final author approval. |
+| Journal formatting and submission approval | Open (formatting pass done 2026-12-12) | Target journal Applied Energy. Abstract 246/250 words, 7 keywords, 5 highlights ≤85 chars plus separate `paper/highlights.md`, references numbered in citation order in Elsevier style, equations numbered, standalone table captions, cover letter rewritten. Remaining: author-produced graphical abstract (531×1328 px; AI artwork not permitted), separate figure files ≥300 dpi, editable .docx/.tex source, final PDF proofread, author sign-off; only then change status. |
 
 ## Required wording boundary
 
@@ -125,6 +125,12 @@ and evidenced in the repo. Verification of the critique:
   concrete step; OPSD price gap and Madeira net-load rejection stand.
 
 ### 4. Unit confirmation from source authors
+- Evidence package completed 2026-12-12 (`revision/unit_contract_evidence.md`,
+  `src/revision_unit_plausibility.py`, `results/revision/unit_plausibility.csv`):
+  exact source quotes with URLs, literal reading excluded, raw/1000 bounded,
+  five precise unknowns isolated. Confirmation email drafted
+  (`paper/unit_confirmation_email_draft.md`) to zav@isep.ipp.pt / tdl@isep.ipp.pt;
+  **not sent**.
 - Data: written confirmation from dataset authors (de Lima et al.) of unit, scale,
   average-power vs interval-energy, and interval convention. Author contact is Hossein's
   decision; no outreach has been made.
