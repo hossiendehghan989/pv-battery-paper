@@ -159,3 +159,49 @@ and evidenced in the repo. Verification of the critique:
   with self-contained captions; final PDF proofread and author sign-off.
 - Acceptance: every `paper/author_completion_checklist.md` item checked with evidence;
   status changed from "not submission-ready" only then, by author decision.
+
+### 8. Round-2 reviewer concerns (2026-12-12)
+
+Source: `revision/reviewer_round2.md` (adversarial review of head `c7009d6`).
+Fixed in the same commit: "preregistered" → "pre-specified" with screened-set
+denominator; exact numeric ranges in abstract/Sec. 5.1; refreshed highlights;
+forecast methods made reproducible from the manuscript (LightGBM, features,
+fit/calibration split, cold starts, buffer/alpha rules); target-anchored
+baseline definition; price information-set caveat; sensitivity intro
+contradiction; stateful-rule definition; PIT interpretation; reproducibility
+command list; Appendix A artifact list; practitioner checklist in discussion;
+Decision RQ added; duplicate contribution paragraph removed.
+
+Remaining, with acceptance criteria:
+
+- **Origin-updated baselines.** Refit/export persistence and climatology arms
+  whose latest input is the forecast origin, on the same 8,592 targets.
+  Acceptance: Table 2/Fig. 1 regenerated with both target-anchored and
+  origin-updated references; horizon-trend language updated.
+- **Coverage/score uncertainty.** Paired block-bootstrap intervals (7- and
+  14-day) for coverage deviations and CRPS differences across all 24 horizons,
+  with dependence and multiplicity stated. Acceptance: intervals in manuscript
+  or supplement; ±3 pp verdict re-stated with uncertainty, not as 36
+  independent passes.
+- **Battery parameter sensitivity.** Sweep capacity (including a possible
+  7.2 kWh three-unit reading), power limit, and efficiencies around the
+  assumed 2.4 kWh / 2.4 kW / 0.95 / 10–90% window. Acceptance: headline
+  rankings (18-cell gaps, receding-horizon contrasts) shown stable or
+  re-stated per parameter region. Aging range itself is workstream D.
+- **Complementarity formal proof.** Close the saturated-curtailment,
+  zero-import, binding-Smax corner formally or by dual-certificate/LP
+  verification over the stated condition set. Acceptance: proof in appendix
+  or "proven" language stays downgraded to "exchange argument" everywhere,
+  including the gate table row above.
+- **Receding-horizon missing arms.** Add boosted-q50, seven-day-mean, and
+  hour-by-season policies, ideally on a full h=1..24 export without quantile
+  interpolation. Acceptance: persistence contrast decomposed into forecast
+  quality vs trajectory-completion handicap; clairvoyant never called a bound.
+- **CRPS construction sensitivity.** Compare fixed-tail inverse-CDF CRPS
+  rankings with a standard quantile-score approximation. Acceptance: ranking
+  stability stated per variable/horizon or CRPS claims narrowed.
+- **Proof-stage items.** Denominator labels for scale ratios (annual vs
+  delivered-panel mean load); complete reference [29] author list; decide
+  arXiv reference [28] final form; consider shortening the title and the
+  "raw-to-model" claim for the PV/load chain; author metadata, declarations,
+  graphical abstract, editable source, final PDF (item 7).
