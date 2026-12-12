@@ -22,13 +22,13 @@ The current manuscript is a protocol-aware probabilistic forecast benchmark and 
 | PV atom and high-outcome diagnostics | Closed descriptively | Positive/zero PV, high PV/load/price, seasonal/hourly diagnostics, CRPS, pinball, MAE and PIT KS are reported. Multiple-comparison and dependence limitations remain. |
 | Forecast-to-control evidence | Closed within declared proxy contract | Receding-horizon experiment completed 2026-12-12 (`src/revision_receding_horizon.py`, `results/revision/receding_horizon_design.md`): 8,569 h panel, five policies, realized proxy totals with paired 7-day block-bootstrap CIs. Scenario policy beats adaptive q50 by €6.84 [4.35, 9.28] but trails persistence by €8.31 [5.32, 11.44]. Battery policies end at 0.24 kWh; no-battery retains an unvalued 1.2 kWh ledger placeholder, so those cross-baseline totals are not terminal-inventory-neutral. Bounded by interpolated trajectory completion from h=1/6/12/24 anchors and comonotonic-within-variable, independent-across-variable scenarios; market-price proxy only, no bill-saving claim. |
 | Physical execution audit | Closed for delivered paths | 20 matched paths over 8,592 hours; all 18 LP cells optimal; residuals and bounds pass the stated tolerance. This is a read-only audit, not a new rerun or global optimality result. |
-| Charge/discharge complementarity | Closed for reported parameterization (2026-12-12) | Proven for every LP optimum under λ>0, ηcηd<1, p,l≥0, free curtailment, terminal lower bound, planned prices > −0.195 €/kWh (manuscript Sec. 4); max min(c,d)=0 in all delivered paths. Binary/complementarity formulation required only for extensions outside those conditions. |
+| Charge/discharge complementarity | Open: formal proof gap | The exchange argument supports non-overlap under the stated assumptions, but the saturated-curtailment, binding-Smax corner is not fully formalized (manuscript Sec. 4); dual-certificate verification remains open. max min(c,d)=0 in delivered paths is an empirical audit result, not proof for every LP optimum. |
 | Aging model | Bounded sensitivity, not validated (2026-12-12) | λ=0.01 EUR/kWh is a throughput-penalty proxy, not a Porto cost. Illustrative LFP calculations combine PNNL-33283 cycle inputs (2,400 laboratory or 4,550 developer-assigned cycles at 80% DoD/80% SOH) with pack-only prices of $115/kWh (BNEF) and $252/kWh (NREL), giving about 0.0154–0.0640 EUR/kWh under a 0.90 mean-capacity factor and η=0.95 (`results/revision/aging_lambda_derivation.md`). PNNL-33634's $534/kWh is “Storage Block & BOS,” not pack-only, and its 6,050-cycle average lacks a common stated EOL threshold; neither sets this interval. Sweep values ≥0.08 are stress tests above the illustrative combinations; the receding-horizon contrasts span zero at λ=0.03 and scenario–persistence reverses at 0.05 (`results/revision/aging_lambda_sweep.csv`). Actual chemistry, temperature, replacement cost, and calendar fade remain unknown; no validated aging claim is permitted. |
 | External site-year gate | Zero eligible of seven registered candidates (2026-12-12) | The gate matrix and STEP 3b report show zero eligible site-years. For Estonia 2023, source-level access, CC BY 4.0, paired kW measurements, and an official Elering API path are documented; the 2.6 GB archive was not downloaded, so valid-hour and timestamp/aggregation gates remain `not_attempted`. No Estonia benchmark is reported. Evidence: `data/external_sites/candidate_registry.csv`, `results/step3b/external_site_year_gate_matrix.csv`, `results/step3b/STEP3B_GATE_REPORT.md`, and `results/step3b/evidence/estonia_residential_2023_candidate_audit.md`. |
 | Multi-site validation/inference | Blocked | No external controller, bootstrap, pooled inference, or generalization claim is permitted until at least three site-years pass all gates. |
-| Reproducibility test suite | Closed for current audit | 477 passed, 0 failed/error/skip, 60 pandas deprecation warnings (clean-checkout run 2026-12-12 from `requirements.lock.txt`, incl. 3 new revision-script artifact tests; smoke `SMOKE_OK cells=18`); compileall and JUnit validation succeeded. README/gates commands use relative paths only; `requirements.lock.txt` is the exact resolved set of `requirements.txt` (27 packages). |
+| Reproducibility test suite | Open: replay unresolved | A prior clean-checkout report records 477 passed from the lockfile environment; the checked-in `results/revision/full_tests.xml` and `audit_reproducibility.md` are dated 2026-10-26 and record 474. The current workspace run produced 476 passed and 1 failed of 477 under Python 3.12.3 / NumPy 2.4.6 / pandas 2.3.3 / pytest 9.2.0; the failure is in `np.allclose` on an object-dtype Series. These versions differ from `requirements.lock.txt`; the pinned-environment install stopped when disk space was exhausted. The failure cause and 474/477 discrepancy remain unresolved. Prior logs were not changed; rerun the full suite in a clean, pinned environment before closing this gate. |
 | Author metadata and declarations | Open (package prepared 2026-12-12) | Declarations file prepared (`paper/declarations.md`): data availability written, CRediT structure, competing-interest/funding placeholders, ethics justification, Elsevier AI-use disclosure statement. Still author-only: names/order, affiliations, corresponding author, ORCID, CRediT assignment, funding/COI confirmation, complete AI-tool list, final author approval. |
-| Journal formatting and submission approval | Open (formatting pass done 2026-12-12) | Target journal Applied Energy. Abstract 242/250 words, 7 keywords, 5 highlights ≤85 chars plus separate `paper/highlights.md`, references numbered in citation order in Elsevier style, equations numbered, standalone table captions, cover letter rewritten. Figures pass done 2026-12-12 (`revision/figures_tables_audit.md`): all five tables verified exact against results; Figs. 1–4 generated at 300 dpi from frozen tables by `src/revision_journal_figures.py` with standalone captions — binary PNGs await browser upload to `figures/revision/`. Remaining: author-produced graphical abstract (531×1328 px; AI artwork not permitted), editable .docx/.tex source, final PDF proofread, author sign-off; only then change status. |
+| Journal formatting and submission approval | Open (export validation passed 2026-12-12) | Target journal Applied Energy. Abstract is below 250 words under a conservative token count; 7 keywords; 5 separate highlights ≤85 chars in `paper/highlights.md`, matched exactly to the manuscript; numbered references follow first citation order; equations are numbered and table captions standalone. Four separate PNGs are committed under `figures/revision/` at about 300 ppi (width 2,135–2,149 px); final standalone uploads are not yet qualified against the live guide’s 1,000-dpi rule for bitmapped line drawings and minimum width at intended print size, so provide vector or adequately resolved files before submission if these charts fall in that class. Editable DOCX and PDF were rebuilt from the canonical Markdown; `make paper-export-check` and `make paper-export` passed (75 source formulas, 4 images, 5 tables, 30 US Letter pages; all pages rendered). Final author proofreading/sign-off remains open. A graphical abstract is encouraged, not required; if supplied, follow the live dimensions and Elsevier GenAI policy. |
 
 ## Required wording boundary
 
@@ -57,13 +57,20 @@ The audit/diagnostic commands write only to `results/revision/` (plus
 `revision/audit_physical.md`) and do not refit forecasts or overwrite
 historical outputs. `build_omie_ledger.py` is the exception: it re-downloads
 the manifest-listed raw OMIE files (hash-verified, cached outside the repo)
-and rebuilds `data/external/omie_2023_price_ledger.csv`. Verified from a
-clean checkout on 2026-12-12: 477 tests passed, smoke OK, regenerated
-audit/diagnostic outputs byte-identical to the committed artifacts (except
-the `retrieved_utc` timestamp in `omie_ledger_stats.json`); receding-horizon
-rerun reproduced adaptive/scenario/clairvoyant totals exactly and shifted
+and rebuilds `data/external/omie_2023_price_ledger.csv`. A clean-checkout report
+dated 2026-12-12 records 477 tests passed with the lockfile, smoke OK, regenerated
+audit/diagnostic outputs byte-identical to committed artifacts (except the
+`retrieved_utc` timestamp in `omie_ledger_stats.json`), and a receding-horizon
+rerun reproducing adaptive/scenario/clairvoyant totals exactly while shifting
 persistence by €0.004 (alternate LP optima at zero-price hours), with no
-conclusion changed.
+conclusion changed. This is the prior recorded result, not an independent pinned
+replay in the current workspace. The current run returned 476 passed and one
+`np.allclose` failure on an object-dtype Series under versions outside the lockfile;
+installing the pinned set stopped because workspace disk space was exhausted.
+The checked-in test XML and audit note remain unchanged and report 474 tests.
+The failure cause and the 474/477 discrepancy remain unresolved; this test gate
+requires a fresh complete run in a clean, pinned environment.
+
 ## Deep-fix plan (reviewer-critique response, 2026-12-12)
 
 Ordered by value for Applied Energy. Each item states data needs, method, and the
@@ -72,10 +79,10 @@ and evidenced in the repo. Verification of the critique:
 `revision/reviewer_critique_verification.md`.
 
 ### Closed or bounded in the 2026-12-12 revision round
-- Complementarity: proven for every LP optimum under λ>0, ηcηd<1, p,l≥0, free
-  curtailment, terminal lower bound, planned prices > −0.195 €/kWh (manuscript Sec. 4).
-  Gate re-scoped: binary/complementarity formulation required only for extensions
-  outside those conditions.
+- Complementarity: the exchange argument supports non-overlap under the stated
+  assumptions, but the saturated-curtailment, binding-Smax corner is not fully
+  formalized (manuscript Sec. 4). Dual-certificate verification remains open;
+  max min(c,d)=0 in delivered paths is an empirical result, not proof for every LP optimum.
 - Sensitivity bounds from existing artifacts (`results/revision/sensitivity_analyses.csv`):
   unit-scaling invariance vs fixed-battery exposure; OMIE period-shift repricing
   (−0.85% to +1.66%, ranking stable, gaps not); λ ∈ [0, 0.05] throughput/ranking;

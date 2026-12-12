@@ -84,8 +84,12 @@ full responsibility for the content of the published article.
 (including earlier drafting tools, if any), so the statement names every tool
 and reason accurately. Per Elsevier policy this statement appears in the
 published article, in a section before the references; AI tools must not be
-listed as authors. AI-generated or AI-altered figures and graphical abstracts
-are not permitted; all artwork must be author-produced.]
+listed as authors. Elsevier permits AI-assisted explanatory images and data
+visualizations derived from underlying data through reproducible methods, subject
+to disclosure, but prohibits AI tools from creating or altering primary research
+images. General-purpose generative image tools should not be used for graphical
+abstracts; dedicated scientific-illustration tools are encouraged. Verify each
+use against the live policy.]
 
 ## Acknowledgements
 
