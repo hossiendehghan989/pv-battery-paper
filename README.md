@@ -36,8 +36,13 @@ python3 -m venv .venv
 make test smoke PYTHON=.venv/bin/python
 ```
 
-خروجی مورد انتظار (تأییدشده در checkout تمیز، 2026-12-12): `477 passed`،
-صفر failure/error/skip، و در پایان `SMOKE_OK cells=18`. همین دو دستور در CI
+نتیجهٔ آزمون هنوز مستقل و یکپارچه بازتولید نشده است: یک گزارش clean-checkout
+در 2026-12-12، 477 آزمون موفق را ثبت می‌کند، اما XML و یادداشت ممیزیِ موجود
+474 را نشان می‌دهند. اجرای بعدی در workspace و بیرون از lockfile، 476 موفق و
+یک شکست `np.allclose` روی Series از نوع object داشت. اجرای کامل pinned هنوز
+انجام نشده؛ بنابراین اختلاف 474/477 و علت شکست باز است و 477 را نباید نتیجهٔ
+فعلیِ تأییدشده دانست. جزئیات و شرط بستن این gate در
+`paper/submission_gates.md` آمده است. همین دو دستور در CI
 (`.github/workflows/ci.yml`) روی هر push اجرا می‌شوند.
 
 بازحساب no-fit و auditها (فقط زیر `results/revision/` می‌نویسند، بدون
