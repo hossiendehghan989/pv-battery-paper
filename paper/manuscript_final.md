@@ -14,7 +14,7 @@ Implicit units, information sets, price contracts, and evaluation protocols conf
 - All 36 pooled coverage checks pass within ±3 percentage points
 - Pooled coverage hides a PV zero-atom split: 0.852–0.856 vs 0.965–0.970 at 90%
 - 18 delivered scheduling cells pass physical audits to 1.776×10−15 kWh
-- Preregistered external-site screen finds zero eligible site-years
+- Pre-specified external screen: zero eligible site-years among seven candidates
 
 ## 1. Introduction
 
