@@ -28,6 +28,7 @@
 - [x] CRPS به inverse-CDF grid 0.05–0.95 با fixed tails محدود شده است.
 - [x] CQR/ACI به‌عنوان روش‌های پایه و نه تضمین نظری این implementation معرفی شده‌اند.
 - [ ] در صورت مطالبهٔ داور، full benchmark scores، widths، bootstrap و ۲۴ horizon از CSVهای موجود به appendix افزوده شود؛ متن اصلی نباید از pooled diagnostics نتیجهٔ conditional بگیرد.
+- [x] فاصله‌های bootstrap زمانی ۷/۱۴روزهٔ انحراف پوشش برای adaptive CQR در افق‌های فریز‌شدهٔ ۱، ۶، ۱۲ و ۲۴ ساعت محاسبه و مستند شدند؛ فاصله‌های تمام ۲۴ افق و CRPS مستقیم adaptive-CQR در برابر boosted quantile همچنان در گیت باز هستند.
 - [ ] اثبات complementarity کامل نیست: گوشهٔ saturated-curtailment و binding-$S_{\max}$ و dual-certificate check باز مانده‌اند؛ عدم هم‌زمانی در مسیرهای تحویل‌شده فقط audit تجربی است.
 
 ## External validation and future work
