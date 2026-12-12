@@ -26,7 +26,7 @@ The current manuscript is a protocol-aware probabilistic forecast benchmark and 
 | Aging model | Open | 0.01 EUR/kWh is a throughput proxy. No sourced cycle/temperature/calendar aging validation exists. |
 | External site-year gate | Closed negative | Zero eligible site-years. OPSD fails same-market price because 8,760 price values are missing; other candidates are failed or not_attempted under documented gates. |
 | Multi-site validation/inference | Blocked | No external controller, bootstrap, pooled inference, or generalization claim is permitted until at least three site-years pass all gates. |
-| Reproducibility test suite | Closed for current audit | 474 passed, 0 failed/error/skip, 60 pandas deprecation warnings; compileall and JUnit validation succeeded. |
+| Reproducibility test suite | Closed for current audit | 477 passed, 0 failed/error/skip, 60 pandas deprecation warnings (clean-checkout run 2026-12-12 from `requirements.lock.txt`, incl. 3 new revision-script artifact tests; smoke `SMOKE_OK cells=18`); compileall and JUnit validation succeeded. README/gates commands use relative paths only; `requirements.lock.txt` is the exact resolved set of `requirements.txt` (27 packages). |
 | Author metadata and declarations | Open (package prepared 2026-12-12) | Declarations file prepared (`paper/declarations.md`): data availability written, CRediT structure, competing-interest/funding placeholders, ethics justification, Elsevier AI-use disclosure statement. Still author-only: names/order, affiliations, corresponding author, ORCID, CRediT assignment, funding/COI confirmation, complete AI-tool list, final author approval. |
 | Journal formatting and submission approval | Open (formatting pass done 2026-12-12) | Target journal Applied Energy. Abstract 246/250 words, 7 keywords, 5 highlights ≤85 chars plus separate `paper/highlights.md`, references numbered in citation order in Elsevier style, equations numbered, standalone table captions, cover letter rewritten. Figures pass done 2026-12-12 (`revision/figures_tables_audit.md`): all five tables verified exact against results; Figs. 1–4 generated at 300 dpi from frozen tables by `src/revision_journal_figures.py` with standalone captions — binary PNGs await browser upload to `figures/revision/`. Remaining: author-produced graphical abstract (531×1328 px; AI artwork not permitted), editable .docx/.tex source, final PDF proofread, author sign-off; only then change status. |
 
@@ -41,13 +41,29 @@ The older manuscript, V2/V3 reports, 18-cell economics, price-aware baselines, t
 ## Reproducibility commands
 
 ```bash
-cd /home/ubuntu/article_review/solar_battery_project_final
-make review-audit PYTHON=/home/ubuntu/article_review/venv/bin/python
-/home/ubuntu/article_review/venv/bin/python src/revision_forecast_diagnostics.py
-/home/ubuntu/article_review/venv/bin/python src/revision_physical_audit.py
+# From the repository root, Python 3.12, relative paths only:
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.lock.txt
+make test smoke PYTHON=.venv/bin/python
+make review-audit PYTHON=.venv/bin/python
+.venv/bin/python src/revision_forecast_diagnostics.py
+.venv/bin/python src/revision_physical_audit.py
+.venv/bin/python src/revision_unit_plausibility.py
+.venv/bin/python src/build_omie_ledger.py --raw-dir ../omie_raw
+.venv/bin/python src/revision_receding_horizon.py
 ```
 
-These commands write only to `results/revision/` and do not fetch external raw data, refit the forecast, re-optimize historical schedules, or overwrite historical outputs.
+The audit/diagnostic commands write only to `results/revision/` (plus
+`revision/audit_physical.md`) and do not refit forecasts or overwrite
+historical outputs. `build_omie_ledger.py` is the exception: it re-downloads
+the manifest-listed raw OMIE files (hash-verified, cached outside the repo)
+and rebuilds `data/external/omie_2023_price_ledger.csv`. Verified from a
+clean checkout on 2026-12-12: 477 tests passed, smoke OK, regenerated
+audit/diagnostic outputs byte-identical to the committed artifacts (except
+the `retrieved_utc` timestamp in `omie_ledger_stats.json`); receding-horizon
+rerun reproduced adaptive/scenario/clairvoyant totals exactly and shifted
+persistence by €0.004 (alternate LP optima at zero-price hours), with no
+conclusion changed.
 ## Deep-fix plan (reviewer-critique response, 2026-12-12)
 
 Ordered by value for Applied Energy. Each item states data needs, method, and the

@@ -23,22 +23,62 @@ STEP 3b یک گیت external-site بود و **۰ site-year واجد شرایط**
 - audit physical: `revision/audit_physical.md`
 - audit reproducibility: `results/revision/audit_reproducibility.md`
 
-## شواهد بازتولیدپذیری
+## بازتولیدپذیری (اجرا از ریشهٔ ریپو، فقط مسیر نسبی)
 
-اجرای نهایی `make review-audit PYTHON=/home/ubuntu/article_review/venv/bin/python` شامل ۴۷۴ آزمون موفق، صفر failure/error/skip و ۶۰ warning است. برای بازحساب no-fit:
+پیش‌نیاز: Python 3.12. وابستگی‌های علمی در `requirements.txt` پین شده‌اند و
+`requirements.lock.txt` مجموعهٔ کاملِ حل‌شدهٔ همان محیط تست‌شده است
+(بدون وابستگی اضافی). از یک checkout تمیز:
 
 ```bash
-cd /home/ubuntu/article_review/solar_battery_project_final
-make review-audit PYTHON=/home/ubuntu/article_review/venv/bin/python
-/home/ubuntu/article_review/venv/bin/python src/revision_forecast_diagnostics.py
-/home/ubuntu/article_review/venv/bin/python src/revision_physical_audit.py
+python3 -m venv .venv
+.venv/bin/python -m pip install -r requirements.lock.txt
+make test smoke PYTHON=.venv/bin/python
 ```
 
-خروجی‌های جدید review فقط زیر `results/revision/` نوشته می‌شوند. hash ورودی canonical، نسخهٔ محیط و JUnit در همان مسیر ثبت شده‌اند.
+خروجی مورد انتظار (تأییدشده در checkout تمیز، 2026-12-12): `477 passed`،
+صفر failure/error/skip، و در پایان `SMOKE_OK cells=18`. همین دو دستور در CI
+(`.github/workflows/ci.yml`) روی هر push اجرا می‌شوند.
+
+بازحساب no-fit و auditها (فقط زیر `results/revision/` می‌نویسند، بدون
+fetch خارجی و بدون refit):
+
+```bash
+make review-audit PYTHON=.venv/bin/python
+.venv/bin/python src/revision_forecast_diagnostics.py
+.venv/bin/python src/revision_physical_audit.py
+.venv/bin/python src/revision_unit_plausibility.py
+```
+
+اسکریپت‌های revision دور 2026-12-12:
+
+```bash
+# دفتر کل قیمت OMIE 2023: 362 فایل روزانه را از manifest دوباره دانلود،
+# hashها را verify و data/external/omie_2023_price_ledger.csv (8760 ردیف)
+# + results/revision/omie_ledger_audit.md را بازسازی می‌کند.
+# نیازمند شبکه؛ فایل‌های خام در --raw-dir کش می‌شوند (پیش‌فرض: ../omie_raw).
+.venv/bin/python src/build_omie_ledger.py --raw-dir ../omie_raw
+
+# آزمایش receding-horizon پیش‌بینی‌محور (چند دقیقه): پنج سیاست روی
+# پنل 8569 ساعته؛ خروجی results/revision/receding_horizon_summary.csv با
+# مجموع‌های پروکسی persistence=1446.19، adaptive q50=1461.34،
+# scenario=1454.50، clairvoyant=1428.09 یورو.
+.venv/bin/python src/revision_receding_horizon.py
+
+# کمیت‌های plausibility واحد از data/cleaned_2023_hourly.csv؛
+# خروجی results/revision/unit_plausibility.csv.
+.venv/bin/python src/revision_unit_plausibility.py
+```
+
+خروجی‌های audit/diagnostic بازتولیدشده با artifacts کامیت‌شده
+بایت‌به‌بایت یکسان‌اند (به‌جز `retrieved_utc` در
+`omie_ledger_stats.json`). اجرای مجدد receding-horizon مجموع‌های
+adaptive/scenario/clairvoyant را دقیق بازتولید می‌کند؛ مجموع persistence
+به‌اندازهٔ €0.004 جابه‌جا می‌شود (جواب‌های بدیل LP در ساعات قیمت صفر) و
+هیچ نتیجه‌ای عوض نمی‌شود.
 
 ## محدودیت‌های باز
 
-واحد و معنای interval توان/انرژی، نگاشت رسمی OMIE period/timezone/DST، قرارداد tariff و settlement، حداقل سه site-year خارجی واجد شرایط، مدل aging منبع‌دار، stochastic MPC وابسته، extreme/OOD، metadata نویسندگان و تأیید نهایی PDF باز هستند. بنابراین بسته **submission-ready اعلام نمی‌شود**. نسخهٔ ZIP نهایی خارج از ریشهٔ پروژه تولید شده و با `unzip -t` بررسی شده است.
+واحد و معنای interval توان/انرژی (بستهٔ شواهد کامل، تأیید منبع باز)، قرارداد tariff و settlement، حداقل سه site-year خارجی واجد شرایط، extreme/OOD، metadata نویسندگان و تأیید نهایی PDF باز هستند. نگاشت OMIE period/timezone/DST با دفتر کل ماشین‌خوان بسته شد و آزمایش receding-horizon پیش‌بینی‌محور اجرا شد؛ جزئیات و وضعیت هر گیت در `paper/submission_gates.md` است. بنابراین بسته هنوز **submission-ready اعلام نمی‌شود**.
 
 ## سیاست artifacts تاریخی
 
