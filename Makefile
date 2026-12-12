@@ -4,6 +4,7 @@ VENV ?= .venv-clean
 
 .PHONY: all clean-env install-locked test test-ablation smoke v3-smoke v3-tiebreak v3-price-sensitivity v3-multisite ablation audit fetch-external step2-zip review-test review-audit
 .PHONY: step2b step2b-test step2b-zip step2b-report step2c-addendum step3 step3-zip step3b step3b-zip
+.PHONY: paper-export paper-export-check
 
 step2b:
 	OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 $(PYTHON) -u src/step2b_run.py --workers $${STEP2B_WORKERS:-3}
@@ -66,6 +67,13 @@ review-test:
 review-audit: review-test
 	@$(PYTHON) -c "import compileall, pathlib, sys; ok=compileall.compile_dir('src', quiet=1) and compileall.compile_dir('tests', quiet=1); print('compileall=passed' if ok else 'compileall=failed'); sys.exit(0 if ok else 1)"
 	@$(PYTHON) -c "import xml.etree.ElementTree as E; r=E.parse('results/revision/full_tests.xml').getroot(); s=list(r)[0] if r.tag == 'testsuites' and len(r) else r; print('junit_tests=%s failures=%s errors=%s skipped=%s' % tuple(s.attrib.get(k, '0') for k in ('tests','failures','errors','skipped'))); assert all(s.attrib.get(k, '0') == '0' for k in ('failures','errors','skipped'))"
+
+# Build and validate manuscript exports; the check-only target never replaces files.
+paper-export-check:
+	$(PYTHON) tools/export_manuscript.py --check-only
+
+paper-export:
+	$(PYTHON) tools/export_manuscript.py
 
 fetch-external:
 	$(PYTHON) src/v4_fetch_external.py

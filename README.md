@@ -6,11 +6,12 @@
 
 این بسته یک benchmark/data-audit برای یک ساختمان و سال پرتغالی است، نه کنترل‌گر جدید، global optimum، verified bill saving یا ادعای برتری عمومی. STEP 2b/2c شامل forecast export فریز‌شده و diagnostics بازتولیدپذیر است. در افق‌های منتخب ۱، ۶، ۱۲ و ۲۴ ساعت، هر ۳۶ بررسی pooled پوشش ۵۰/۸۰/۹۰٪ در قاعدهٔ تجربی ±۳ واحد درصد قبول شد؛ این marginal pooled coverage است، نه conditional calibration یا تضمین آینده. PV-positive و exact-zero و high-outcome diagnostics محدودیت‌های مهم را آشکار می‌کنند.
 
-STEP 3b یک گیت external-site بود و **۰ site-year واجد شرایط** یافت. OPSD با ۸٬۷۶۰ رکورد معتبر سیگنال، ۸٬۷۶۰ قیمت day-ahead خالی داشت و رد شد. هیچ external controller، pooled inference، sourced aging validation یا dependent-scenario stochastic MPC تکمیل نشده است. STEP 4 همچنان blocked است.
+STEP 3b یک گیت external-site بود و **۰ site-year واجد شرایط از ۷ کاندیدای ثبت‌شده** یافت. برای Estonia 2023، دسترسی منبع، مجوز CC BY 4.0، سیگنال‌های paired با واحد kW و مسیر API رسمی Elering ثبت شده‌اند؛ آرشیو ۲٫۶ گیگابایتی دانلود نشده، بنابراین گیت‌های شمارش ساعت معتبر و timestamp/aggregation برابر `not_attempted` هستند و هیچ benchmark خارجی گزارش نمی‌شود. OPSD با ۸٬۷۶۰ رکورد معتبر سیگنال، ۸٬۷۶۰ قیمت day-ahead خالی داشت و رد شد. λ=0.01 فقط پروکسیِ جریمهٔ throughput است؛ sweep یک حساسیت مدل‌شده است، نه هزینهٔ اندازه‌گیری‌شده یا اعتبارسنجی‌شدهٔ باتری Porto. هیچ external controller، pooled inference یا dependent-scenario stochastic MPC تکمیل نشده است. STEP 4 همچنان blocked است.
 
 ## اسناد اصلی
 
 - مقالهٔ جاری: `paper/manuscript_final.md`
+- راهنمای بازتولید خروجی‌های DOCX/PDF: `paper/export_pipeline.md`
 - نسخهٔ قبلیِ اصلاح‌شده برای traceability: `paper/manuscript_revised.md`
 - یادداشت تحویل نهایی: `revision/FINAL_DELIVERY_NOTE.md`
 - قفل ادعاها: `revision/claims_lock.md`
@@ -78,7 +79,7 @@ adaptive/scenario/clairvoyant را دقیق بازتولید می‌کند؛ م�
 
 ## محدودیت‌های باز
 
-واحد و معنای interval توان/انرژی (بستهٔ شواهد کامل، تأیید منبع باز)، قرارداد tariff و settlement، حداقل سه site-year خارجی واجد شرایط، extreme/OOD، metadata نویسندگان و تأیید نهایی PDF باز هستند. نگاشت OMIE period/timezone/DST با دفتر کل ماشین‌خوان بسته شد و آزمایش receding-horizon پیش‌بینی‌محور اجرا شد؛ جزئیات و وضعیت هر گیت در `paper/submission_gates.md` است. بنابراین بسته هنوز **submission-ready اعلام نمی‌شود**.
+واحد و معنای interval توان/انرژی (بستهٔ شواهد کامل، تأیید منبع باز)، قرارداد tariff و settlement، حداقل سه site-year خارجی واجد شرایط، extreme/OOD، هزینهٔ aging اختصاصی واحد، metadata نویسندگان و تأیید نهایی PDF باز هستند. نگاشت OMIE period/timezone/DST با دفتر کل ماشین‌خوان بسته شد و آزمایش receding-horizon پیش‌بینی‌محور اجرا شد؛ جزئیات و وضعیت هر گیت در `paper/submission_gates.md` است. بنابراین بسته هنوز **submission-ready اعلام نمی‌شود**.
 
 ## سیاست artifacts تاریخی
 
@@ -86,7 +87,7 @@ adaptive/scenario/clairvoyant را دقیق بازتولید می‌کند؛ م�
 
 ## Repository structure
 
-- `paper/` — manuscript (current entry point: `paper/manuscript_final.md`), cover-letter draft, author checklist, and submission gates.
+- `paper/` — manuscript (current entry point: `paper/manuscript_final.md`), cover-letter draft, author checklist, submission gates, and export guide.
 - `data/` — cleaned hourly dataset, data-source notes, and external-site inputs/manifests.
 - `figures/` — manuscript and diagnostic figures.
 - `research/` — methods notes, literature/gap review, and step reports.
@@ -94,6 +95,7 @@ adaptive/scenario/clairvoyant را دقیق بازتولید می‌کند؛ م�
 - `delivery_pdf/` — PDF delivery copies of the manuscript.
 - `revision/` — final delivery note, claims lock, changelog, and audit reports.
 - `src/` — analysis, benchmark, and audit scripts.
+- `tools/` — checked manuscript export script.
 - `tests/` — test suite for the analysis and packaging steps.
 - `v5/` — v5 release package: reports, provenance/manifests, supplementary material, and external-research screening.
 - `.github/workflows/` — CI workflow.

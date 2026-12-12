@@ -1,10 +1,11 @@
-# Sourced degradation-cost range for the throughput coefficient λ
+# Illustrative pack-only combinations for the throughput coefficient λ
 
 Status: derivation and sensitivity evidence for the aging gate. This document
 does **not** claim a validated aging model for the Porto 2.4 kWh units: the
 source dataset does not identify the battery chemistry, manufacturer, or
-temperature exposure. It replaces the bare unsourced proxy λ = 0.01 €/kWh
-with a sourced range and tests whether conclusions survive inside it.
+temperature exposure. It places the λ = 0.01 €/kWh throughput proxy beside
+illustrative source combinations and tests modeled sensitivity; it does not
+establish a unit-specific or measured degradation cost.
 
 ## Definition (matching the manuscript objective)
 
@@ -35,7 +36,7 @@ T_d = N_cycles × DoD × 0.90   [kWh discharged per kWh rated].
 |---|---:|---|
 | LFP, laboratory data (Saft) used for point estimate | 2,400 | Viswanathan et al. (2022), PNNL-33283, Table 4.3 |
 | LFP, developer-reported range, low-LCOS assignment | 2,475–6,250 (4,550 assigned) | Viswanathan et al. (2022), §4.1.4.2 |
-| LFP, manufacturer-datasheet average, small systems | 6,050 | Viswanathan et al. (2022b), PNNL-33634, Tables 1–3 |
+| LFP, manufacturer-datasheet average, small systems | 6,050 (reported; excluded) | Viswanathan et al. (2022b), PNNL-33634, Tables 1–3; no common stated EOL threshold |
 | NMC, laboratory data (Saft) used for point estimate | 1,520 | Viswanathan et al. (2022), PNNL-33283, Table 4.3 |
 | NMC, developer-reported, low-LCOS assignment | 4,805 | Viswanathan et al. (2022), §4.1.4.2 |
 
@@ -47,7 +48,8 @@ confirm the mechanisms behind the spread: calendar fade grows with
 temperature and SOC with √t kinetics (Naumann et al. 2018), and cycle fade
 depends on temperature, SOC window, DoD, and C-rate (Schimpe et al. 2018;
 Naumann et al. 2020). None of these parameter sets is identified with the
-Porto units, so they bound λ rather than pin it.
+Porto units, so they describe relevant mechanisms but do not identify the
+installation's λ.
 
 ### Replacement cost per kWh of rated capacity
 
@@ -59,54 +61,60 @@ replacement, not full installed system cost.
 |---|---:|---|
 | Global average Li-ion pack price, 2024 | $115/kWh | BloombergNEF (2024) battery price survey |
 | Residential battery pack cost assumption, 2021 | $252/kWh (2020 USD) | NREL Annual Technology Baseline 2022, residential battery storage (Ramasamy et al. 2021; BNEF 2019) |
-| Small-system LFP battery cost input, 2022 | $534/kWh | Viswanathan et al. (2022b), PNNL-33634 |
+| Small-system LFP input, 2022 | $534/kWh “Storage Block & BOS” (excluded; not pack-only) | Viswanathan et al. (2022b), PNNL-33634 |
 
 USD values are converted at the ECB 2023 annual-average reference rate,
 1.0813 USD/EUR (the dataset year). Cost vintage differences are part of the
-range, not adjusted away.
+illustrative combinations, not adjusted away.
 
-## Implied λ range (€/kWh of c+d throughput)
+## Illustrative λ combinations (€/kWh of c+d throughput)
 
-| Life basis | T_d (kWh/kWh) | $115 pack | $252 pack | $534 battery |
-|---|---:|---:|---:|---:|
-| LFP lab 2,400 | 1,728 | 0.029 | 0.064 | 0.136 |
-| LFP developer 4,550 | 3,276 | 0.015 | 0.034 | 0.072 |
-| LFP datasheet 6,050 | 4,356 | 0.012 | 0.025 | 0.054 |
-| NMC lab 1,520 | 1,094 | 0.046 | 0.101 | 0.214 |
-| NMC developer 4,805 | 3,460 | 0.015 | 0.032 | 0.068 |
+| LFP life basis | T_d and EFC (kWh/kWh rated) | $115 pack | $252 pack |
+|---|---:|---:|---:|
+| Laboratory, 2,400 cycles | 1,728 | 0.0292 | 0.0640 |
+| Developer-assigned, 4,550 cycles | 3,276 | 0.0154 | 0.0337 |
 
-Reading: for LFP — the dominant stationary chemistry and the plausible
-reading for a 2023 research-building unit, though unconfirmed — sourced λ
-spans roughly **0.012–0.14 €/kWh**, with central combinations
-(developer/datasheet life × pack-to-small-system cost) at **0.015–0.07**.
-The manuscript proxy λ = 0.01 sits **below the entire sourced LFP range**,
-including its most optimistic corner (2024 pack price × datasheet life).
-NMC extends the upper tail to ≈0.21 under laboratory life × small-system
-cost. The sensitivity grid therefore covers λ ∈ {0.01, 0.02, 0.03, 0.05,
-0.08, 0.11, 0.14} €/kWh, i.e. the proxy, the LFP central range, and the
-conservative LFP corner.
+For the manuscript's LFP illustration, the two laboratory-life combinations
+give λ = 0.0292–0.0640 €/kWh, while the developer-assigned life gives
+0.0154–0.0337 €/kWh. Together, the selected pack-only inputs imply about
+**0.0154–0.0640 €/kWh** under the stated assumptions; this is an illustrative
+combination of differently dated public inputs, not a measured battery cost
+or a validated range for the Porto installation. The λ = 0.01 proxy is below
+these combinations. The $534/kWh PNNL-33634 value is labeled “Storage Block
+& BOS,” not pack-only, and its 6,050-cycle average does not state a common
+EOL threshold; neither input is used in the calculation. NMC cycle-life
+inputs are not used for this LFP illustration because the Porto chemistry is
+unknown. The sensitivity grid λ ∈ {0.01, 0.02, 0.03, 0.05, 0.08, 0.11,
+0.14} €/kWh includes the proxy and points within the illustrative combinations;
+values ≥0.08 are higher model stress tests, not source-derived LFP costs.
 
 ## Calendar-versus-cycle check at observed throughput
 
-At λ = 0.01 the receding-horizon policies discharge 501–877 kWh/yr from
-the 2.4 kWh unit, i.e. 209–365 equivalent full cycles (EFC) per year.
-Against the LFP laboratory life (2,400 cycles at 80% DoD ≈ 1,920 EFC to
-80% SOH) that is 5.3–9.2 years to 80% SOH; against developer life
-(≈3,640 EFC) 10.0–17.4 years. PNNL calendar lives (16 yr LFP, 13 yr NMC)
-are therefore not the binding limit for the high-throughput policies, and
-are comparable for the scenario policy — a throughput-only λ understates
-aging whenever calendar fade is material, which is one reason the gate
-stays bounded rather than closed (see manuscript Sec. 5.3).
+At λ = 0.01 the battery-using receding-horizon policies discharge
+501.26–877.03 kWh
+over the 8,569-hour panel from the modeled 2.4 kWh unit. This is 208.86–365.43
+EFC over that panel, or 213.51–373.58 EFC/year when annualized to 8,760 hours.
+Using the same 0.90 mean-capacity factor as above, the 2,400-cycle LFP
+laboratory input corresponds to 1,728 EFC to 80% SOH, or about 4.6–8.1
+cycle-only years at those annualized discharge rates. The 4,550-cycle
+developer-assigned input corresponds to 3,276 EFC, or about 8.8–15.3 years.
+These are arithmetic under the modeled single-unit, 80%-DoD, linear-fade
+assumptions, not service-life predictions. These cycle-only values are below
+but approach the cited 16-year LFP calendar-life input; actual chemistry and
+operating conditions are unknown, so the effective limiting mechanism cannot
+be inferred. A throughput-only λ omits calendar fade, which is one reason the
+gate stays bounded rather than closed (see manuscript Sec. 5.3).
 
 ## Remaining limitations
 
 - Chemistry, manufacturer, cell format, and temperature exposure of the
-  Porto units are unknown; LFP and NMC bounds are both reported.
+  Porto units are unknown. LFP and NMC cycle-life source inputs are listed,
+  but the illustrative λ calculation is LFP-only and is not unit-specific.
 - Linear fade to 80% SOH and a single DoD point (80%) compress the
   DoD/SOC/C-rate/temperature dependence documented by Naumann et al.
-  (2018, 2020) and Schimpe et al. (2018); shallow micro-cycling in the
-  schedules ages less per kWh than the 80%-DoD rating implies, so the
-  range is conservative in that direction.
+  (2018, 2020) and Schimpe et al. (2018). The 80%-DoD basis may overstate
+  fade per kWh for shallow micro-cycling relative to this illustration, but
+  the magnitude is not quantified here.
 - Replacement cost excludes labor, disposal/recycling, downtime, and any
   residual value at 80% SOH; including them raises λ.
 - No discounting: λ is an undiscounted amortization, matching the LP's
@@ -146,20 +154,24 @@ construction, bootstrap seed) at λ ∈ {0.01, 0.02, 0.03, 0.05, 0.08, 0.11,
 0.14} EUR/kWh. The λ=0.01 row reproduces the published totals exactly.
 Outputs: `aging_lambda_sweep.csv`, `aging_lambda_bootstrap.csv`.
 
-- λ=0.02 (inside the LFP central range): ranking preserved, gaps shrink
-  (scenario−q50 −€3.23, CI −4.93…−1.53; scenario−persistence +€4.59,
-  CI 2.09…7.19).
-- λ=0.03: both headline contrasts are indistinguishable from zero
-  (scenario−q50 −€0.12, CI −1.67…1.38; scenario−persistence +€2.05,
-  CI −0.39…4.36).
-- λ=0.05: ranking inverts — scenario beats persistence by €5.63
-  (CI 3.79…7.71) because it nearly stops cycling (6 kWh/yr throughput vs
-  1,056 at the proxy), while persistence is €5.52 worse than no battery.
-- λ≥0.08: every policy within €1.62 of the no-battery total; throughput
-  ≤39 kWh/yr. At upper-half sourced degradation costs, modeled market-price
-  spreads rarely repay cycling this 2.4 kWh unit.
+- λ=0.02 (inside the illustrative pack-only combinations): ranking is
+  preserved, with smaller gaps (scenario−q50 −€3.23, CI −4.93…−1.53;
+  scenario−persistence +€4.59, CI 2.09…7.19).
+- λ=0.03: both headline contrast intervals span zero (scenario−q50 −€0.12,
+  CI −1.67…1.38; scenario−persistence +€2.05, CI −0.39…4.36).
+- λ=0.05: scenario beats persistence by €5.63 (CI 3.79…7.71) because it
+  nearly stops cycling (6 kWh throughput over the 8,569-hour panel vs
+  1,056 kWh at the proxy), while
+  persistence is €5.52 worse than no battery.
+- λ≥0.08, above the illustrative pack-only combinations: every policy is
+  within €1.62 of the modeled no-battery total; throughput is ≤39 kWh over
+  the 8,569-hour panel.
+  These are higher-penalty model stress tests, not sourced cost estimates.
+  The no-battery path retains its unvalued 1.2 kWh ledger placeholder while
+  battery policies end at 0.24 kWh, so these totals are not terminal-inventory-
+  neutral; no terminal value or re-optimization is included.
 
-The NMC extreme corner (≈0.21 EUR/kWh) was not swept: by λ=0.11 cycling has
-already collapsed to ~1 kWh/yr, so larger λ can only deepen that saturation.
-The 18-cell delivered ordering was not re-optimized beyond λ=0.05; its
-insensitivity claim remains bounded to the delivered λ grid.
+No NMC cost corner is included in the manuscript's LFP illustration because
+the installed chemistry is unknown. The 18-cell delivered ordering was not
+re-optimized beyond λ=0.05; its sensitivity claim remains bounded to that
+delivered grid and does not establish robustness at higher penalties.

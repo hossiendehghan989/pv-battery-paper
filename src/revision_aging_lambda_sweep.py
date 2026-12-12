@@ -2,9 +2,10 @@
 """Aging-coefficient (lambda) sweep for the receding-horizon experiment.
 
 Re-runs the Section 5.4 experiment (src/revision_receding_horizon.py) at
-throughput coefficients spanning the sourced degradation-cost range derived
-in results/revision/aging_lambda_derivation.md, to test whether headline
-rankings survive replacing the unsourced lambda = 0.01 EUR/kWh proxy.
+throughput coefficients spanning illustrative pack-only combinations plus
+higher stress-test values documented in results/revision/aging_lambda_derivation.md.
+The sweep tests modeled ranking sensitivity; it does not estimate a unit-specific
+battery cost or replace the declared lambda = 0.01 EUR/kWh proxy.
 
 Identical panel, policies, scenario seed, and bootstrap design as the
 original run; only LAMBDA changes. Run from the repository root:
