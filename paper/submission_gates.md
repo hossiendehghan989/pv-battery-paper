@@ -16,7 +16,7 @@ The current manuscript is a protocol-aware probabilistic forecast benchmark and 
 | PV/load unit and interval meaning | Open (evidence package complete 2026-12-12) | Source metadata conflict between kWh and kW; exact quotes/URLs in `revision/unit_contract_evidence.md`. Literal-kW reading excluded arithmetically (PV max 723.9× the documented 7.5 kW peak); raw/1000 is the only physically coherent scale, with specific yield 835 kWh/kWp flagged as below typical Porto PVGIS yields. Average-power vs interval-energy and PV/load label clock remain unproven. Confirmation email drafted (`paper/unit_confirmation_email_draft.md`), **not sent** — sending is Hossein's decision. Obtain unit, scale, averaging/energy, and interval confirmation. |
 | OMIE price conversion | Closed as arithmetic | The hash-verified Zenodo v1.1 workbook's EUR/MWh field divided by 1,000 equals its EUR/kWh field for all 8,760 rows; the current derivative selects the latter unchanged. This confirms internal field arithmetic, not publication timing; see `data/zenodo_v1_1_derivative_audit.md`. |
 | OMIE period/timezone/DST mapping | Closed for the price column (2026-12-12) | All 362 manifest files re-downloaded from OMIE, SHA-256/size verified 362/362; three missing delivery dates exist only as higher versions (20230121.3, 20230223.2, 20230528.2). Cleaned price column = exact OMIE Portugal period sequence, 8,760/8,760; naive labels are period starts on a fixed UTC+1 clock. Ledger: `data/external/omie_2023_price_ledger.csv`; audit: `results/revision/omie_ledger_audit.md`. Residual open items: PV/load label clock (needs source confirmation); the official rules and OMIE report support the normal A2 schedule, but actual release times and any schedule alterations for each 2023 session are not evidenced, so the A2 timing gate remains open (`results/revision/a2_price_availability_audit.md`). Price values unchanged; no numeric rerun required. |
-| Retail tariff and bill settlement | Open | OMIE is a day-ahead market proxy. Retail tariff, network charges, taxes, export remuneration, and settlement are unavailable. No bill-saving claim is allowed. |
+| Retail tariff and bill settlement | Open: actual bill not reconstructible; sensitivity proposed but not run (2026-12-14) | ERSE publishes date-effective 2023 BTN tariff options and contracted-power terms, but no customer contract/class, contracted power, supplier offer, tax status, meter import/export, or settlement is present. Surplus sale required a transaction route/contract; injection was not automatically a retail credit. The v3 cost remains OMIE × modeled import plus throughput proxy, with no export remuneration. No actual-bill or bill-saving claim. Audit and proposed reference sensitivity: `revision/retail_tariff_settlement_audit_2026-12-14.md`. |
 | Forecast causal alignment | Closed for hash-verified frozen arrays | 8,592 common targets at each h=1–24; origin = target − h, finite/nondecreasing quantiles, and the selected h=1/6/12/24 export were audited. The added comparator analysis uses the committed full-horizon arrays without refitting. |
 | Pooled empirical coverage | Closed within declared scope | All 36 selected-horizon 50/80/90% checks pass ±3 pp; maximum absolute deviation 2.385940 pp. This is marginal pooled coverage, not conditional calibration or a future guarantee. |
 | Coverage and score uncertainty | Frozen-path temporal uncertainty quantified; broader forecast uncertainty open | Current pandas-default parsing changes 1,731 price values by at most 1×10−16; explicit round-trip parsing restores the recorded model-input hash and runner signature, and all three regenerated forecast NPZ hashes match their frozen completion records. Full h=1–24 analysis uses 5,000 non-circular moving-block resamples of 358 complete target days at 7/14-day lengths, common across endpoints; pointwise 95% percentile and separate-family 95% max-|t| intervals cover 216 adaptive-CQR coverage deviations and 72 paired adaptive-CQR-minus-boosted-quantile CRPS contrasts. All 216 coverage point estimates meet ±3 pp and all simultaneous coverage intervals include zero. For CRPS, 18/72 7-day simultaneous intervals exclude zero (6 favor adaptive CQR, 12 favor boosted quantile), but all 72 14-day intervals include zero; the direction is block-length-sensitive. A separate 432-endpoint max-|t| family compares six non-origin forecast families with origin persistence across all variables and horizons, using the same 5,000 paired resamples at each block length (`results/revision/origin_updated_baseline_crps_bootstrap.csv`). These are conditional on the frozen 2023 forecasts and realized adaptive path; training/model-selection/forecast-generation uncertainty and cross-year/site inference remain open. Code, hashes, results, and limits: `src/revision_full_horizon_uncertainty.py`, `src/revision_origin_updated_baselines.py`, both analysis manifests, and the corresponding audit reports and bootstrap CSVs. |
@@ -186,11 +186,29 @@ and evidenced in the repo. Verification of the critique:
 - Still open: actual unit chemistry, temperature, replacement cost, and calendar/cycle
   split are unidentified; no validated aging model or unit-specific cost claim is allowed.
 
-### 6. Retail tariff and settlement (only if bill claims are ever wanted)
-- Data: building's actual tariff contract: energy price structure, network charges,
-  taxes, demand charges, export remuneration, settlement interval.
-- Acceptance: bill computation reproduced from contract terms; otherwise euro totals
-  remain labeled market-price proxies permanently.
+### 6. Retail tariff and settlement — actual-bill gate (updated 2026-12-14)
+- ERSE's 2023 regulated BTN schedules offer multiple energy-period options and
+  contracted-power terms, with relevant tariff updates effective 1 January, 1 April,
+  and 1 July. The liberalized supplier's energy/commercialization terms are
+  contract-specific. Self-consumption surplus may be sold only through a defined
+  transaction route; it is not automatically credited against retail imports.
+- The repository has no actual supply contract/invoices, customer/tariff class,
+  contracted power, tariff cycle, taxes/eligibility, metered imports/exports, or
+  surplus-sale terms. The model remains a wholesale-price proxy with no retail
+  settlement. No actual-bill or bill-saving claim is permitted.
+- A possible **counterfactual only** is an ERSE 2023 mainland BTN simple-tariff,
+  pre-tax reference sensitivity: apply the published CUR final-customer rates by
+  their effective periods, sweep the BTN contracted-power tiers, reprice frozen v3
+  modeled imports without re-optimizing, assume no export remuneration, omit taxes
+  and fees, and report the throughput proxy separately. This is not an actual
+  customer tariff or bill. The sensitivity is proposed but not run; do not change
+  numerical outputs until this scenario is approved. Its euro values would remain
+  conditional on the open PV/load scale and interval interpretation.
+- Actual-bill acceptance: reproduce the 2023 invoice from the executed supply and
+  surplus-sale contracts, applicable customer/tariff/power/time-of-use and tax/fee
+  terms, billing intervals, and metered import/export. Otherwise keep euro totals
+  labeled as modeled market-price proxies. Detailed sources and the proposal:
+  `revision/retail_tariff_settlement_audit_2026-12-14.md`.
 
 ### 7. Submission package completion (author-only items)
 - Authors, order, affiliations, corresponding author, ORCID; funding and COI
