@@ -36,14 +36,15 @@ python3 -m venv .venv
 make test smoke PYTHON=.venv/bin/python
 ```
 
-نتیجهٔ آزمون هنوز مستقل و یکپارچه بازتولید نشده است: یک گزارش clean-checkout
-در 2026-12-12، 477 آزمون موفق را ثبت می‌کند، اما XML و یادداشت ممیزیِ موجود
-474 را نشان می‌دهند. اجرای بعدی در workspace و بیرون از lockfile، 476 موفق و
-یک شکست `np.allclose` روی Series از نوع object داشت. اجرای کامل pinned هنوز
-انجام نشده؛ بنابراین اختلاف 474/477 و علت شکست باز است و 477 را نباید نتیجهٔ
-فعلیِ تأییدشده دانست. جزئیات و شرط بستن این gate در
-`paper/submission_gates.md` آمده است. همین دو دستور در CI
-(`.github/workflows/ci.yml`) روی هر push اجرا می‌شوند.
+در 2026-12-13، اجرای عمومی [GitHub Actions 49146216217](https://github.com/hossiendehghan989/pv-battery-paper/actions/runs/49146216217)
+روی commit `dceedcdd` وابستگی‌های `requirements.lock.txt` را نصب کرد و با موفقیت
+534 آزمون و smoke (`SMOKE_OK cells=18 origin=2023-01-08 00:00:00`) را گذراند؛
+63 warning در 41.65 ثانیه ثبت شد. این نتیجه، suite دقیق lockfile را برای درخت
+کد/آزمون آن commit تأیید می‌کند؛ commitهای بعدی فقط مستندات و خروجی‌های manuscript
+را تغییر داده‌اند، نه کد یا آزمون‌ها. XML با 474 مورد و گزارش قدیمی 477-pass
+به‌عنوان سابقه حفظ شده‌اند و نتیجهٔ جاری آزمون نیستند. اگر کد یا آزمون تغییر کند،
+اجرای دقیق lockfile باید دوباره انجام شود. جزئیات در `paper/submission_gates.md`
+آمده است؛ CI نیز روی هر push اجرا می‌شود.
 
 بازحساب no-fit و auditها (فقط زیر `results/revision/` می‌نویسند، بدون
 fetch خارجی و بدون refit):
