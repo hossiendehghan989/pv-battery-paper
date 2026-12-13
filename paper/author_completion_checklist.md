@@ -38,7 +38,8 @@
 - [ ] حداقل سه site-year با gross load، PV، unit/time/aggregation و same-market price واجد شرایط فراهم شود.
 - [ ] aging model منبع‌دار و validation تجربی تهیه شود؛ 0.01 EUR/kWh تا آن زمان proxy بماند.
 - [x] آزمایش receding-horizon پیش‌بینی‌محور با سیاست سناریویی اجرا شد (بخش ۵.۴)؛ dependent-scenario کامل‌تر همچنان کار آینده است.
-- [ ] extreme/OOD و temporal holdout دوم انجام شود.
+- [ ] **Second temporal holdout (open):** the committed 2023 rolling-origin evaluation already scores all 8,592 targets per horizon from 2023-01-08 00:00 through 2023-12-31 23:00 (h=1–24); those targets are reused in STEP 2b/2c scoring, subgroup diagnostics, and temporal-block bootstraps. The 168-hour warm-up and weekly fit/calibration splits are parts of that same evaluation, not an untouched second test. The first-60/remaining-305-day split is a battery-policy comparison, not forecast validation. A new, previously unused period from the same site is needed; verify paired PV/gross load, units, missingness, timestamps/timezone/DST, hourly aggregation, and aligned price, then freeze preprocessing, model and hyperparameters, calibration/update rules, endpoints, and metrics before test labels are accessed. For a frozen-model test, preserve weights trained only on development data; otherwise predeclare any online updates to use only already-observed past holdout data. This is distinct from the three-site-year external-validation gate and does not satisfy it.
+- [ ] **Extreme/OOD holdout (open):** the existing warm-up-P90 high-outcome groups are defined by realized targets and are descriptive, not forecast-time OOD labels. Define OOD using covariates available at each forecast origin against a training-only reference, freeze the rule before testing, and evaluate it on an untouched temporal block; do not relabel already scored 2023 targets as an independent OOD test.
 
 ## Author and publication metadata
 
