@@ -11,7 +11,7 @@ Dataset for Daily Energy Management: Renewable Generation, Consumption, and Stor
 - Funded/developed under the NGS Innovation Pact and GECAD facilities according to the official record.
 - Dataset article: de Lima et al. (2025), *Daily data for energy management: Renewable generation, consumption and storage*, https://doi.org/10.1016/j.dib.2025.111717
 
-The v1.1 `Dataset.xlsx` has the same MD5 as the previously downloaded v1.0 file: `5bca1590f3146a3c9e82835da376d1c7`. The project retains `Dataset.xlsx` and `Dataset_v1.1.xlsx` for traceability.
+The v1.1 `Dataset.xlsx` has the same MD5 as the previously downloaded v1.0 file: `5bca1590f3146a3c9e82835da376d1c7`; the Zenodo API lists 1,552,222 bytes. Its SHA-256 (`889e282c228a1e7c80969df375497a40f24ef08eb9690318ffb97928526bd9c8`) matches `data/external/omitted_raw_source_manifest.csv`. Raw workbook copies are not tracked in the current checkout. The current four-column CSV can be rebuilt byte-for-byte from the official v1.1 workbook; see `data/zenodo_v1_1_derivative_audit.md` and `src/revision_verify_zenodo_derivative.py`. This does not identify the missing historical eight-column input or link it to an earlier model run.
 
 ## Official unit documentation
 
