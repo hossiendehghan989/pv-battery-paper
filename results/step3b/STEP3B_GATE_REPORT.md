@@ -28,7 +28,7 @@ OPSD این فیلدها را energy در kWh برای دورهٔ شروع‌ش�
 | opsd_household_de | South Germany | pass | pass | pass | pass | pass | pass | fail | false | 0 |
 | nrel_rsf_2011 | Golden Colorado United States | pass | pass | pass | not_attempted | pass | not_attempted | fail | false | 0 |
 | ausgrid_solar_home | New South Wales Australia | pass | pass | pass | not_attempted | not_attempted | not_attempted | fail | false | 0 |
-| ukpn_pv | London United Kingdom | pass | pass | fail | not_attempted | not_attempted | not_attempted | pass | false | 0 |
+| ukpn_pv | London United Kingdom | pass | pass | not_attempted | not_attempted | not_attempted | not_attempted | not_attempted | false | 0 |
 | pecan_street | Austin Texas United States | pass | fail | pass | fail | pass | pass | pass | false | 0 |
 | estonia_residential_2023 | Estonia | pass | pass | pass | not_attempted | pass | not_attempted | pass | false | 0 |
 
@@ -38,7 +38,7 @@ OPSD این فیلدها را energy در kWh برای دورهٔ شروع‌ش�
 - **OPSD Household Data:** این تنها نامزدی بود که با فایل‌های واقعی دانلود و پاک‌سازی شد. residential6/2017 از نظر data-side شش گیت را گذراند، ولی 8,760 price blank گیت قیمت را fail کرد.
 - **NREL RSF 2011:** دسترسی، CC BY و PV/load measured مستند است؛ Golden Colorado مسیر official organized day-ahead clearing-price هم‌بازار ندارد. coverage و time `not_attempted` هستند، چون CSV کامل بعد از این شکست ساختاری دانلود نشد.
 - **Ausgrid:** mirror عمومی، CC BY و paired signals مستند است، ولی NEM pre-dispatch forecast است نه price clearing روز-بعد. سه گیت داده‌ای `not_attempted` با دلیل هستند، زیرا archive بعد از شکست ساختاری قیمت دانلود نشد.
-- **UKPN:** record عمومی/CC BY و مسیر GB day-ahead وجود دارد، اما dataset PV/electrical monitoring است نه paired household load. coverage، unit و time از archive 821.6 MB `not_attempted` هستند؛ 480 روز به‌تنهایی نه عبور و نه شکست 8,000 ساعت معتبر را اثبات نمی‌کند.
+- **UKPN:** Ofgem documents net import/export at 10 of 10 customer-premises sites, generation at 6 of 10, and defines customer consumption as their sum; this supports potential gross-load derivation but does not verify archive-level site/time pairing. The 2013–14 London period is geographically and temporally separate from Porto 2023, but method-compatible hourly inputs and an official same-year GB day-ahead series remain unverified. NESO describes its current price portal as five-year rolling. Pairing, coverage, units, time, and same-year price are therefore `not_attempted`; the candidate remains ineligible. [9] [10]
 - **Pecan Street:** sample عمومی سه‌روزه paired UTC kW و ERCOT DAM دارد، ولی حداکثر 720 home-hour است و license آن `Unknown` است؛ coverage و reuse fail هستند.
 - **Estonia 2023:** access، CC BY، paired kW و Nord Pool price path مستند است. archive 2.6 GB برای شمارش valid-hour و audit زمان دانلود نشد، پس آن دو گیت صریحاً `not_attempted` هستند.
 
@@ -80,3 +80,5 @@ STEP 4 شروع نشد و `results/step4/STEP4_BLOCKED.md` علت را ثبت م
 [6]: https://transparency.entsoe.eu/content/static_content/Static%20content/web%20api/Guide.html "ENTSO-E Transparency Platform API access page"
 [7]: https://osf.io/9xs3a/overview "PTProsumer OSF project"
 [8]: https://clean-energy-islands.ec.europa.eu/system/files/2023-12/CE4EUI_100%25%20RES_EEM-Madeira-final.pdf "Madeira isolated electricity system briefing"
+[9]: https://www.ofgem.gov.uk/ofgem-publications/93938/pvtoolcdrfinal-pdf "Ofgem UKPN PV monitoring project final report, Table 4"
+[10]: https://www.neso.energy/data-portal/day-ahead-power-exchange-prices-nordpool "NESO Day-Ahead Power Exchange prices (Nord Pool)"

@@ -2,7 +2,7 @@
   "step": "3b",
   "scope": "Actual external-data and price-gate work; no external optimization because eligible site-years=0",
   "registry": "data/external_sites/candidate_registry.csv",
-  "registry_sha256": "7fee92c836b0340e935bcfeebf0f6de97b3f588a10268f3f5974a6374b7e8e34",
+  "registry_sha256": "2bd2a42f5f14474ead34863c730c450516039d38464407cee1dc2e48aa5ddf6b",
   "candidate_count": 7,
   "eligible_external_site_years": 0,
   "minimum_target_external_site_years": 3,

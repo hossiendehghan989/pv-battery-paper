@@ -25,6 +25,18 @@ def test_current_step3_registry_has_no_eligible_site_year_and_all_required_gates
             assert "not attempted" in row["decision_reason"].lower()
 
 
+def test_ukpn_source_level_pairing_and_market_path_do_not_close_archive_gates():
+    rows = step3.read_registry(ROOT / "data/external_sites/candidate_registry.csv")
+    ukpn = next(row for row in rows if row["candidate_id"] == "ukpn_pv")
+    assert ukpn["paired_pv_load"] == "not_attempted"
+    assert ukpn["same_market_official_day_ahead_price"] == "not_attempted"
+    assert "Ofgem" in ukpn["decision_reason"]
+    assert "NESO" in ukpn["decision_reason"]
+    assessed = step3.assess([ukpn])[0]
+    assert assessed["all_gates_pass"] == "false"
+    assert assessed["eligible_site_years"] == "0"
+
+
 def test_site_year_with_one_open_gate_is_not_eligible():
     row = {
         "candidate_id": "fixture",
