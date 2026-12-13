@@ -92,7 +92,8 @@ def forecast_at(d: pd.DataFrame, idx: int, price_axis: str, nowcast: bool, futur
         else:
             pv, load = float(hist.loc[target_ts.hour, "pv"]), float(hist.loc[target_ts.hour, "load"])
 
-        # Price information. A2 assumes next-day prices publish at 13:00 local time.
+        # Price information. A2 treats next-day prices as known from 13:00 on
+        # the fixed-UTC+1 dataset-label clock.
         if price_axis == "A3":
             price = float(d.loc[j, "price"])
         elif price_axis == "A2":

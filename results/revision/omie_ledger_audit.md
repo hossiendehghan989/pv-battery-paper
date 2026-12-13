@@ -64,11 +64,15 @@ Not closed by this audit:
   hour during WEST), cannot be determined from the price column. This needs
   source-author confirmation, like the unit question.
 - **Information availability.** Day-ahead prices for delivery date *D* are
-  published on *D*−1 (market session 12:00 CET [manuscript ref. 25]); the
-  ledger now makes the delivery-date boundary explicit (217 summer 23:00
-  labels belong to the next delivery date), but the A2 branch's 13:00
-  Europe/Lisbon availability rule remains an engineering assumption, not
-  verified 2023 publication metadata.
+  scheduled on *D*−1. A2 applies its cutoff at 13:00 on the dataset's fixed
+  UTC+1 label clock, not at 13:00 Europe/Lisbon in every season. Official 2021
+  and 2023 CNMC rules schedule provisional matching results to agents before
+  13:00 CET; on the study clock, the cutoff is 13:00 CET in winter and 14:00
+  CEST in summer. OMIE's 2023 report also gives 12:45 as the scheduled
+  preliminary result, though its 12:45 line does not restate a timezone.
+  These sources support normal scheduled availability, not actual release
+  times or revisions for every 2023 session. The A2 timing gate therefore
+  remains open; see `a2_price_availability_audit.md`.
 - **Retail tariff.** OMIE day-ahead remains a market-price proxy; no bill
   claim is licensed.
 
