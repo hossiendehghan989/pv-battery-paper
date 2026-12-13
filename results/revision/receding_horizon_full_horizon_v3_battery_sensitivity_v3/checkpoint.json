@@ -1,0 +1,615 @@
+{
+  "baseline_replay": {
+    "elapsed_seconds": 2144.004,
+    "hours": 8568,
+    "input_hashes_match": true,
+    "lp_plans": 68544,
+    "max_abs_bootstrap_difference": 4.910859274787072e-09,
+    "max_abs_differences": {
+      "action_kw": 4.625889005183126e-09,
+      "balance_residual_kwh": 4.002504711540002e-25,
+      "hourly_cost_eur": 4.3984149655784677e-10,
+      "load_input": 0.0,
+      "price_input": 2.7755575615628914e-17,
+      "pv_input": 0.0,
+      "soc_kwh": 4.99992491853618e-10
+    },
+    "passed": true,
+    "policies": 9,
+    "reference_manifest_sha256": "15e7abb3646191ce2e39818ba5afcd6a7a23673722e804c672a5c82f401cd2b3",
+    "tolerance": 1e-06
+  },
+  "completed_cases": {
+    "capacity_1p2": {
+      "artifacts": {
+        "bootstrap.csv": {
+          "bytes": 8105,
+          "rows": 22,
+          "sha256": "9336d345d14413f3a630f09ebdc3de23cb11d7a00873a0cb07a7246dcf6d9b4c"
+        },
+        "hourly.csv": {
+          "bytes": 3557700,
+          "rows": 8568,
+          "sha256": "041ae820239f3a719088935339249fcd3d603b41cd744477164b8fc1b2dc29ca"
+        },
+        "summary.csv": {
+          "bytes": 2600,
+          "rows": 9,
+          "sha256": "c847ffbfc0d77d41d73e4843344d5242ca54e29279e310eb41806cf20ac272d7"
+        }
+      },
+      "case_dir": "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v3/cases/capacity_1p2",
+      "case_id": "capacity_1p2",
+      "elapsed_seconds": 1508.281,
+      "manifest_sha256": "fb4bc19a5ef38746c04e5166f67878f1e00d13aff63003f4927a4594550d6774"
+    },
+    "capacity_7p2": {
+      "artifacts": {
+        "bootstrap.csv": {
+          "bytes": 8061,
+          "rows": 22,
+          "sha256": "b4ae5c1383a8115e922f64dc8bcb154fce0fa55a3810e24d20a9a16d94c1afba"
+        },
+        "hourly.csv": {
+          "bytes": 3707343,
+          "rows": 8568,
+          "sha256": "d3cb5064cffe9cf72eee94c619fe62a8b2e2471d9c15537d9325cfe0660c1427"
+        },
+        "summary.csv": {
+          "bytes": 2595,
+          "rows": 9,
+          "sha256": "0effbba060d3660a6726e854b51cfbd68fd76dbf6d44af2dd0b4d7f1d9b7a4bf"
+        }
+      },
+      "case_dir": "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v3/cases/capacity_7p2",
+      "case_id": "capacity_7p2",
+      "elapsed_seconds": 1745.951,
+      "manifest_sha256": "fe5422a04fc64fda7c756ef1de20751075f83b3c668e58a9160a070a1bbfde1f"
+    },
+    "capacity_power_7p2": {
+      "artifacts": {
+        "bootstrap.csv": {
+          "bytes": 8060,
+          "rows": 22,
+          "sha256": "77060321ca257ee5e23132bd2c67d4bef3f805d2f80b10c7d8df0dfe2ad601f5"
+        },
+        "hourly.csv": {
+          "bytes": 3644640,
+          "rows": 8568,
+          "sha256": "648086a962204c3006dc66f151660af3ca2a123a195c01b0d45f43ca52cddd36"
+        },
+        "summary.csv": {
+          "bytes": 2591,
+          "rows": 9,
+          "sha256": "cce19c112fbdd69d94796631956ef1adec53f5c771492c6d7a3be874831e6c64"
+        }
+      },
+      "case_dir": "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v3/cases/capacity_power_7p2",
+      "case_id": "capacity_power_7p2",
+      "elapsed_seconds": 1580.247,
+      "manifest_sha256": "715840636e1e04ab78d6e1bdf03d89cec30eb51767c1f2e05572c01a7b13a8a8"
+    },
+    "efficiency_0p90": {
+      "artifacts": {
+        "bootstrap.csv": {
+          "bytes": 8082,
+          "rows": 22,
+          "sha256": "75176e111c81b505a34cb2d799af9ad03b8688392dcc208fd206d669d527f9b9"
+        },
+        "hourly.csv": {
+          "bytes": 3521446,
+          "rows": 8568,
+          "sha256": "370a61732db47e7309b2a09ec7be4ae1f2ed92b90a1e38b8b5dd315b7bf3af0a"
+        },
+        "summary.csv": {
+          "bytes": 2589,
+          "rows": 9,
+          "sha256": "fdc86c118b9f99130b393e4c35d67da9d77871324f86ad88faabfe588fdc42c8"
+        }
+      },
+      "case_dir": "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v3/cases/efficiency_0p90",
+      "case_id": "efficiency_0p90",
+      "elapsed_seconds": 1433.678,
+      "manifest_sha256": "57bce0d74266190b489d00eecb387dcbaa5bcf8a551c218c15dda757e2e70728"
+    },
+    "efficiency_0p98": {
+      "artifacts": {
+        "bootstrap.csv": {
+          "bytes": 8085,
+          "rows": 22,
+          "sha256": "98f36417e004952ac611ef6925a9cf93096079a4142e155b02c87e6acd9a9957"
+        },
+        "hourly.csv": {
+          "bytes": 3627740,
+          "rows": 8568,
+          "sha256": "0bdb83ad20256db357adfd3debda26491896e25ae87413520e5b5400efdc21e8"
+        },
+        "summary.csv": {
+          "bytes": 2604,
+          "rows": 9,
+          "sha256": "b761f8e7ef9345be7677d6878ec6cb68e2ba57d41119b77a572a40bbc3c02a2e"
+        }
+      },
+      "case_dir": "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v3/cases/efficiency_0p98",
+      "case_id": "efficiency_0p98",
+      "elapsed_seconds": 1448.203,
+      "manifest_sha256": "88f133605822cb606e8d6ed433f4f0d445bd037ee400c57a64607642a9608cdb"
+    },
+    "power_1p2": {
+      "artifacts": {
+        "bootstrap.csv": {
+          "bytes": 8077,
+          "rows": 22,
+          "sha256": "30842f7379704069c523aca7e752bb76990bc672886a67a519507434504b01d7"
+        },
+        "hourly.csv": {
+          "bytes": 3661596,
+          "rows": 8568,
+          "sha256": "e5c620c30105283b67baf0bc14410f686fa55aa6857f19fa88513d55c2bc1df8"
+        },
+        "summary.csv": {
+          "bytes": 2591,
+          "rows": 9,
+          "sha256": "bb58461f039a60c97e92f6ec11115244292798e7b6c872e8721c9709b36b6d67"
+        }
+      },
+      "case_dir": "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v3/cases/power_1p2",
+      "case_id": "power_1p2",
+      "elapsed_seconds": 1487.414,
+      "manifest_sha256": "a24cbf5c2ed64356b3f44950d422d09b4c41dd77a29846d88590b52745e95709"
+    },
+    "power_4p8": {
+      "artifacts": {
+        "bootstrap.csv": {
+          "bytes": 8078,
+          "rows": 22,
+          "sha256": "6a465c20d0b95f2a705d0434eb1f9ad4154f25d5a85a36935d296d2951ceaec7"
+        },
+        "hourly.csv": {
+          "bytes": 3583948,
+          "rows": 8568,
+          "sha256": "e3b2166d551ce5ccc4b36503f286123e915d29c5423c6c533cc3b74d7f1caa69"
+        },
+        "summary.csv": {
+          "bytes": 2599,
+          "rows": 9,
+          "sha256": "182033231d3379fc1af275b94c626bf0296f8feb24647ea5adf7088919fa2081"
+        }
+      },
+      "case_dir": "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v3/cases/power_4p8",
+      "case_id": "power_4p8",
+      "elapsed_seconds": 1496.322,
+      "manifest_sha256": "943ed10d1e7659b1e22f65bfcf6d1e40b8b62f2a6f2e1ab188ecb3d16cf9f728"
+    },
+    "soc_20_80": {
+      "artifacts": {
+        "bootstrap.csv": {
+          "bytes": 8077,
+          "rows": 22,
+          "sha256": "b72dc635571c26edb4fbf9299d5028fbbd03b7a93d3e2019c7531190ad8755bc"
+        },
+        "hourly.csv": {
+          "bytes": 3561629,
+          "rows": 8568,
+          "sha256": "743af4b98e31f3601812a865cb1358ca4e1993f0aa449119bd7aef55c5cd86f2"
+        },
+        "summary.csv": {
+          "bytes": 2594,
+          "rows": 9,
+          "sha256": "5372bccd3fe56125efdbcbf51129be2ee17db2e17cc05235f36bd454f8ac7415"
+        }
+      },
+      "case_dir": "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v3/cases/soc_20_80",
+      "case_id": "soc_20_80",
+      "elapsed_seconds": 1424.92,
+      "manifest_sha256": "e7806df5d1c0d7ff2d99bc9e22cfa5b95c8ff5c997428571de40b265897eb5a4"
+    },
+    "soc_5_95": {
+      "artifacts": {
+        "bootstrap.csv": {
+          "bytes": 8075,
+          "rows": 22,
+          "sha256": "5a29323f067729ff1d5f334fd255d351da6f2ffe09a15305e2c2516292679d0e"
+        },
+        "hourly.csv": {
+          "bytes": 3597973,
+          "rows": 8568,
+          "sha256": "b2375cde3837e7aab4078f124c1238632c00e63589e3dd04d85466410869257b"
+        },
+        "summary.csv": {
+          "bytes": 2587,
+          "rows": 9,
+          "sha256": "cde50bf45122049388116c48c51dc724757fc69d2ded307c69f29758e026b78a"
+        }
+      },
+      "case_dir": "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v3/cases/soc_5_95",
+      "case_id": "soc_5_95",
+      "elapsed_seconds": 1414.866,
+      "manifest_sha256": "b8cb041f31b9552006a7ef0f696a089a6e040d411d7e93736e3dd8f0c05c50bd"
+    }
+  },
+  "final_outputs": {
+    "manifest_sha256": "955c99f46167320965b871ccf8d90b3a04f4c9e5484d8e65156c676a100e7177",
+    "outputs": {
+      "design.md": {
+        "bytes": 4338,
+        "rows": null,
+        "sha256": "054f64be6e3bd7ea16709dcde8a3885e2277ec9873869e782497581215c32d0d"
+      },
+      "paired_sensitivity_contrasts.csv": {
+        "bytes": 151011,
+        "rows": 360,
+        "sha256": "14cbb845d63671d3b6de2a9aee5d034532e854447f328466ff4d443da434258c"
+      },
+      "policy_costs.csv": {
+        "bytes": 33955,
+        "rows": 90,
+        "sha256": "e4d43c88627d51d3f83e03c69b873f0cc880de601a164d5f7846814651a491d6"
+      }
+    }
+  },
+  "protected_snapshot": {
+    "data/cleaned_2023_hourly.csv": "7e5a418be422b4a28d65a36e24c49ebc64e6db0f956828238f982a3ca1cc5878",
+    "results/revision/.battery_parameter_sensitivity_checkpoint.json": "97932d51589562dfa12d5126c803ad59f8d47c38710d4777e8f9c3b4e1dc9dbf",
+    "results/revision/.battery_parameter_sensitivity_v2_aligned_checkpoint.json": null,
+    "results/revision/.battery_parameter_sensitivity_v2_checkpoint.json": "b10c8d5e9f3fd27ae9d2d005e9f09087d6631897321eed57d94885ef54f8b97d",
+    "results/revision/battery_parameter_sensitivity_v2_18cell_bootstrap.csv": "82aac07bd9950aadb15db19e9e32536e22468aee4be4d4d98608ad6780bc6e35",
+    "results/revision/battery_parameter_sensitivity_v2_audit.md": "8cc25fc85e879f017deb85f7e6f648b59d6d39301977329b454d8ae26d119f05",
+    "results/revision/battery_parameter_sensitivity_v2_manifest.json": "f850a6659b2a32ccc06d81112b7fded24265ff6b7bcf72a4e37ba53c1d4fd171",
+    "results/revision/battery_parameter_sensitivity_v2_receding_bootstrap.csv": "4eb49a15f87590555bb35a9b495c0d4350f405cc0305f712571954150ae0b594",
+    "results/revision/battery_parameter_sensitivity_v2_summary.csv": "2f5a759664e546c38354ad57b693425ce1a4a2b3ce38ad67099449ce814509dc",
+    "results/revision/full_horizon_forecast_manifest.json": "da3e29291aa2e67e891d75c64c6081674bb63418b3840a6146dd8dfb5677c84b",
+    "results/revision/full_horizon_forecasts/load_forecasts.npz": "cb527359cb90ffdf7e61ce759d30b976c5d5f8d45cf83fd7effa96299dcf3bda",
+    "results/revision/full_horizon_forecasts/price_forecasts.npz": "d3d3a50ec967cab6661e4e68f8ce28185db0e5f9d462b1345b458c4441458707",
+    "results/revision/full_horizon_forecasts/pv_forecasts.npz": "55b6cdb3016a0482d081051646c60a7f7a47bbff732d352f4c3669ce6b381364",
+    "results/revision/receding_horizon_bootstrap.csv": "3c72b451d5bd16368b6b6901fd588dc4ef8b07d73e6e5b3f9d08f6c8c0a380e4",
+    "results/revision/receding_horizon_design.md": "e0da35a0dbf79b889b252692a66eacdc8b6d83e915491ffad11598291d2e0fca",
+    "results/revision/receding_horizon_full_horizon_v3/design.md": "9a73ee4734d01d44c87b3a9788ad12cbd1379871b8f24cb2618c2d6e307ae29b",
+    "results/revision/receding_horizon_full_horizon_v3/manifest.json": "15e7abb3646191ce2e39818ba5afcd6a7a23673722e804c672a5c82f401cd2b3",
+    "results/revision/receding_horizon_full_horizon_v3/receding_horizon_bootstrap.csv": "6e5d30bebcb2081f1a01aa4b55fd02ad9cefa9d1ebf8a6a9f53fce25f281e860",
+    "results/revision/receding_horizon_full_horizon_v3/receding_horizon_hourly.csv": "08c78e87f69704b7eecdda7df8a28705849728a54c7cc04289e8d2d5b269bca5",
+    "results/revision/receding_horizon_full_horizon_v3/receding_horizon_summary.csv": "e7d77df8adee7b6569bf4982600e4b4ffaee66c04c05b3fe0ce5890416ef23a9",
+    "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v2/cases/capacity_1p2/bootstrap.csv": "9336d345d14413f3a630f09ebdc3de23cb11d7a00873a0cb07a7246dcf6d9b4c",
+    "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v2/cases/capacity_1p2/case_manifest.json": "d84eeef54b7b468d1ef20e138bdd696400a757f4eafb4714ae235388b351e677",
+    "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v2/cases/capacity_1p2/hourly.csv": "041ae820239f3a719088935339249fcd3d603b41cd744477164b8fc1b2dc29ca",
+    "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v2/cases/capacity_1p2/summary.csv": "c847ffbfc0d77d41d73e4843344d5242ca54e29279e310eb41806cf20ac272d7",
+    "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v2/cases/capacity_7p2/bootstrap.csv": "b4ae5c1383a8115e922f64dc8bcb154fce0fa55a3810e24d20a9a16d94c1afba",
+    "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v2/cases/capacity_7p2/case_manifest.json": "a68cdb132b280bf3996063c9ec0a0cc03de1a680f47e78a68e879f511f7df494",
+    "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v2/cases/capacity_7p2/hourly.csv": "d3cb5064cffe9cf72eee94c619fe62a8b2e2471d9c15537d9325cfe0660c1427",
+    "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v2/cases/capacity_7p2/summary.csv": "0effbba060d3660a6726e854b51cfbd68fd76dbf6d44af2dd0b4d7f1d9b7a4bf",
+    "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v2/cases/efficiency_0p90/bootstrap.csv": "75176e111c81b505a34cb2d799af9ad03b8688392dcc208fd206d669d527f9b9",
+    "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v2/cases/efficiency_0p90/case_manifest.json": "6c0da966f7d90c1252f6574c9bed5481c1c27f49d93b493ddb6bf76a6c60fd23",
+    "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v2/cases/efficiency_0p90/hourly.csv": "370a61732db47e7309b2a09ec7be4ae1f2ed92b90a1e38b8b5dd315b7bf3af0a",
+    "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v2/cases/efficiency_0p90/summary.csv": "fdc86c118b9f99130b393e4c35d67da9d77871324f86ad88faabfe588fdc42c8",
+    "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v2/cases/efficiency_0p98/bootstrap.csv": "98f36417e004952ac611ef6925a9cf93096079a4142e155b02c87e6acd9a9957",
+    "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v2/cases/efficiency_0p98/case_manifest.json": "8b98b1dc7fa8c917cce51cc25733d12e8f19ea83143d6fb14ce32bf1ae2c6cd4",
+    "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v2/cases/efficiency_0p98/hourly.csv": "0bdb83ad20256db357adfd3debda26491896e25ae87413520e5b5400efdc21e8",
+    "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v2/cases/efficiency_0p98/summary.csv": "b761f8e7ef9345be7677d6878ec6cb68e2ba57d41119b77a572a40bbc3c02a2e",
+    "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v2/cases/power_1p2/bootstrap.csv": "30842f7379704069c523aca7e752bb76990bc672886a67a519507434504b01d7",
+    "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v2/cases/power_1p2/case_manifest.json": "1caeef6f5a2c2a9d1e199f011663bfbd42a0e534429960c11cc027f2685b00ad",
+    "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v2/cases/power_1p2/hourly.csv": "e5c620c30105283b67baf0bc14410f686fa55aa6857f19fa88513d55c2bc1df8",
+    "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v2/cases/power_1p2/summary.csv": "bb58461f039a60c97e92f6ec11115244292798e7b6c872e8721c9709b36b6d67",
+    "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v2/cases/power_4p8/bootstrap.csv": "6a465c20d0b95f2a705d0434eb1f9ad4154f25d5a85a36935d296d2951ceaec7",
+    "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v2/cases/power_4p8/case_manifest.json": "6bd049c15129f54c1997c6f8ad892c1b3035e18383177c6019c35ed9b413caae",
+    "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v2/cases/power_4p8/hourly.csv": "e3b2166d551ce5ccc4b36503f286123e915d29c5423c6c533cc3b74d7f1caa69",
+    "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v2/cases/power_4p8/summary.csv": "182033231d3379fc1af275b94c626bf0296f8feb24647ea5adf7088919fa2081",
+    "results/revision/receding_horizon_full_horizon_v3_battery_sensitivity_v2/checkpoint.json": "0f7c5fa73f0ff4a5717d9db18874dc112a2522ca9a0cf47f5868a8df51baa89f",
+    "results/revision/receding_horizon_hourly.csv": "6e836d31eab3fbea181dde32245f8a755d654eff9e6f755362f1877d41c6b7a7",
+    "results/revision/receding_horizon_lexicographic_v2/design.md": "1b5658402424a0735a0730ca8407c6208ea83d85fbc685381bbe87c1231e09e6",
+    "results/revision/receding_horizon_lexicographic_v2/manifest.json": "6452781689161dd8f006917dc41d3f99f74cc85a3059567c59ae20211a76e149",
+    "results/revision/receding_horizon_lexicographic_v2/receding_horizon_bootstrap.csv": "64c78753a03c45a6fcb4df42c78e74a77246ca568e99a2e3ba9bcc850c6790d0",
+    "results/revision/receding_horizon_lexicographic_v2/receding_horizon_hourly.csv": "e46fc81326924e1fcb64b5e6c3a2eab94629f489d8748b68b325a89ec12040b3",
+    "results/revision/receding_horizon_lexicographic_v2/receding_horizon_summary.csv": "9d8b655c922eaac7c0d1677955ec29212c6d3f315fe2c079d50d35c99b4c8a3f",
+    "results/revision/receding_horizon_summary.csv": "08694b95746171e5f64051f9a32eceefaa26155680e03c45c7bc2ee4a57c4b9f",
+    "results/step2c/primary_quantile_forecasts_h01_h06_h12_h24.csv.gz": "c3e930e01f15730b86ac4c9e72f1c5e908a6e693434fe17b8ba2731d5d524af7",
+    "src/revision_battery_parameter_sensitivity.py": "53638edee9e27787fef22860f5f52cbf94027e2db05192d71029c400561d361d",
+    "src/revision_full_horizon_uncertainty.py": "aec4a5af663b848c7c01890f9e10d2e5330a18bc9c2bf440a5e337d926a7e30c",
+    "src/revision_receding_horizon.py": "13631331c503172bd2b60a2a8761450dd8c4ee9ef9a6a155a1327f4417590a14",
+    "src/revision_receding_horizon_full_horizon_v3.py": "a9ce2558e8ff531bc717ab90ececa6d9eba03e3d97f83e3dfdc01d7b432e5c24",
+    "src/revision_receding_horizon_full_horizon_v3_battery_sensitivity_v2.py": "56a1abd07f454440d659e631864a93e84813242e20432e55f6f7fe93df556eba",
+    "src/revision_receding_horizon_full_horizon_v3_battery_sensitivity_v3.py": "321fbc2c45422453bf284690d44ae105b3adcae20c5fba25779ac5d92a86b618",
+    "src/revision_receding_horizon_lexicographic_v2.py": "4d7de45729cc0cb7ddcf76215d54b064210b417acec9b4718ce9259b51efe348"
+  },
+  "protocol": {
+    "baseline_input_sha256": {
+      "cleaned_input": "7e5a418be422b4a28d65a36e24c49ebc64e6db0f956828238f982a3ca1cc5878",
+      "experiment_script": "a9ce2558e8ff531bc717ab90ececa6d9eba03e3d97f83e3dfdc01d7b432e5c24",
+      "forecast_load": "cb527359cb90ffdf7e61ce759d30b976c5d5f8d45cf83fd7effa96299dcf3bda",
+      "forecast_manifest": "da3e29291aa2e67e891d75c64c6081674bb63418b3840a6146dd8dfb5677c84b",
+      "forecast_price": "d3d3a50ec967cab6661e4e68f8ce28185db0e5f9d462b1345b458c4441458707",
+      "forecast_pv": "55b6cdb3016a0482d081051646c60a7f7a47bbff732d352f4c3669ce6b381364",
+      "legacy_physics_and_executor": "13631331c503172bd2b60a2a8761450dd8c4ee9ef9a6a155a1327f4417590a14",
+      "lexicographic_solver": "4d7de45729cc0cb7ddcf76215d54b064210b417acec9b4718ce9259b51efe348",
+      "selected_horizon_export": "c3e930e01f15730b86ac4c9e72f1c5e908a6e693434fe17b8ba2731d5d524af7",
+      "uncertainty_loader": "aec4a5af663b848c7c01890f9e10d2e5330a18bc9c2bf440a5e337d926a7e30c"
+    },
+    "baseline_manifest_sha256": "15e7abb3646191ce2e39818ba5afcd6a7a23673722e804c672a5c82f401cd2b3",
+    "baseline_output_metadata": {
+      "design.md": {
+        "bytes": 7868,
+        "sha256": "9a73ee4734d01d44c87b3a9788ad12cbd1379871b8f24cb2618c2d6e307ae29b"
+      },
+      "receding_horizon_bootstrap.csv": {
+        "bytes": 8066,
+        "sha256": "6e5d30bebcb2081f1a01aa4b55fd02ad9cefa9d1ebf8a6a9f53fce25f281e860"
+      },
+      "receding_horizon_hourly.csv": {
+        "bytes": 3754865,
+        "sha256": "08c78e87f69704b7eecdda7df8a28705849728a54c7cc04289e8d2d5b269bca5"
+      },
+      "receding_horizon_summary.csv": {
+        "bytes": 2570,
+        "sha256": "e7d77df8adee7b6569bf4982600e4b4ffaee66c04c05b3fe0ce5890416ef23a9"
+      }
+    },
+    "bootstrap": {
+      "block_construction": "sample ceil(357/block_days) block starts uniformly with replacement from valid non-circular starts; concatenate blocks and truncate to exactly 357 complete days",
+      "block_days": [
+        7,
+        14
+      ],
+      "common_indices": "same sampled day indices across all cases, policies, and both estimand families within each block length",
+      "critical_value_monte_carlo": "95% binomial order-statistic bracket for the empirical 95th-percentile max-|t| critical value, reported in the paired-contrast CSV",
+      "intervals": "pointwise percentile and max-|t| simultaneous 95% within each estimand family and block length; no adjustment across the two block lengths or families",
+      "max_t_calculation": "replicate totals are sums of resampled daily differences; each contrast SE is the sample SD of its replicate totals; studentized draws are centered at the observed panel-total point estimate; the critical value is the 95th percentile of the replicate-wise maximum absolute studentized draw within the family",
+      "method": "paired non-circular moving-block bootstrap of complete daily cost differences",
+      "replicates_per_block": 5000,
+      "seed_by_block_days": {
+        "14": 20261227,
+        "7": 20261220
+      }
+    },
+    "estimands": {
+      "policy_contrast_change": "For each non-reference case and each of the 11 v3 policy contrasts, the case's daily cost contrast minus that contrast in the reference case (difference-in-differences).",
+      "policy_cost_change": "For each non-reference case and each of the nine policies, total daily modeled cost in that case minus the same policy's reference-case cost."
+    },
+    "parameter_cases": [
+      {
+        "capacity_kwh": 2.4,
+        "case_id": "baseline",
+        "design": "reference",
+        "eta_charge": 0.95,
+        "eta_discharge": 0.95,
+        "initial_soc_fraction": 0.5,
+        "label": "Reference",
+        "lambda_eur_per_kwh": 0.01,
+        "note": "Committed 2.4 kWh / 2.4 kW parameterization.",
+        "power_kw": 2.4,
+        "soc_max_fraction": 0.9,
+        "soc_min_fraction": 0.1
+      },
+      {
+        "capacity_kwh": 1.2,
+        "case_id": "capacity_1p2",
+        "design": "capacity OAT",
+        "eta_charge": 0.95,
+        "eta_discharge": 0.95,
+        "initial_soc_fraction": 0.5,
+        "label": "Capacity 1.2 kWh",
+        "lambda_eur_per_kwh": 0.01,
+        "note": "Capacity-only low stress; power remains 2.4 kW.",
+        "power_kw": 2.4,
+        "soc_max_fraction": 0.9,
+        "soc_min_fraction": 0.1
+      },
+      {
+        "capacity_kwh": 7.2,
+        "case_id": "capacity_7p2",
+        "design": "capacity OAT",
+        "eta_charge": 0.95,
+        "eta_discharge": 0.95,
+        "initial_soc_fraction": 0.5,
+        "label": "Capacity 7.2 kWh",
+        "lambda_eur_per_kwh": 0.01,
+        "note": "Three-unit capacity interpretation; aggregate power remains 2.4 kW.",
+        "power_kw": 2.4,
+        "soc_max_fraction": 0.9,
+        "soc_min_fraction": 0.1
+      },
+      {
+        "capacity_kwh": 2.4,
+        "case_id": "power_1p2",
+        "design": "power OAT",
+        "eta_charge": 0.95,
+        "eta_discharge": 0.95,
+        "initial_soc_fraction": 0.5,
+        "label": "Power 1.2 kW",
+        "lambda_eur_per_kwh": 0.01,
+        "note": "Aggregate c+d limit at half the reference power.",
+        "power_kw": 1.2,
+        "soc_max_fraction": 0.9,
+        "soc_min_fraction": 0.1
+      },
+      {
+        "capacity_kwh": 2.4,
+        "case_id": "power_4p8",
+        "design": "power OAT",
+        "eta_charge": 0.95,
+        "eta_discharge": 0.95,
+        "initial_soc_fraction": 0.5,
+        "label": "Power 4.8 kW",
+        "lambda_eur_per_kwh": 0.01,
+        "note": "Aggregate c+d limit at twice the reference power.",
+        "power_kw": 4.8,
+        "soc_max_fraction": 0.9,
+        "soc_min_fraction": 0.1
+      },
+      {
+        "capacity_kwh": 2.4,
+        "case_id": "efficiency_0p90",
+        "design": "symmetric efficiency OAT",
+        "eta_charge": 0.9,
+        "eta_discharge": 0.9,
+        "initial_soc_fraction": 0.5,
+        "label": "\u03b7c=\u03b7d=0.90",
+        "lambda_eur_per_kwh": 0.01,
+        "note": "One-way charge and discharge efficiencies vary together.",
+        "power_kw": 2.4,
+        "soc_max_fraction": 0.9,
+        "soc_min_fraction": 0.1
+      },
+      {
+        "capacity_kwh": 2.4,
+        "case_id": "efficiency_0p98",
+        "design": "symmetric efficiency OAT",
+        "eta_charge": 0.98,
+        "eta_discharge": 0.98,
+        "initial_soc_fraction": 0.5,
+        "label": "\u03b7c=\u03b7d=0.98",
+        "lambda_eur_per_kwh": 0.01,
+        "note": "One-way charge and discharge efficiencies vary together.",
+        "power_kw": 2.4,
+        "soc_max_fraction": 0.9,
+        "soc_min_fraction": 0.1
+      },
+      {
+        "capacity_kwh": 2.4,
+        "case_id": "soc_5_95",
+        "design": "SOC-window OAT",
+        "eta_charge": 0.95,
+        "eta_discharge": 0.95,
+        "initial_soc_fraction": 0.5,
+        "label": "SOC window 5\u201395%",
+        "lambda_eur_per_kwh": 0.01,
+        "note": "Bounds are fractions of capacity; initial SOC remains 50%.",
+        "power_kw": 2.4,
+        "soc_max_fraction": 0.95,
+        "soc_min_fraction": 0.05
+      },
+      {
+        "capacity_kwh": 2.4,
+        "case_id": "soc_20_80",
+        "design": "SOC-window OAT",
+        "eta_charge": 0.95,
+        "eta_discharge": 0.95,
+        "initial_soc_fraction": 0.5,
+        "label": "SOC window 20\u201380%",
+        "lambda_eur_per_kwh": 0.01,
+        "note": "Bounds are fractions of capacity; initial SOC remains 50%.",
+        "power_kw": 2.4,
+        "soc_max_fraction": 0.8,
+        "soc_min_fraction": 0.2
+      },
+      {
+        "capacity_kwh": 7.2,
+        "case_id": "capacity_power_7p2",
+        "design": "coupled structural stress",
+        "eta_charge": 0.95,
+        "eta_discharge": 0.95,
+        "initial_soc_fraction": 0.5,
+        "label": "7.2 kWh / 7.2 kW",
+        "lambda_eur_per_kwh": 0.01,
+        "note": "Three-unit 1C-style scaling is an unverified scenario, not a sourced power rating.",
+        "power_kw": 7.2,
+        "soc_max_fraction": 0.9,
+        "soc_min_fraction": 0.1
+      }
+    ],
+    "parameter_grid_manifest_sha256": "f850a6659b2a32ccc06d81112b7fded24265ff6b7bcf72a4e37ba53c1d4fd171",
+    "parameter_grid_source_sha256": "53638edee9e27787fef22860f5f52cbf94027e2db05192d71029c400561d361d",
+    "policies": [
+      "no_battery",
+      "target_hour_persistence_det",
+      "origin_persistence_det",
+      "seven_day_mean_det",
+      "hour_season_empirical_q50_det",
+      "boosted_q50_det",
+      "adaptive_q50_det",
+      "adaptive_scenario",
+      "clairvoyant_det"
+    ],
+    "policy_contrasts": [
+      [
+        "adaptive_scenario",
+        "adaptive_q50_det"
+      ],
+      [
+        "adaptive_q50_det",
+        "boosted_q50_det"
+      ],
+      [
+        "adaptive_q50_det",
+        "hour_season_empirical_q50_det"
+      ],
+      [
+        "adaptive_scenario",
+        "target_hour_persistence_det"
+      ],
+      [
+        "adaptive_scenario",
+        "origin_persistence_det"
+      ],
+      [
+        "adaptive_scenario",
+        "seven_day_mean_det"
+      ],
+      [
+        "adaptive_scenario",
+        "hour_season_empirical_q50_det"
+      ],
+      [
+        "boosted_q50_det",
+        "target_hour_persistence_det"
+      ],
+      [
+        "origin_persistence_det",
+        "target_hour_persistence_det"
+      ],
+      [
+        "seven_day_mean_det",
+        "target_hour_persistence_det"
+      ],
+      [
+        "clairvoyant_det",
+        "adaptive_scenario"
+      ]
+    ],
+    "reference_case_id": "baseline",
+    "schema_version": "v3_battery_sensitivity_checkpoint_v3",
+    "solver_contract": {
+      "case_overrides": [
+        "CAP",
+        "PMAX",
+        "ETA",
+        "S_MIN",
+        "S_MAX",
+        "SOC0",
+        "LAMBDA"
+      ],
+      "charge_ordering_status_15_retry": {
+        "acceptance": "retry must report success and finite values; existing lexicographic objective/action-gap and full-panel physical validations still apply",
+        "retry": "rerun the same objective, constraints, bounds, method=highs and primal/dual tolerances with presolve=False",
+        "scope": "alternate sensitivity cases only; committed baseline replay uses the unchanged solver",
+        "trigger": "the charge-ordering LP raises the reproduced HiGHS model_status Unknown / primal_status Infeasible status"
+      },
+      "equivalent_zero_throughput_charge_ordering_shortcut": {
+        "proof": "the stage-2 point is feasible for the stage-3 throughput band and attains the global lower bound zero of the tertiary charge objective",
+        "scope": "alternate sensitivity cases only; the committed baseline replay uses the unmodified v3 solver",
+        "trigger": "stage-2 throughput and charge values are exactly zero; both objectives have nonnegative coefficients; the first-charge variable has positive coefficients in both objectives and a zero lower bound; all variable lower bounds are nonnegative"
+      },
+      "forecast_refit": false,
+      "implementation": "existing revision_receding_horizon_lexicographic_v2.py",
+      "options": {
+        "dual_feasibility_tolerance": 1e-09,
+        "primal_feasibility_tolerance": 1e-09,
+        "random_seed": 20261212,
+        "threads": 1
+      },
+      "scenario_count": 20,
+      "scenario_seed": 20261212
+    },
+    "source_hashes": {
+      "legacy_physics_and_executor": "13631331c503172bd2b60a2a8761450dd8c4ee9ef9a6a155a1327f4417590a14",
+      "previous_sensitivity_runner": "56a1abd07f454440d659e631864a93e84813242e20432e55f6f7fe93df556eba",
+      "sensitivity_runner": "321fbc2c45422453bf284690d44ae105b3adcae20c5fba25779ac5d92a86b618",
+      "v2_parameter_grid_manifest": "f850a6659b2a32ccc06d81112b7fded24265ff6b7bcf72a4e37ba53c1d4fd171",
+      "v2_parameter_grid_runner": "53638edee9e27787fef22860f5f52cbf94027e2db05192d71029c400561d361d",
+      "v3_baseline_manifest": "15e7abb3646191ce2e39818ba5afcd6a7a23673722e804c672a5c82f401cd2b3",
+      "v3_experiment_runner": "a9ce2558e8ff531bc717ab90ececa6d9eba03e3d97f83e3dfdc01d7b432e5c24",
+      "v3_solver": "4d7de45729cc0cb7ddcf76215d54b064210b417acec9b4718ce9259b51efe348"
+    }
+  },
+  "protocol_sha256": "10982d3dc2b27ca9f34958fca442ec94a4697f6c3be7b07fdfb2180b1c64a4a7",
+  "schema_version": "v3_battery_sensitivity_checkpoint_v3",
+  "status": "complete"
+}
