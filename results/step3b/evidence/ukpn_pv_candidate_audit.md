@@ -1,13 +1,13 @@
 # UKPN PV monitoring candidate audit (`ukpn_pv`)
 
-**Decision: fail for a paired PV–battery study.** UKPN's documented project dataset is publicly described and licensed CC BY 4.0, but it is PV/electrical monitoring without paired household load and spans only about 480 days. Those positive structural constraints rule out the paired-load and 8,000-valid-hour gates; this is a source audit, not a modeling assessment. [1]
+**Decision: fail for a paired PV–battery study.** UKPN's documented collection is PV/electrical monitoring without paired household load; that independent paired-signal failure is decisive. The stated date span is about 480 days, which could in principle contain more than 8,000 hourly slots if coverage were continuous, but valid hourly coverage has not been verified. This is a source audit, not a modeling assessment. [1]
 
 | Gate | Status | Evidence |
 |---|---|---|
 | `raw_access` | pass | The London Datastore provides a direct PV ZIP link. A header-only request returned HTTP 200, `application/zip`, `Content-Length: 821564466` (821.6 MB); contents were not downloaded. [1] |
 | `license_reuse` | pass | Dataset record explicitly states “Creative Commons Attribution” and links to CC BY 4.0. [1] |
 | `paired_pv_load` | fail | The documented collection is PV generation and electrical measurements at substations/domestic premises, not paired household consumption/load. [1] |
-| `coverage_8000_valid_hourly` | fail | Documented collection is 27 July 2013–19 November 2014, “over 480 days.” Even continuous hourly coverage across that stated window cannot reach 8,000 hours; no evidence establishes a longer qualifying series. [1] |
+| `coverage_8000_valid_hourly` | not_attempted | The stated dates (27 July 2013–19 November 2014; “over 480 days”) could contain enough hourly slots in principle, but no archive was downloaded and no source establishes at least 8,000 valid hourly site observations. [1] |
 | `units_semantics` | not_attempted | The accessible metadata names “voltage, current, power, energy, and weather” but supplies no column-level unit/definition dictionary; no archive was opened because it is 821.6 MB. Thus measurement units, sign conventions, and meanings could not be verified. [1] |
 | `timestamp_aggregation` | not_attempted | The record says 10-minute intervals, 1-minute intervals in summer 2014, and “10-minute measurements prior to 10 June 2014, aggregated to hourly minima and maxima.” It does not state timestamp timezone/DST convention or enough detail to confirm interval labeling and aggregation semantics. [1] |
 | `same_market_official_day_ahead_price` | pass | The UKPN geography is UK; Ofgem explicitly reports Great Britain day-ahead baseload contracts, and EPEX describes continuing GB day-ahead auctions and their reference-price process. This establishes a same-market GB day-ahead price pathway, though Ofgem's displayed indicator is monthly average, not hourly. [2] [3] |
