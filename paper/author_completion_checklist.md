@@ -8,7 +8,7 @@
 - [x] سه RQ روشن دربارهٔ provenance، forecast و transfer درج شده‌اند.
 - [x] متن صریحاً می‌گوید controller جدید، global optimum، verified bill saving، external validation و completed stochastic MPC ادعا نمی‌شوند.
 - [x] PV-positive/exact-zero coverage و high-outcome under-coverage گزارش شده‌اند.
-- [x] قید lower-bound-only terminal SOC، no-export execution و محدودیت complementarity توضیح داده شده‌اند.
+- [x] قید lower-bound-only terminal SOC، no-export execution و محدودیت complementarity توضیح داده شده‌اند. حساسیت نسخه‌دار جداگانهٔ ۲۴ساعته با قید $S_H=S_0$ اجرا شد: 68,544 طرح LP و 231,336 بررسی سناریو، با حداکثر residual برابر 0 kWh. چون فقط اقدام اول اجرا و SOC واقعی در حل ساعت بعد منتقل می‌شود، ۷ مسیر از ۸ مسیر باتری همچنان با 0.24 kWh پایان می‌یابند؛ SOC ثابت no-battery فقط placeholder دفتری است. بنابراین neutrality فیزیکی/اقتصادی، مقایسهٔ هم‌موجودی با no-battery و ادعای bill همچنان بازند؛ گزارش: `results/revision/terminal_inventory_audit_v2/audit.md`.
 - [ ] تصمیم نهایی نویسندگان دربارهٔ نگه‌داشتن Appendix B تاریخی و سطح جزئیات V3 تأیید شود.
 
 ## Data and provenance
