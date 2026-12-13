@@ -36,7 +36,10 @@ def test_forecast_no_leakage_except_explicit_information():
     perturbed2 = d.copy()
     perturbed2.loc[idx, ["pv", "load"]] += 5
     allowed = iva.forecast_at(perturbed2, idx, "A1", True, "C1")
-    assert not np.allclose(b1.loc[0, ["pv", "load"]], allowed.loc[0, ["pv", "load"]])
+    assert not np.allclose(
+        b1.loc[0, ["pv", "load"]].to_numpy(dtype=float),
+        allowed.loc[0, ["pv", "load"]].to_numpy(dtype=float),
+    )
     assert b1.loc[0, "price"] == allowed.loc[0, "price"]
 
 
