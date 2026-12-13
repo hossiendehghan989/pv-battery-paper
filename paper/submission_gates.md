@@ -102,8 +102,12 @@ and evidenced in the repo. Verification of the critique:
 - Sensitivity bounds from existing artifacts (`results/revision/sensitivity_analyses.csv`):
   unit-scaling invariance vs fixed-battery exposure; OMIE period-shift repricing
   (−0.85% to +1.66%, ranking stable, gaps not); λ ∈ [0, 0.05] throughput/ranking;
-  terminal-SOC inventory bound ≤ €0.21. These bound exposure; they do not close the
-  unit, OMIE-mapping, or aging gates.
+  the historical terminal-SOC table reports €0.2112 for a separate 0.96 kWh
+  depletion entry at its listed €0.22/kWh max-price reference. This is historical
+  proxy arithmetic, not a v3 terminal-inventory valuation or a validated euro
+  correction. The frozen-v3 accounting audit is in
+  `results/revision/terminal_inventory_audit_v1/`; the neutrality gate remains open.
+  These sensitivity results do not close the unit, OMIE-mapping, or aging gates.
 - Seven-family decision-relevant comparison at h=1–24, including target-hour and
   origin-updated references (`results/revision/forecast_family_comparison_origin_updated.csv`,
   `results/revision/origin_updated_baseline_audit.md`).

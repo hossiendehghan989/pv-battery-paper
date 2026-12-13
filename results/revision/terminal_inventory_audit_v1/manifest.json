@@ -1,0 +1,35 @@
+{
+  "checks": {
+    "cost_reconciliation_tolerance_eur": 1e-05,
+    "frozen_v3_unchanged_during_audit": true,
+    "hourly_rows_per_policy": 8568,
+    "no_battery_actions_zero": true,
+    "no_battery_soc_is_placeholder": true,
+    "pinned_v3_manifest_and_recorded_output_hashes_verified": true,
+    "policy_rows": 9,
+    "soc_flow_tolerance_kwh": 1e-06
+  },
+  "optimizer_rerun": false,
+  "outputs": {
+    "audit.md": {
+      "bytes": 4992,
+      "sha256": "656a0626a5a96df63a137bd27bffcca9dd21729aef3720841d3b528b7a5e5f23"
+    },
+    "policy_inventory_accounting.csv": {
+      "bytes": 1555,
+      "sha256": "26dc0b2226df7d0da267167c99a75616626127b5f33c3612bcfa3813fa5af88b"
+    }
+  },
+  "scope": "Read-only accounting reconciliation of frozen receding-horizon v3 SOC and modeled-cost outputs",
+  "script_sha256": "fe327dae9f48861ddcf179bd042bbb3cb7c94e91888469a7b43c704a2848c4c3",
+  "terminal_inventory_euro_value_assigned": false,
+  "v3_artifact_sha256": {
+    "design.md": "9a73ee4734d01d44c87b3a9788ad12cbd1379871b8f24cb2618c2d6e307ae29b",
+    "manifest.json": "15e7abb3646191ce2e39818ba5afcd6a7a23673722e804c672a5c82f401cd2b3",
+    "receding_horizon_bootstrap.csv": "6e5d30bebcb2081f1a01aa4b55fd02ad9cefa9d1ebf8a6a9f53fce25f281e860",
+    "receding_horizon_hourly.csv": "08c78e87f69704b7eecdda7df8a28705849728a54c7cc04289e8d2d5b269bca5",
+    "receding_horizon_summary.csv": "e7d77df8adee7b6569bf4982600e4b4ffaee66c04c05b3fe0ce5890416ef23a9"
+  },
+  "v3_manifest_sha256": "15e7abb3646191ce2e39818ba5afcd6a7a23673722e804c672a5c82f401cd2b3",
+  "version": "terminal_inventory_audit_v1"
+}
