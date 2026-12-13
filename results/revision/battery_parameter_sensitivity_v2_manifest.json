@@ -1,0 +1,281 @@
+{
+  "analysis": "conditional one-factor-at-a-time battery-parameter sensitivity; no forecast refitting",
+  "source_code_path": "src/revision_battery_parameter_sensitivity.py",
+  "source_code_sha256": "53638edee9e27787fef22860f5f52cbf94027e2db05192d71029c400561d361d",
+  "input_hashes": {
+    "cleaned_2023_hourly_csv": "7e5a418be422b4a28d65a36e24c49ebc64e6db0f956828238f982a3ca1cc5878",
+    "frozen_h01_h06_h12_h24_forecasts": "c3e930e01f15730b86ac4c9e72f1c5e908a6e693434fe17b8ba2731d5d524af7",
+    "baseline_18cell_manifest": "bfb656cc53286166cc50d6388c9cc2f8d2ba4deb86bb4a5b5cd89b61d276677d",
+    "baseline_18cell_summary": "f0dc5ac7bcf10fce6281f147c7ffcb2d41c825f99b6782572844c1a50ea41c2f",
+    "baseline_18cell_bootstrap": "cc55428278a8db149f468b6effdf0620deea81a8d3a7e7116b36116c286955db",
+    "baseline_receding_v2_manifest": "6452781689161dd8f006917dc41d3f99f74cc85a3059567c59ae20211a76e149",
+    "baseline_receding_v2_summary": "9d8b655c922eaac7c0d1677955ec29212c6d3f315fe2c079d50d35c99b4c8a3f",
+    "baseline_receding_v2_hourly": "e46fc81326924e1fcb64b5e6c3a2eab94629f489d8748b68b325a89ec12040b3",
+    "baseline_receding_v2_bootstrap": "64c78753a03c45a6fcb4df42c78e74a77246ca568e99a2e3ba9bcc850c6790d0",
+    "baseline_receding_v2_design": "1b5658402424a0735a0730ca8407c6208ea83d85fbc685381bbe87c1231e09e6",
+    "receding_horizon_v2_solver": "4d7de45729cc0cb7ddcf76215d54b064210b417acec9b4718ce9259b51efe348",
+    "baseline_18cell_hourly_A1B0C1": "d7dcee3cdc1235bc52d72df2c5216bfb7cc572288deeddc1b3812a1f98ad9792",
+    "baseline_18cell_hourly_A1B0C2": "0492e8c470cc548093159d92cc6ba2090712ad56d05cdf43b535f3f3d0cf6f5f",
+    "baseline_18cell_hourly_A1B0C3": "2d45e848d83476e27fc950e81760632e792a3d5910d89a1ac3cae13c4c957c7b",
+    "baseline_18cell_hourly_A1B1C1": "b045de674d8f58079d8886a0b4f1a69ea1f1482bec055f7bddbff3d63712fe92",
+    "baseline_18cell_hourly_A1B1C2": "4ba03ef20f20809f547bbc351e7c8228b13e9cab623fe3619d8d95cee8e5b946",
+    "baseline_18cell_hourly_A1B1C3": "1f9e9358d7119437bd24979369032d6fcba607b799ff3cf4572bca688a215484",
+    "baseline_18cell_hourly_A2B0C1": "6c515944c2dfe2c87241d4fb00c0f90d3a37ef42beba1c029aa1b3aa93a2b8ae",
+    "baseline_18cell_hourly_A2B0C2": "b20f33b62b2a0781e6884becd790cbe49301c816005a9f264164cd9d24608947",
+    "baseline_18cell_hourly_A2B0C3": "053f9e10fa2a36a50c57013b9b05511f1673ca26453ff7f2c7aae015eff3314f",
+    "baseline_18cell_hourly_A2B1C1": "936b72f96b5e7286183875162c10da5502c1526cb8de11b567319c2de41acd9f",
+    "baseline_18cell_hourly_A2B1C2": "239437d39bcd626127a598bcd0c73f4ae82f05fd0b7c0d5b7a3b1264bcfb40bf",
+    "baseline_18cell_hourly_A2B1C3": "7d49fbc9aa28662b9b99ab7516cc205344f066ec4e84ce7c6635468b2d5d65f6",
+    "baseline_18cell_hourly_A3B0C1": "60af10fb4d76c3a6aed6117f51a56f25a4c08abc568b978e25602d1430cbbb3b",
+    "baseline_18cell_hourly_A3B0C2": "0495072c6757f6ef9d4ad510bd5244d054f81a407fb56cd6eccebff0e16a466c",
+    "baseline_18cell_hourly_A3B0C3": "07fab11ad1ff9dbed6ad7e3ddba41d085bb0bab23989aba9d93e067d34175359",
+    "baseline_18cell_hourly_A3B1C1": "8594a73019354c33a77654f13f675970f990b9649b4c4b96dd589f45961b863b",
+    "baseline_18cell_hourly_A3B1C2": "8ed86063889915b9e3891fab3abbcec3342c82e2ac1a4d6b9f772e0410385798",
+    "baseline_18cell_hourly_A3B1C3": "a5f2cd80473221278bc5a0b1dfe0dd90b65efbe32d94ce88234ff809c2ced177",
+    "baseline_18cell_hourly_stateful_rule": "a42041b31629b96338a40efc2a92fe9049db41cd46f3261ab582d6f1d973cd58",
+    "baseline_18cell_hourly_no_battery": "85108561f3862330e6811cf4ba6d867856cd1ee223977adcad123dc8ab820a78"
+  },
+  "panel": {
+    "18cell_hours": 8592,
+    "receding_horizon_hours": 8569,
+    "site_years": 1
+  },
+  "objective": "market-price proxy energy cost plus fixed 0.01 EUR/kWh times charge+discharge throughput",
+  "frozen_contract": {
+    "data_and_forecasts": "committed files listed in input_hashes; no refitting",
+    "information_sets_and_policy_definitions": "18-cell design unchanged; five-policy receding-horizon design uses the separately versioned deterministic lexicographic v2 solver",
+    "receding_horizon_v2_manifest_sha256": "6452781689161dd8f006917dc41d3f99f74cc85a3059567c59ae20211a76e149",
+    "receding_horizon_v2_solver_protocol": "primary objective cap plus configured primal-feasibility slack; then minimum first-step throughput; then minimum charge within the declared throughput band",
+    "initial_soc_fraction": 0.5,
+    "soc_fractions_scale_with_capacity": true,
+    "terminal_rule": "lower SOC bound only; same as existing LP",
+    "receding_scenario_seed": 20261212,
+    "receding_scenarios": 20,
+    "lambda_eur_per_kwh": 0.01,
+    "three_unit_capacity_power_case_is_unverified": true
+  },
+  "cases": [
+    {
+      "capacity_kwh": 2.4,
+      "power_kw": 2.4,
+      "eta_charge": 0.95,
+      "eta_discharge": 0.95,
+      "soc_min_fraction": 0.1,
+      "soc_max_fraction": 0.9,
+      "initial_soc_fraction": 0.5,
+      "lambda_eur_per_kwh": 0.01,
+      "case_id": "baseline",
+      "label": "Reference",
+      "design": "reference",
+      "note": "Committed 2.4 kWh / 2.4 kW parameterization."
+    },
+    {
+      "capacity_kwh": 1.2,
+      "power_kw": 2.4,
+      "eta_charge": 0.95,
+      "eta_discharge": 0.95,
+      "soc_min_fraction": 0.1,
+      "soc_max_fraction": 0.9,
+      "initial_soc_fraction": 0.5,
+      "lambda_eur_per_kwh": 0.01,
+      "case_id": "capacity_1p2",
+      "label": "Capacity 1.2 kWh",
+      "design": "capacity OAT",
+      "note": "Capacity-only low stress; power remains 2.4 kW."
+    },
+    {
+      "capacity_kwh": 7.2,
+      "power_kw": 2.4,
+      "eta_charge": 0.95,
+      "eta_discharge": 0.95,
+      "soc_min_fraction": 0.1,
+      "soc_max_fraction": 0.9,
+      "initial_soc_fraction": 0.5,
+      "lambda_eur_per_kwh": 0.01,
+      "case_id": "capacity_7p2",
+      "label": "Capacity 7.2 kWh",
+      "design": "capacity OAT",
+      "note": "Three-unit capacity interpretation; aggregate power remains 2.4 kW."
+    },
+    {
+      "capacity_kwh": 2.4,
+      "power_kw": 1.2,
+      "eta_charge": 0.95,
+      "eta_discharge": 0.95,
+      "soc_min_fraction": 0.1,
+      "soc_max_fraction": 0.9,
+      "initial_soc_fraction": 0.5,
+      "lambda_eur_per_kwh": 0.01,
+      "case_id": "power_1p2",
+      "label": "Power 1.2 kW",
+      "design": "power OAT",
+      "note": "Aggregate c+d limit at half the reference power."
+    },
+    {
+      "capacity_kwh": 2.4,
+      "power_kw": 4.8,
+      "eta_charge": 0.95,
+      "eta_discharge": 0.95,
+      "soc_min_fraction": 0.1,
+      "soc_max_fraction": 0.9,
+      "initial_soc_fraction": 0.5,
+      "lambda_eur_per_kwh": 0.01,
+      "case_id": "power_4p8",
+      "label": "Power 4.8 kW",
+      "design": "power OAT",
+      "note": "Aggregate c+d limit at twice the reference power."
+    },
+    {
+      "capacity_kwh": 2.4,
+      "power_kw": 2.4,
+      "eta_charge": 0.9,
+      "eta_discharge": 0.9,
+      "soc_min_fraction": 0.1,
+      "soc_max_fraction": 0.9,
+      "initial_soc_fraction": 0.5,
+      "lambda_eur_per_kwh": 0.01,
+      "case_id": "efficiency_0p90",
+      "label": "\u03b7c=\u03b7d=0.90",
+      "design": "symmetric efficiency OAT",
+      "note": "One-way charge and discharge efficiencies vary together."
+    },
+    {
+      "capacity_kwh": 2.4,
+      "power_kw": 2.4,
+      "eta_charge": 0.98,
+      "eta_discharge": 0.98,
+      "soc_min_fraction": 0.1,
+      "soc_max_fraction": 0.9,
+      "initial_soc_fraction": 0.5,
+      "lambda_eur_per_kwh": 0.01,
+      "case_id": "efficiency_0p98",
+      "label": "\u03b7c=\u03b7d=0.98",
+      "design": "symmetric efficiency OAT",
+      "note": "One-way charge and discharge efficiencies vary together."
+    },
+    {
+      "capacity_kwh": 2.4,
+      "power_kw": 2.4,
+      "eta_charge": 0.95,
+      "eta_discharge": 0.95,
+      "soc_min_fraction": 0.05,
+      "soc_max_fraction": 0.95,
+      "initial_soc_fraction": 0.5,
+      "lambda_eur_per_kwh": 0.01,
+      "case_id": "soc_5_95",
+      "label": "SOC window 5\u201395%",
+      "design": "SOC-window OAT",
+      "note": "Bounds are fractions of capacity; initial SOC remains 50%."
+    },
+    {
+      "capacity_kwh": 2.4,
+      "power_kw": 2.4,
+      "eta_charge": 0.95,
+      "eta_discharge": 0.95,
+      "soc_min_fraction": 0.2,
+      "soc_max_fraction": 0.8,
+      "initial_soc_fraction": 0.5,
+      "lambda_eur_per_kwh": 0.01,
+      "case_id": "soc_20_80",
+      "label": "SOC window 20\u201380%",
+      "design": "SOC-window OAT",
+      "note": "Bounds are fractions of capacity; initial SOC remains 50%."
+    },
+    {
+      "capacity_kwh": 7.2,
+      "power_kw": 7.2,
+      "eta_charge": 0.95,
+      "eta_discharge": 0.95,
+      "soc_min_fraction": 0.1,
+      "soc_max_fraction": 0.9,
+      "initial_soc_fraction": 0.5,
+      "lambda_eur_per_kwh": 0.01,
+      "case_id": "capacity_power_7p2",
+      "label": "7.2 kWh / 7.2 kW",
+      "design": "coupled structural stress",
+      "note": "Three-unit 1C-style scaling is an unverified scenario, not a sourced power rating."
+    }
+  ],
+  "bootstrap": {
+    "18cell": {
+      "block_days": [
+        7,
+        14
+      ],
+      "replicates": 5000,
+      "type": "paired non-circular moving blocks over complete daily cost totals",
+      "multiple_comparison_adjustment": false
+    },
+    "receding_horizon": {
+      "block_days": [
+        7
+      ],
+      "block_hours": 168,
+      "replicates": 2000,
+      "type": "paired circular moving blocks over hourly cost differences",
+      "multiple_comparison_adjustment": false
+    }
+  },
+  "baseline_checks": {
+    "baseline_18cell_replay": {
+      "method": "all 18 cells plus stateful/no-battery baselines",
+      "hours": 8592,
+      "matched_reference_trajectories": 20,
+      "max_abs_hourly_reference_difference": 1.7763568394002505e-15,
+      "replayed_total_eur": 1439.805891988442,
+      "committed_total_eur": 1439.805891988442,
+      "difference_eur": 0.0,
+      "max_balance_residual_kwh": 1.7763568394002505e-15,
+      "max_soc_residual_kwh": 2.220446049250313e-16,
+      "current_cleaned_data_sha256": "7e5a418be422b4a28d65a36e24c49ebc64e6db0f956828238f982a3ca1cc5878",
+      "manifest_source_data_sha256": "5716257f4ae6fcfc3b3851d7725ef284183ab715d83af63bb9a187aca39eddce",
+      "manifest_source_data_hash_matches": false,
+      "elapsed_seconds": 650.113
+    },
+    "receding_horizon_48_hour_smoke": {
+      "policies": 5,
+      "hours_each": 48,
+      "max_balance_residual_kwh": 8.881784197001252e-16
+    },
+    "baseline_bootstrap_replay": {
+      "18cell_bootstrap_rows_checked": 102,
+      "max_abs_18cell_bootstrap_difference": 2.1316282072803006e-14,
+      "receding_bootstrap_rows_checked": 8,
+      "max_abs_receding_bootstrap_difference": 4.8120263329565205e-09
+    },
+    "baseline_receding_replay": {
+      "policies_matched": 5,
+      "hours_each": 8569,
+      "max_abs_hourly_cost_difference": 4.993372382244843e-10,
+      "max_abs_total_cost_difference_eur": 4.6539730647054967e-07,
+      "v2_hourly_serialization": "10 significant digits; row-wise differences within 1e-8 are accepted"
+    }
+  },
+  "outputs": {
+    "results/revision/battery_parameter_sensitivity_v2_summary.csv": {
+      "sha256": "2f5a759664e546c38354ad57b693425ce1a4a2b3ce38ad67099449ce814509dc",
+      "rows": 250
+    },
+    "results/revision/battery_parameter_sensitivity_v2_18cell_bootstrap.csv": {
+      "sha256": "82aac07bd9950aadb15db19e9e32536e22468aee4be4d4d98608ad6780bc6e35",
+      "rows": 1020
+    },
+    "results/revision/battery_parameter_sensitivity_v2_receding_bootstrap.csv": {
+      "sha256": "4eb49a15f87590555bb35a9b495c0d4350f405cc0305f712571954150ae0b594",
+      "rows": 80
+    },
+    "results/revision/battery_parameter_sensitivity_v2_audit.md": {
+      "sha256": "6ee12f3186e4c19f32b3ec72c90fefe80ed97ecac5273248a8950c41623a60b5",
+      "rows": null
+    }
+  },
+  "limitations": [
+    "All results are conditional on the single 2023 site-year and fixed forecast/data contract.",
+    "The 2.4 kWh / 2.4 kW / efficiency / SOC reference is an assumed model setting, not a verified installed configuration; alternate values are stress scenarios.",
+    "The 7.2 kWh case is not proof that all three cited units serve Building N; aggregate power is unverified.",
+    "One-factor-at-a-time cases do not estimate full parameter interactions; only 7.2 kWh / 7.2 kW is an explicit coupled stress case.",
+    "Symmetric charge/discharge efficiency is varied; asymmetric efficiencies are not tested.",
+    "No inference is made to other years/sites, no retail-bill claim is made, and lambda is not a validated aging cost.",
+    "Intervals are not multiplicity-adjusted across all contrasts and parameter cases."
+  ]
+}

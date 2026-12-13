@@ -1,0 +1,65 @@
+{
+  "version": "receding_horizon_deterministic_v2",
+  "protocol": "primary modeled objective cap plus configured primal-feasibility slack, then minimum executed first-step throughput, then minimum first-step charge within the action-throughput tolerance band",
+  "primary_objective_tolerance": {
+    "absolute_eur_per_plan": 1e-09,
+    "relative": 1e-12,
+    "solver_feasibility_slack_eur": 1e-09,
+    "observed_max_gap_eur_per_plan": 1.124888626691245e-09,
+    "observed_max_gap_over_declared_tolerance_eur": 1.2488862669124495e-10
+  },
+  "secondary_action_tolerance": {
+    "first_step_throughput_band_kW": 1e-08
+  },
+  "solver": {
+    "scipy_version": "1.18.1",
+    "method": "scipy.optimize.linprog(method='highs')",
+    "options": {
+      "threads": 1,
+      "random_seed": 20261212,
+      "primal_feasibility_tolerance": 1e-09,
+      "dual_feasibility_tolerance": 1e-09
+    }
+  },
+  "design_inherited_from": "src/revision_receding_horizon.py",
+  "panel": {
+    "start_index": 168,
+    "end_index": 8736,
+    "hours": 8569,
+    "initial_soc_kwh": 1.2
+  },
+  "diagnostics": {
+    "lp_plans": 34276,
+    "max_primary_objective_gap_eur": 1.124888626691245e-09,
+    "max_primary_tolerance_eur": 1e-09,
+    "max_nonanticipativity_action_gap_kw": 5.551115123125783e-16,
+    "max_first_action_throughput_kw": 2.021052614292871
+  },
+  "historical_artifacts_sha256_before_and_after": {
+    "receding_horizon_hourly.csv": "6e836d31eab3fbea181dde32245f8a755d654eff9e6f755362f1877d41c6b7a7",
+    "receding_horizon_summary.csv": "08694b95746171e5f64051f9a32eceefaa26155680e03c45c7bc2ee4a57c4b9f",
+    "receding_horizon_bootstrap.csv": "3c72b451d5bd16368b6b6901fd588dc4ef8b07d73e6e5b3f9d08f6c8c0a380e4"
+  },
+  "historical_artifacts_unchanged": true,
+  "input_hashes": {
+    "data/cleaned_2023_hourly.csv": "7e5a418be422b4a28d65a36e24c49ebc64e6db0f956828238f982a3ca1cc5878",
+    "results/step2c/primary_quantile_forecasts_h01_h06_h12_h24.csv.gz": "c3e930e01f15730b86ac4c9e72f1c5e908a6e693434fe17b8ba2731d5d524af7",
+    "src/revision_receding_horizon_lexicographic_v2.py": "4d7de45729cc0cb7ddcf76215d54b064210b417acec9b4718ce9259b51efe348",
+    "src/revision_receding_horizon.py": "13631331c503172bd2b60a2a8761450dd8c4ee9ef9a6a155a1327f4417590a14"
+  },
+  "outputs": {
+    "receding_horizon_hourly.csv": {
+      "sha256": "e46fc81326924e1fcb64b5e6c3a2eab94629f489d8748b68b325a89ec12040b3",
+      "bytes": 2163201
+    },
+    "receding_horizon_summary.csv": {
+      "sha256": "9d8b655c922eaac7c0d1677955ec29212c6d3f315fe2c079d50d35c99b4c8a3f",
+      "bytes": 1282
+    },
+    "receding_horizon_bootstrap.csv": {
+      "sha256": "64c78753a03c45a6fcb4df42c78e74a77246ca568e99a2e3ba9bcc850c6790d0",
+      "bytes": 644
+    }
+  },
+  "design_sha256": "1b5658402424a0735a0730ca8407c6208ea83d85fbc685381bbe87c1231e09e6"
+}
