@@ -1,11 +1,11 @@
-"""Journal figures for the PV-battery manuscript, from frozen revision results only.
+"""Journal figures from frozen revision results only.
 
-Run from the repository root:  python3 src/revision_journal_figures.py
-Outputs (300 dpi PNG, Okabe-Ito palette) under figures/revision/:
-  fig1_family_comparison.png, fig2_conditional_coverage.png,
-  fig3_information_cells.png, fig4_receding_horizon.png
-No refitting and no new data: every plotted value is read from results/revision/.
+Run from the repository root. By default this preserves the historical 300 dpi
+PNG output; use ``--formats pdf`` to write vector PDFs only, with embedded
+TrueType fonts, without rewriting the PNGs. Every plotted value is read from
+results/revision/; no refitting or new data are used.
 """
+import argparse
 from pathlib import Path
 
 import matplotlib
@@ -28,17 +28,22 @@ plt.rcParams.update({
     "font.size": 9, "axes.titlesize": 10, "axes.labelsize": 9,
     "xtick.labelsize": 8.5, "ytick.labelsize": 8.5, "legend.fontsize": 8.5,
     "axes.spines.top": False, "axes.spines.right": False,
+    "pdf.fonttype": 42, "pdf.use14corefonts": False,
 })
 
 
-def save(fig, name):
+def save(fig, name, formats=("png",)):
     fig.tight_layout()
-    fig.savefig(OUT / name, dpi=300, bbox_inches="tight")
+    stem = Path(name).stem
+    for fmt in formats:
+        path = OUT / f"{stem}.{fmt}"
+        kwargs = {"bbox_inches": "tight", "dpi": 300}
+        fig.savefig(path, format=fmt, **kwargs)
+        print("wrote", path)
     plt.close(fig)
-    print("wrote", OUT / name)
 
 
-def fig1_family():
+def fig1_family(formats=("png",)):
     fam = pd.read_csv(RES / "forecast_family_comparison_origin_updated.csv")
     fam = fam[fam.horizon_h == 24]
     order = ["adaptive_cqr", "boosted_quantile", "hour_season_empirical",
@@ -67,10 +72,10 @@ def fig1_family():
                             ha="center", fontsize=7.5)
     axes[0].set_ylabel("CRPS skill vs persistence at h = 24 h (%)")
     fig.suptitle("Coverage labels near distributional bars; * PV origin 90-day skill clipped at −30%", y=1.02)
-    save(fig, "fig1_family_comparison.png")
+    save(fig, "fig1_family_comparison", formats)
 
 
-def fig2_conditional():
+def fig2_conditional(formats=("png",)):
     agg = pd.read_csv(RES / "forecast_aggregate_recalculation.csv")
     zero = pd.read_csv(RES / "forecast_pv_zero_atom_coverage.csv")
     sub = pd.read_csv(RES / "forecast_subgroup_coverage.csv")
@@ -101,10 +106,10 @@ def fig2_conditional():
     ax.set_xlabel("Inclusive empirical coverage of nominal 90% intervals (range over h = 1, 6, 12, 24 h)")
     ax.grid(axis="x", alpha=0.25)
     ax.legend(loc="lower left", framealpha=0.95)
-    save(fig, "fig2_conditional_coverage.png")
+    save(fig, "fig2_conditional_coverage", formats)
 
 
-def fig3_information():
+def fig3_information(formats=("png",)):
     phys = pd.read_csv(RES / "physical_operating_outcomes.csv")
     phys = phys[phys.scenario == "all_evaluation_hours"].set_index("method")
     cells = [m for m in phys.index if m[0] == "A"]
@@ -130,10 +135,10 @@ def fig3_information():
                      loc="lower right", framealpha=0.95)
     ax.add_artist(leg1)
     ax.legend(loc="center right", framealpha=0.95)
-    save(fig, "fig3_information_cells.png")
+    save(fig, "fig3_information_cells", formats)
 
 
-def fig4_receding():
+def fig4_receding(formats=("png",)):
     summ = pd.read_csv(RES / "receding_horizon_summary.csv").set_index("policy")
     boot = pd.read_csv(RES / "receding_horizon_bootstrap.csv")
     order = ["no_battery", "adaptive_q50_det", "adaptive_scenario",
@@ -171,11 +176,17 @@ def fig4_receding():
     ax2.set_xlabel("Paired difference (€; 95% block-bootstrap CI)")
     ax2.grid(axis="x", alpha=0.25)
     ax2.set_title("(b) Paired contrasts")
-    save(fig, "fig4_receding_horizon.png")
+    save(fig, "fig4_receding_horizon", formats)
 
 
 if __name__ == "__main__":
-    fig1_family()
-    fig2_conditional()
-    fig3_information()
-    fig4_receding()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--formats", nargs="+", choices=("png", "pdf"), default=("png",),
+        help="output formats; use '--formats pdf' to create vector PDFs only",
+    )
+    formats = tuple(parser.parse_args().formats)
+    fig1_family(formats)
+    fig2_conditional(formats)
+    fig3_information(formats)
+    fig4_receding(formats)
