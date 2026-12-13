@@ -1,0 +1,232 @@
+{
+  "baseline": {
+    "hourly_path": "results/revision/receding_horizon_full_horizon_v3/receding_horizon_hourly.csv",
+    "hourly_sha256": "08c78e87f69704b7eecdda7df8a28705849728a54c7cc04289e8d2d5b269bca5",
+    "input_sha256_recorded_in_baseline_manifest": {
+      "cleaned_input": "7e5a418be422b4a28d65a36e24c49ebc64e6db0f956828238f982a3ca1cc5878",
+      "experiment_script": "a9ce2558e8ff531bc717ab90ececa6d9eba03e3d97f83e3dfdc01d7b432e5c24",
+      "forecast_load": "cb527359cb90ffdf7e61ce759d30b976c5d5f8d45cf83fd7effa96299dcf3bda",
+      "forecast_manifest": "da3e29291aa2e67e891d75c64c6081674bb63418b3840a6146dd8dfb5677c84b",
+      "forecast_price": "d3d3a50ec967cab6661e4e68f8ce28185db0e5f9d462b1345b458c4441458707",
+      "forecast_pv": "55b6cdb3016a0482d081051646c60a7f7a47bbff732d352f4c3669ce6b381364",
+      "legacy_physics_and_executor": "13631331c503172bd2b60a2a8761450dd8c4ee9ef9a6a155a1327f4417590a14",
+      "lexicographic_solver": "4d7de45729cc0cb7ddcf76215d54b064210b417acec9b4718ce9259b51efe348",
+      "selected_horizon_export": "c3e930e01f15730b86ac4c9e72f1c5e908a6e693434fe17b8ba2731d5d524af7",
+      "uncertainty_loader": "aec4a5af663b848c7c01890f9e10d2e5330a18bc9c2bf440a5e337d926a7e30c"
+    },
+    "manifest_path": "results/revision/receding_horizon_full_horizon_v3/manifest.json",
+    "manifest_sha256": "15e7abb3646191ce2e39818ba5afcd6a7a23673722e804c672a5c82f401cd2b3",
+    "policies": [
+      "no_battery",
+      "target_hour_persistence_det",
+      "origin_persistence_det",
+      "seven_day_mean_det",
+      "hour_season_empirical_q50_det",
+      "boosted_q50_det",
+      "adaptive_q50_det",
+      "adaptive_scenario",
+      "clairvoyant_det"
+    ],
+    "summary_path": "results/revision/receding_horizon_full_horizon_v3/receding_horizon_summary.csv",
+    "summary_sha256": "e7d77df8adee7b6569bf4982600e4b4ffaee66c04c05b3fe0ce5890416ef23a9",
+    "version": "receding_horizon_full_horizon_v3"
+  },
+  "calculation": {
+    "excluded_tax_and_fee_items": [
+      "VAT",
+      "IEC",
+      "CAV",
+      "DGEG fee",
+      "social discounts",
+      "supplier-specific offers/add-ons",
+      "customer-specific charges"
+    ],
+    "export_credit_eur": 0.0,
+    "formula": "sum(frozen hourly modeled import value \u00d7 applicable simple energy rate) + contracted-power EUR/day \u00d7 covered panel days",
+    "full_365_day_annualization": false,
+    "input_import_unit_assumption": "frozen v3 modeled import values treated as kWh for arithmetic; physical PV/load units and interval meaning are not independently confirmed",
+    "model_reoptimized": false,
+    "taxes_and_fees_included": false,
+    "throughput_proxy_eur_per_kwh": 0.01,
+    "throughput_proxy_reported_separately_not_in_tariff_total": true
+  },
+  "counterfactual_only": true,
+  "environment": {
+    "numpy": "2.4.6",
+    "pandas": "2.3.3",
+    "python": "3.12.3"
+  },
+  "limits": [
+    "not the study building's verified tariff, contract, invoice, or actual bill",
+    "no evidence of site eligibility for CUR or BTN tariff",
+    "no bill savings or export-settlement inference",
+    "only the frozen 8,568-hour / 357-day v3 panel; omitted dates are not imputed",
+    "conditional on unresolved PV/load physical units and interval semantics",
+    "frozen policy paths are not re-optimized under the tariff",
+    "no battery installation or operational validity claim",
+    "no-battery terminal inventory remains non-neutral to battery policies"
+  ],
+  "not_an_actual_bill_or_bill_savings_claim": true,
+  "outputs": {
+    "design.md": {
+      "bytes": 5821,
+      "sha256": "31d15bc1feb2ce109fd570a3f05e2c55366f33c4f066698524c08c3bcf0008f5"
+    },
+    "period_totals.csv": {
+      "bytes": 60799,
+      "rows": 270,
+      "sha256": "371e2cc7df3945d0766fe4224ea6b92e89ba6885d2995df53eacf991318b07ee"
+    },
+    "summary.csv": {
+      "bytes": 17175,
+      "rows": 90,
+      "sha256": "8a0c846c5f1e886df8c15da3fa48955e3f7a995291abd027199955ce6314c2a2"
+    },
+    "tariff_rates.csv": {
+      "bytes": 11066,
+      "rows": 30,
+      "sha256": "7cce06d74066d8c6bce4717c4b1dabf8dbce675f8e51668f3f36184b82bfd3eb"
+    }
+  },
+  "panel": {
+    "end_timestamp": "2023-12-30 23:00:00",
+    "panel_days": 357,
+    "panel_hours": 8568,
+    "panel_periods": [
+      {
+        "panel_days": 83,
+        "panel_hours": 1992,
+        "period_id": "2023-01-01_to_2023-03-31",
+        "valid_from": "2023-01-01",
+        "valid_through_inclusive": "2023-03-31"
+      },
+      {
+        "panel_days": 91,
+        "panel_hours": 2184,
+        "period_id": "2023-04-01_to_2023-06-30",
+        "valid_from": "2023-04-01",
+        "valid_through_inclusive": "2023-06-30"
+      },
+      {
+        "panel_days": 183,
+        "panel_hours": 4392,
+        "period_id": "2023-07-01_to_2023-12-31",
+        "valid_from": "2023-07-01",
+        "valid_through_inclusive": "2023-12-31"
+      }
+    ],
+    "start_timestamp": "2023-01-08 00:00:00"
+  },
+  "schema_version": "retail_tariff_sensitivity_v1",
+  "scope": "Post-hoc repricing of frozen v3 modeled grid-import paths; no dispatch or forecast re-optimization.",
+  "tariff_scenario": {
+    "contracted_power_term_semantics": "published EUR/day term applied only to covered frozen-panel days",
+    "contracted_power_tiers": [
+      {
+        "contracted_power_kva": 1.15,
+        "daily_term_eur": 0.0803,
+        "energy_band": "up_to_2p3_kva"
+      },
+      {
+        "contracted_power_kva": 2.3,
+        "daily_term_eur": 0.1335,
+        "energy_band": "up_to_2p3_kva"
+      },
+      {
+        "contracted_power_kva": 3.45,
+        "daily_term_eur": 0.1688,
+        "energy_band": "above_2p3_to_20p7_kva"
+      },
+      {
+        "contracted_power_kva": 4.6,
+        "daily_term_eur": 0.2197,
+        "energy_band": "above_2p3_to_20p7_kva"
+      },
+      {
+        "contracted_power_kva": 5.75,
+        "daily_term_eur": 0.2703,
+        "energy_band": "above_2p3_to_20p7_kva"
+      },
+      {
+        "contracted_power_kva": 6.9,
+        "daily_term_eur": 0.321,
+        "energy_band": "above_2p3_to_20p7_kva"
+      },
+      {
+        "contracted_power_kva": 10.35,
+        "daily_term_eur": 0.4729,
+        "energy_band": "above_2p3_to_20p7_kva"
+      },
+      {
+        "contracted_power_kva": 13.8,
+        "daily_term_eur": 0.6249,
+        "energy_band": "above_2p3_to_20p7_kva"
+      },
+      {
+        "contracted_power_kva": 17.25,
+        "daily_term_eur": 0.7768,
+        "energy_band": "above_2p3_to_20p7_kva"
+      },
+      {
+        "contracted_power_kva": 20.7,
+        "daily_term_eur": 0.9288,
+        "energy_band": "above_2p3_to_20p7_kva"
+      }
+    ],
+    "customer_class": "counterfactual standard BTN, contracted power 1.15\u201320.7 kVA",
+    "energy_rate_semantics": "published transitional final-customer rate, EUR/kWh, pre-tax; network component is not added a second time",
+    "market": "Portugal mainland",
+    "rates": [
+      {
+        "directive": "ERSE Directive 3/2023, Article 26(b)-(c)",
+        "period_id": "2023-01-01_to_2023-03-31",
+        "small_power_rate_eur_per_kwh": 0.1578,
+        "source_url": "https://www.erse.pt/media/iahipekm/diretiva-3_2023.pdf",
+        "standard_rate_eur_per_kwh": 0.1624,
+        "valid_from": "2023-01-01",
+        "valid_through": "2023-03-31"
+      },
+      {
+        "directive": "ERSE Directive 9/2023, Article 3(b)-(c)",
+        "period_id": "2023-04-01_to_2023-06-30",
+        "small_power_rate_eur_per_kwh": 0.1521,
+        "source_url": "https://www.erse.pt/media/k20dojzt/diretiva-9_2023-atualiza-tarifa-energia.pdf",
+        "standard_rate_eur_per_kwh": 0.1567,
+        "valid_from": "2023-04-01",
+        "valid_through": "2023-06-30"
+      },
+      {
+        "directive": "ERSE Directive 14/2023, Article 18(b)-(c)",
+        "period_id": "2023-07-01_to_2023-12-31",
+        "small_power_rate_eur_per_kwh": 0.1521,
+        "source_url": "https://www.erse.pt/media/2qmmhe3m/diretiva-14_2023.pdf",
+        "standard_rate_eur_per_kwh": 0.1567,
+        "valid_from": "2023-07-01",
+        "valid_through": "2023-12-31"
+      }
+    ],
+    "social_tariff": false,
+    "source_urls": {
+      "consumer_guide_2023": "https://www.erse.pt/media/vm1nb3cd/tarifas-e-pre%C3%A7os-2023_final.pdf",
+      "decree_law_15_2022_article_288": "https://diariodarepublica.pt/dr/legislacao-consolidada/decreto-lei/2022-177634029#artigo-288",
+      "directive_14_2023": "https://www.erse.pt/media/2qmmhe3m/diretiva-14_2023.pdf",
+      "directive_3_2023": "https://www.erse.pt/media/iahipekm/diretiva-3_2023.pdf",
+      "directive_9_2023": "https://www.erse.pt/media/k20dojzt/diretiva-9_2023-atualiza-tarifa-energia.pdf",
+      "regulation_815_2023": "https://diariodarepublica.pt/dr/detalhe/regulamento/815-2023-216251911",
+      "self_consumption_faq_2023": "https://www.erse.pt/media/xdsfztcz/faq-do-regime-de-autoconsumo_v20230531.pdf"
+    },
+    "supplier_route": "published CUR transitional final-customer tariff reference; not an observed contract",
+    "tariff_option": "simple"
+  },
+  "validation": {
+    "all_panel_days_have_24_hourly_rows": true,
+    "complete_panel_days": 357,
+    "frozen_v3_manifest_and_output_hashes_passed": true,
+    "frozen_v3_panel_rows": 8568,
+    "hourly_and_v3_summary_imports_reconcile": true,
+    "hourly_and_v3_summary_throughput_reconcile": true,
+    "output_csv_readback_passed": true,
+    "tariff_periods_cover_each_panel_row_exactly_once": true,
+    "v3_throughput_proxy_recomputed": true
+  }
+}

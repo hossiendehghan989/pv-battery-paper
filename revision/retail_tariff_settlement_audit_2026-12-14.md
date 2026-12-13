@@ -2,7 +2,7 @@
 
 **Review date:** 2026-12-14
 
-**Verdict:** The repository cannot support a claim about the building’s actual retail bill or bill savings. Official sources do support a clearly labelled, pre-tax tariff-reference sensitivity, but it has not been run and would not establish the customer’s real contract or invoice.
+**Verdict:** The repository cannot support a claim about the building’s actual retail bill or bill savings. Official sources support a clearly labelled, pre-tax tariff-reference sensitivity, now computed on the frozen v3 imports; this does not establish the customer’s real contract or invoice.
 
 ## What the 2023 rules establish
 
@@ -18,18 +18,24 @@ Surplus is not automatically credited against retail imports. ERSE’s [31 May 2
 
 `data/cleaned_2023_hourly.csv` has only `date`, PV, load and OMIE price columns. It contains no supplier or contract, customer class, contracted power, tariff option/cycle, taxes, actual import/export meter readings, billing periods or surplus-sale terms. PV/load scale and interval semantics are still open elsewhere in the submission gates.
 
-The manuscript’s Section 2.3 already correctly calls the price an OMIE day-ahead proxy and says the model excludes network charges, taxes, fixed/demand charges, export remuneration and settlement. The v3 model cost is wholesale price × modeled grid import plus the throughput penalty; it prevents battery export and can curtail PV surplus. The throughput penalty is a modeling proxy, not an invoice line. The model therefore does not reconstruct a retail bill, and its existing euro totals cannot be described as verified bill savings.
+The manuscript’s Section 2.3 correctly calls the price an OMIE day-ahead proxy and says the model excludes network charges, taxes, fixed/demand charges, export remuneration and settlement. The v3 model cost is wholesale price × modeled grid import plus the throughput penalty; it prevents battery export and can curtail PV surplus. The throughput penalty is a modeling proxy, not an invoice line. The model therefore does not reconstruct a retail bill, and its existing euro totals cannot be described as verified bill savings.
 
-## Proposed sensitivity — not run
+## Completed counterfactual tariff-reference sensitivity
 
-A technically feasible counterfactual is an **“ERSE 2023 mainland BTN simple-tariff, pre-tax reference sensitivity”**. It would be explicitly an analyst-selected scenario, not a claim that the site was a BTN customer or supplied by the CUR:
+The completed **“ERSE 2023 mainland BTN simple-tariff, pre-tax reference sensitivity”** is an analyst-selected reference scenario, not a claim that the site was a BTN customer or supplied by the CUR. It applies the published final-customer simple-rate schedule and sweeps all ten published BTN contracted-power tiers from 1.15 to 20.7 kVA:
 
-- Apply the published CUR transitional final-customer **simple** tariff using the rates effective from 1 January, 1 April and 1 July 2023; sweep the published BTN contracted-power tiers instead of selecting an unverified power. Use the final-customer tariff table as published and do not add its network component a second time.
-- Post-hoc reprice the existing frozen v3 modeled grid-import paths; do not re-optimize the controllers under this tariff. Include the contracted-power daily term in each tier, but exclude VAT, IEC, CAV, DGEG and any customer-specific fees. Keep the throughput proxy separate from the tariff-cost metric.
-- Use the model’s no-export/curtailment convention and assign no export credit. Simple pricing avoids inventing a time-of-use cycle, but the results remain conditional on the open PV/load scale and interval interpretation.
-- Label results only as a **pre-tax regulated-reference sensitivity**, not a bill, forecast of a bill, or bill-saving claim. Any battery-versus-no-battery saving claim also remains subject to the separate terminal-inventory-neutral baseline gate.
+| Effective period | BTN ≤2.3 kVA simple rate (€/kWh) | BTN >2.3–20.7 kVA simple rate (€/kWh) | Official source |
+|---|---:|---:|---|
+| 1 January–31 March | 0.1578 | 0.1624 | [Directive 3/2023, Article 26(b)–(c)](https://www.erse.pt/media/iahipekm/diretiva-3_2023.pdf) |
+| 1 April–30 June | 0.1521 | 0.1567 | [Directive 9/2023, Article 3(b)–(c)](https://www.erse.pt/media/k20dojzt/diretiva-9_2023-atualiza-tarifa-energia.pdf) |
+| 1 July–31 December | 0.1521 | 0.1567 | [Directive 14/2023, Article 18(b)–(c)](https://www.erse.pt/media/2qmmhe3m/diretiva-14_2023.pdf) |
 
-The reference sensitivity is proposed but not run pending approval of its assumptions. It would not close the actual-bill gate. No manuscript or model outputs were changed in this audit.
+- The calculation post-hoc reprices all nine frozen v3 import paths without re-optimizing forecasts, dispatch, or battery state. It adds the published contracted-power EUR/day term only for covered panel-days, adds no separate network-access term, assigns no export credit, excludes VAT/IEC/CAV/DGEG and customer-specific terms, and reports the €0.01/kWh throughput proxy separately.
+- The panel contains 8,568 hourly rows and 357 complete days from 8 January through 30 December. Coverage is 83 days/1,992 hours, 91/2,184, and 183/4,392 across the three periods. The omitted 1–7 January and 31 December are not imputed; no annualization is performed.
+- Across all nine policies and ten power tiers, the pre-tax arithmetic spans €2,502.99 (clairvoyant-det benchmark, 1.15 kVA) to €2,912.25 (no-battery path, 20.70 kVA). The separately reported throughput proxy spans €0.00–€18.48. These are scenario totals conditional on treating the frozen modeled import values as kWh; they are not observed bills, savings, or evidence of an installed system.
+- Reproducible artifacts are [`design.md`](../results/revision/retail_tariff_sensitivity_v1/design.md), [`summary.csv`](../results/revision/retail_tariff_sensitivity_v1/summary.csv), [`period_totals.csv`](../results/revision/retail_tariff_sensitivity_v1/period_totals.csv), [`tariff_rates.csv`](../results/revision/retail_tariff_sensitivity_v1/tariff_rates.csv), and [`manifest.json`](../results/revision/retail_tariff_sensitivity_v1/manifest.json). The exact rate extraction and source references are recorded in [`retail_tariff_sensitivity_v1_source_notes.md`](retail_tariff_sensitivity_v1_source_notes.md); the manifest pins the frozen v3 inputs/outputs and new artifact hashes.
+
+The sensitivity does not close the actual-bill gate. The physical scale and interval semantics of the PV/load data remain unresolved, and no customer tariff, contract, invoice, meter settlement or surplus-sale route is identified. The new files are only post-hoc sensitivity outputs; the frozen v3 model results were not changed. Any battery-versus-no-battery savings interpretation also remains limited by the separate terminal-inventory-neutral baseline gate.
 
 ## Evidence needed for an actual bill
 
