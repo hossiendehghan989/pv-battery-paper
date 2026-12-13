@@ -20,7 +20,7 @@ def test_inclusive_coverage_counts_both_interval_boundaries():
 
 
 def test_daily_coverage_rates_averages_complete_calendar_days():
-    times = pd.date_range("2023-01-01 00:00", periods=48, freq="h")
+    times = pd.date_range("2023-01-01 00:00", periods=48, freq="h").as_unit("us")
     covered = np.r_[np.ones(24), np.r_[np.ones(12), np.zeros(12)]]
     np.testing.assert_allclose(analysis.daily_coverage_rates(covered, times), [1.0, 0.5])
 
@@ -39,7 +39,7 @@ def test_coverage_deviation_interval_is_deterministic_for_constant_daily_rates()
 
 
 def test_daily_coverage_rates_rejects_full_length_timestamp_gap():
-    times = pd.date_range("2023-01-01 00:00", periods=48, freq="h").to_numpy()
+    times = pd.date_range("2023-01-01 00:00", periods=48, freq="h").as_unit("us").to_numpy(copy=True)
     times[24:] += np.timedelta64(1, "h")
     with pytest.raises(AssertionError):
         analysis.daily_coverage_rates(np.ones(48), times)

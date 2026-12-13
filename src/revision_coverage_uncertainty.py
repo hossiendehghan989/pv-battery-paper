@@ -72,7 +72,7 @@ def daily_coverage_rates(covered: np.ndarray, timestamps: pd.Series | pd.Datetim
     times = pd.DatetimeIndex(pd.to_datetime(timestamps))
     assert values.ndim == 1 and len(values) == len(times)
     assert len(values) % 24 == 0
-    assert np.all(np.diff(times.asi8) == pd.Timedelta(hours=1).value)
+    assert np.all((times[1:] - times[:-1]) == pd.Timedelta(hours=1))
     day_ids, counts = np.unique(times.normalize().asi8, return_counts=True)
     assert len(day_ids) == len(values) // 24 and np.all(counts == 24)
     assert times[0].hour == 0 and times[-1].hour == 23
