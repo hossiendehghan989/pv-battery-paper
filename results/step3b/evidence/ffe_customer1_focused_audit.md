@@ -34,6 +34,16 @@ Customer 1 هنوز نامزد اولیهٔ معقولی برای بررسی ا�
 
 Customer 1 واجدشرایط نیست. در بازغربال نسخه‌دار هشت‌نامزدی، این نامزد چند gate باز یا ناموفق دارد؛ شمار کل eligible همچنان صفر از هشت است. این نتیجه ادعای پوشش اندازه‌گیری یا benchmark خارجی نیست.
 
+## نتیجهٔ بررسی مسیر API و اندازهٔ پاسخ (۱۴ دسامبر ۲۰۲۶)
+
+راهنمای رسمی FfE الگوی فایل سالانه را `id_opendata_<id>_year_<year>.json` اعلام می‌کند و صفحهٔ مجموعه دوره‌های ۲۰۲۱ و ۲۰۲۲ را فهرست می‌کند. درخواست‌های فقط‌هدر برای دو مسیر متناظر Customer 1، هر دو `404` برگرداندند؛ در نتیجه برای این مسیرها نه فایل سالانه و نه اندازه/هش قابل اتکایی در دسترس بود. این نتیجه فقط همین URLهای مستند را پوشش می‌دهد و نبود داده در مسیرهای دیگر را ثابت نمی‌کند.
+
+metadata رسمی منبع، منبع PostgREST را با مسیر `http://opendata.ffe.de:3000/opendata?id_opendata=eq.86` و فیلدهای `year`، `internal_id_type` و `internal_id` ثبت می‌کند؛ مقالهٔ رسمی FfE نیز می‌گوید داده‌ها از رابط PostgREST قابل فیلترکردن با URL هستند. مستندات PostgREST نحو عمومی فیلترها، از جمله `eq` و فیلتر آرایه، را تعریف می‌کند. با این حال، مستندات FfE مثال مشخصی برای فیلتر هم‌زمان Customer 1، سال و ستون‌های این مجموعه ارائه نمی‌دهد. درخواست `HEAD` فقط‌هدر با فیلترهای برگرفته از metadata و نحو PostgREST برای Customer 1/GCP و هر یک از سال‌های ۲۰۲۱ و ۲۰۲۲ با `curl: (52) Empty reply from server` پایان یافت؛ هیچ status یا header HTTP دریافت نشد. این پاسخ، خطای قابل‌تفسیرِ API یا اثبات نبود داده نیست و نحو زنده را تأیید نمی‌کند.
+
+طبق مستندات PostgREST، پاسخ `HEAD` بدنه ندارد و `Content-Length` برای آن ارائه نمی‌شود؛ `Content-Range`/شمارش اختیاری تعداد ردیف‌ها را می‌دهد، نه اندازهٔ بایت‌های JSON سریال‌شده. بنابراین این رابط فعلاً شرطِ تعیین اندازهٔ دقیق پاسخ پیش از دریافت هر بایت را برآورده نمی‌کند. هیچ درخواست `GET` برای دادهٔ اندازه‌گیری/قیمت فرستاده نشد؛ سربرگ `Range` فقط همراه درخواست `HEAD` ارسال شد و هیچ بدنه یا مشاهده‌ای دریافت نشد. وضعیت `raw_access` همچنان `not_attempted` است. بازگشایی گیت به فایل سالانهٔ رسمی با اندازه و هش منتشرشده، یا روش رسمی‌ای نیاز دارد که اندازهٔ دقیق پاسخ فیلترشده را پیش از انتقال بدنه تضمین کند.
+
+مراجع افزوده: [مقالهٔ رسمی FfE دربارهٔ رابط Open Data](https://www.ffe.de/en/publications/frem-article-series-open-data/)؛ [فیلترها و HEAD در PostgREST](https://docs.postgrest.org/en/latest/references/api/tables_views.html)؛ [Content-Length و HEAD در PostgREST](https://docs.postgrest.org/en/stable/references/observability.html#content-length-header)؛ [Range و شمارش ردیف‌ها](https://docs.postgrest.org/en/latest/references/api/pagination_count.html).
+
 ## منابع اصلی
 
 - FfE dataset record: https://opendata.ffe.de/dataset/electric-load-profiles-and-vehicle-data-of-private-households-with-a-bidirectional-ev/
