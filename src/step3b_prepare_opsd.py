@@ -31,6 +31,13 @@ EXPORT = f"{SITE}_grid_export"
 PV = f"{SITE}_pv"
 PRICE = "DE_LU_price_day_ahead"
 REQUIRED_HOUSEHOLD = (IMPORT, EXPORT, PV)
+SITE_TIMEZONE = "Europe/Berlin"
+SITE_TIMEZONE_EVIDENCE = "https://data.open-power-system.org/household_data/2020-04-15/README.md"
+LOCAL_YEAR_AUDIT = ROOT / "results/step3b/evidence/opsd_DE_KN_residential6_2017_local_calendar_screen.json"
+
+import sys
+sys.path.insert(0, str(ROOT / "src"))
+from step3_external_site_years import screen_local_calendar_years  # noqa: E402
 
 
 def sha256(path: Path) -> str:
@@ -59,6 +66,59 @@ def finite_nonnegative(value: str) -> float | None:
     if not math.isfinite(parsed) or parsed < 0:
         return None
     return parsed
+
+
+def local_calendar_year_screen(raw_path: Path = HOUSEHOLD_RAW) -> dict:
+    """Apply the revised local-year gate to the actual OPSD site measurements."""
+    stamps: list[datetime] = []
+    valid_flags: list[bool] = []
+    with raw_path.open(encoding="utf-8", newline="") as handle:
+        reader = csv.DictReader(handle)
+        required = set(REQUIRED_HOUSEHOLD) | {"utc_timestamp", "interpolated"}
+        if reader.fieldnames is None or not required.issubset(reader.fieldnames):
+            raise ValueError(f"OPSD household raw file lacks required fields: {sorted(required - set(reader.fieldnames or []))}")
+        for row in reader:
+            stamp = parse_utc(row["utc_timestamp"])
+            stamps.append(stamp)
+            values = {name: finite_nonnegative(row[name]) for name in REQUIRED_HOUSEHOLD}
+            marker = row.get("interpolated", "") or ""
+            gross_load = None if any(value is None for value in values.values()) else values[IMPORT] + values[PV] - values[EXPORT]
+            valid_flags.append(
+                gross_load is not None
+                and gross_load >= -1e-9
+                and not any(name in marker for name in REQUIRED_HOUSEHOLD)
+            )
+
+    result = screen_local_calendar_years(
+        stamps,
+        valid_flags,
+        timezone_name=SITE_TIMEZONE,
+        timezone_evidence_url=SITE_TIMEZONE_EVIDENCE,
+        timezone_evidence_verified=True,
+        aggregation_contract_verified=True,
+    )
+    # The source archive is multi-year, but this preparation path is explicitly
+    # for the registered 2017 site-year. Do not let another complete year in
+    # the same file turn the 2017 coverage status into a pass.
+    target_year = next(
+        (row for row in result["site_years"] if row["local_calendar_year"] == YEAR),
+        None,
+    )
+    result["site_years"] = [target_year] if target_year is not None else []
+    result["screened_local_calendar_year"] = YEAR
+    result["coverage_8000_valid_hourly_status"] = (
+        target_year["coverage_status"] if target_year is not None else "fail"
+    )
+    result.update({
+        "candidate_id": "opsd_household_de",
+        "site_year_id": f"opsd_{SITE}_{YEAR}",
+        "site": SITE,
+        "source_file": str(raw_path.relative_to(ROOT)) if raw_path.is_relative_to(ROOT) else raw_path.name,
+        "source_sha256": sha256(raw_path),
+        "validity_contract": "Finite nonnegative import/export/PV, nonnegative derived gross load within 1e-9 tolerance, and no interpolation marker on any required field.",
+        "interval_contract": "OPSD 60-minute kWh values are period energy for intervals starting at utc_timestamp.",
+    })
+    return result
 
 
 def household_rows() -> tuple[dict[str, dict], dict]:
@@ -243,7 +303,14 @@ def prepare() -> dict:
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prepare", action="store_true", help="Retained for explicit CLI readability.")
-    parser.parse_args()
+    parser.add_argument("--audit-local-calendar-year", action="store_true", help="Write only the versioned local-calendar-year screen; do not prepare a model input or inspect prices.")
+    args = parser.parse_args()
+    if args.audit_local_calendar_year:
+        result = local_calendar_year_screen()
+        LOCAL_YEAR_AUDIT.parent.mkdir(parents=True, exist_ok=True)
+        LOCAL_YEAR_AUDIT.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+        print(json.dumps({"site_year_id": result["site_year_id"], "coverage_status": result["coverage_8000_valid_hourly_status"], "audit": str(LOCAL_YEAR_AUDIT.relative_to(ROOT))}, indent=2))
+        return 0
     prepare()
     return 0
 

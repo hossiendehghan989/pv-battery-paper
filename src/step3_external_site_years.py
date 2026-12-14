@@ -11,8 +11,10 @@ import argparse
 import csv
 import hashlib
 import json
+from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 ROOT = Path(__file__).resolve().parents[1]
 REQUIRED_GATES = (
@@ -35,6 +37,118 @@ REQUIRED_COLUMNS = (
     "evidence_file",
     "decision_reason",
 )
+
+
+def screen_local_calendar_years(
+    utc_hourly_timestamps: list[datetime | str],
+    valid_flags: list[bool],
+    *,
+    timezone_name: str | None,
+    timezone_evidence_url: str | None,
+    timezone_evidence_verified: bool = False,
+    aggregation_contract_verified: bool,
+    minimum_valid_hours: int = 8000,
+) -> dict[str, object]:
+    """Screen observed hourly interval-starts against documented local years.
+
+    Inputs must already be aggregated to site-local hour starts and retain their
+    timezone-aware UTC instants. This helper trusts the caller to validate the
+    cited timezone evidence and interval-label contract; the caller must set
+    ``timezone_evidence_verified`` only after confirming the source reliably
+    establishes the site's timezone. Without those inputs, neither the time nor
+    coverage gate can pass. Missing rows/invalid flags are counted as missing
+    and are never filled. Distinct UTC instants remain separate even when they
+    map to the same repeated local DST hour.
+    """
+    if len(utc_hourly_timestamps) != len(valid_flags):
+        raise ValueError("timestamps and valid_flags must have equal lengths")
+    if minimum_valid_hours < 1:
+        raise ValueError("minimum_valid_hours must be positive")
+    if any(type(flag) is not bool for flag in valid_flags):
+        raise ValueError("valid_flags must contain booleans")
+
+    def pending(reason: str) -> dict[str, object]:
+        return {
+            "documented_timezone": timezone_name,
+            "timezone_evidence_url": timezone_evidence_url,
+            "timestamp_aggregation_status": "not_attempted",
+            "coverage_8000_valid_hourly_status": "not_attempted",
+            "reason": reason,
+            "site_years": [],
+            "missing_data_filled": False,
+            "utc_instants_preserved": True,
+        }
+
+    if not timezone_name or not timezone_evidence_url or not timezone_evidence_url.startswith("https://"):
+        return pending("A documented site timezone with a reliable HTTPS evidence source is required.")
+    if not timezone_evidence_verified:
+        return pending("The cited site-timezone evidence has not been verified as reliable.")
+    try:
+        zone = ZoneInfo(timezone_name)
+    except (ZoneInfoNotFoundError, ValueError):
+        return pending("The supplied timezone is not a resolvable IANA timezone.")
+    if not aggregation_contract_verified:
+        return pending("The source timestamp-label and hourly-aggregation contract is not verified.")
+    if not utc_hourly_timestamps:
+        return pending("No hourly observations were supplied for screening.")
+
+    utc_stamps: list[datetime] = []
+    for raw_stamp in utc_hourly_timestamps:
+        stamp = raw_stamp
+        if isinstance(raw_stamp, str):
+            stamp = datetime.fromisoformat(raw_stamp.strip().replace("Z", "+00:00"))
+        if not isinstance(stamp, datetime) or stamp.tzinfo is None or stamp.utcoffset() is None:
+            raise ValueError("every timestamp must carry an explicit timezone/UTC offset")
+        utc_stamp = stamp.astimezone(timezone.utc)
+        local_stamp = utc_stamp.astimezone(zone)
+        if local_stamp.minute != 0 or local_stamp.second != 0 or local_stamp.microsecond != 0:
+            raise ValueError("timestamps must be normalized to documented local hour starts")
+        utc_stamps.append(utc_stamp)
+    if len(set(utc_stamps)) != len(utc_stamps):
+        raise ValueError("duplicate UTC instants are not allowed")
+
+    local_stamps = [stamp.astimezone(zone) for stamp in utc_stamps]
+    local_years = sorted({stamp.year for stamp in local_stamps})
+    screened: list[dict[str, object]] = []
+    for year in local_years:
+        year_rows = [idx for idx, stamp in enumerate(local_stamps) if stamp.year == year]
+        wall_labels = [local_stamps[idx].replace(tzinfo=None) for idx in year_rows]
+        label_counts = Counter(wall_labels)
+        first_hour = datetime(year, 1, 1, 0, 0)
+        last_hour = datetime(year, 12, 31, 23, 0)
+        full_year = first_hour in label_counts and last_hour in label_counts
+        valid_count = sum(valid_flags[idx] for idx in year_rows)
+        status = "pass" if full_year and valid_count >= minimum_valid_hours else "fail"
+        screened.append({
+            "local_calendar_year": year,
+            "full_calendar_year_window_observed": full_year,
+            "expected_utc_hour_span": int((
+                datetime(year + 1, 1, 1, tzinfo=zone).astimezone(timezone.utc)
+                - datetime(year, 1, 1, tzinfo=zone).astimezone(timezone.utc)
+            ).total_seconds() // 3600),
+            "observed_utc_hourly_instants": len(year_rows),
+            "valid_hourly_observations": valid_count,
+            "repeated_local_hour_labels": sorted(
+                label.isoformat(timespec="minutes")
+                for label, count in label_counts.items() if count > 1
+            ),
+            "coverage_status": status,
+        })
+
+    return {
+        "documented_timezone": timezone_name,
+        "timezone_evidence_url": timezone_evidence_url,
+        "timezone_evidence_verified": True,
+        "timestamp_aggregation_status": "pass",
+        "coverage_8000_valid_hourly_status": (
+            "pass" if any(row["coverage_status"] == "pass" for row in screened) else "fail"
+        ),
+        "minimum_valid_hours": minimum_valid_hours,
+        "site_years": screened,
+        "missing_data_filled": False,
+        "utc_instants_preserved": True,
+        "nonexistent_local_hours_synthesized": False,
+    }
 
 
 def sha256(path: Path) -> str:
